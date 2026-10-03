@@ -1,0 +1,156 @@
+name: Flutter
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  check:
+    name: Analyze and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # The tests open an in-memory drift database through the sqlite3 FFI,
+      # which needs the system library.
+      - name: Install sqlite3 (system library)
+        run: sudo apt-get install -y libsqlite3-0
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      # The drift code is committed. A stale copy fails the build here.
+      - name: Check the generated drift code
+        run: |
+          dart run build_runner build
+          git diff --exit-code -- lib/data/database.g.dart
+
+      - name: Analyze
+        run: flutter analyze --fatal-infos
+
+      - name: Test
+        run: flutter test
+
+  apk:
+    name: Release APK
+    needs: check
+    if: github.event_name == 'push'
+    # The publish step below creates releases and uploads the APK with gh.
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # Gradle needs a JDK between 17 and 21. The runner default can drift,
+      # so pin one that the build is known to work on.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # The version code is the run number, so every APK installs over the
+      # previous one.
+      - name: Build release APK
+        run: flutter build apk --release --build-number=${{ github.run_number }}
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: gym-way-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+
+      # Every green push to main publishes a release tagged with its commit.
+      # The rolling-release job below moves the stable install link to the
+      # newest of them.
+      - name: Publish APK to its tagged release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag="mobile-${GITHUB_SHA:0:7}"
+          notes='Release APK built from commit '"$GITHUB_SHA"'.
+
+          Install it on an Android phone. The APK is signed with the debug key.'
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" \
+              build/app/outputs/flutter-apk/app-release.apk \
+              --clobber
+          else
+            gh release create "$tag" \
+              --title "Android APK $tag" \
+              --prerelease \
+              --target "$GITHUB_SHA" \
+              --notes "$notes" \
+              build/app/outputs/flutter-apk/app-release.apk
+          fi
+
+  rolling-release:
+    name: Rolling release
+    needs: apk
+    if: github.event_name == 'push'
+    permissions:
+      contents: write
+      # The refresh step downloads the run's APK artifact with gh, which
+      # reads the actions API.
+      actions: read
+    # Back-to-back green pushes build in parallel, so the run that finishes
+    # last is not always the newest commit. This job refreshes the rolling
+    # release only while main still points at its commit.
+    concurrency:
+      group: rolling-release
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    steps:
+      # The gh calls below resolve their repository from the working
+      # directory.
+      - uses: actions/checkout@v4
+      - name: Refresh the rolling release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [ "$head" != "$GITHUB_SHA" ]; then
+            echo "main moved to $head; a newer run owns the rolling release"
+            exit 0
+          fi
+          notes='Release APK built from the latest push to main.
+
+          Install it on an Android phone. The APK is signed with the debug key.'
+          gh release view mobile-latest >/dev/null 2>&1 || gh release create mobile-latest \
+            --title 'Android APK (main)' \
+            --prerelease \
+            --target main \
+            --notes "$notes"
+          gh run download "$GITHUB_RUN_ID" \
+            --name gym-way-release-apk \
+            --dir "$RUNNER_TEMP/apk"
+          gh release upload mobile-latest \
+            "$RUNNER_TEMP/apk/app-release.apk" \
+            --clobber
+
+      # One APK per green push grows the release storage without bound, so
+      # the job keeps the five newest per-commit releases and deletes the
+      # older ones with their tags. The rolling release is never deleted.
+      - name: Prune old per-commit releases
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -o pipefail
+          gh release list --limit 100 \
+            --json tagName,createdAt \
+            --jq '[.[] | select(.tagName | (startswith("mobile-") and . != "mobile-latest"))] | sort_by(.createdAt) | reverse | .[5:] | .[].tagName' \
+            | while read -r tag; do
+                gh release delete "$tag" --yes --cleanup-tag
+              done

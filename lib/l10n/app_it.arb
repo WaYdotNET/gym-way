@@ -1,0 +1,270 @@
+{
+  "@@locale": "it",
+  "appTitle": "gym-way",
+  "navWorkout": "Allenamento",
+  "navHistory": "Storico",
+  "navProgress": "Progressi",
+  "backupTitle": "Backup",
+  "backupExport": "Esporta backup",
+  "backupImport": "Importa backup",
+  "backupShareSubject": "Backup gym-way",
+  "backupImportConfirm": "L'import sostituisce tutti i dati attuali. Continuare?",
+  "backupImported": "Backup importato",
+  "backupInvalid": "Backup non valido",
+  "backupImportFailed": "Import fallito: {message}",
+  "@backupImportFailed": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "historyTitle": "Storico",
+  "historyEmpty": "Nessun allenamento registrato",
+  "historySessionSubtitle": "{date} · {minutes} min · {sets} serie · {volume}",
+  "@historySessionSubtitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      },
+      "sets": {
+        "type": "int"
+      },
+      "volume": {
+        "type": "String"
+      }
+    }
+  },
+  "historyChangeDate": "Modifica data",
+  "historyDelete": "Elimina",
+  "historyCancel": "Annulla",
+  "historyDeleteConfirm": "Eliminare l'allenamento?",
+  "historyNotDone": "Non eseguito",
+  "historyColumnSet": "Serie",
+  "historyColumnWeight": "Peso",
+  "historyColumnReps": "Rip.",
+  "historyColumnRest": "Recupero",
+  "historyWarmupSet": "{number} Avv.",
+  "@historyWarmupSet": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "historyTargetLine": "{target} · rec {rest}",
+  "@historyTargetLine": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "rest": {
+        "type": "String"
+      }
+    }
+  },
+  "progressTitle": "Progressi",
+  "progressEmpty": "Registra qualche serie con peso per vedere i progressi",
+  "progressLastSet": "Ultimo: {weight} × {reps} · {date}",
+  "@progressLastSet": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      },
+      "reps": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "progressMaxWeight": "Peso max",
+  "progressVolume": "Volume",
+  "plansTitle": "Schede",
+  "plansNew": "Nuova scheda",
+  "plansActive": "Attiva",
+  "plansDeleteTitle": "Eliminare la scheda?",
+  "plansDeleteMessage": "La scheda verrà eliminata. Lo storico degli allenamenti resta.",
+  "plansName": "Nome",
+  "plansNotes": "Note",
+  "plansRequired": "Obbligatorio",
+  "plansEditTitle": "Modifica scheda",
+  "plansSetActive": "Imposta come attiva",
+  "plansExerciseCount": "{count} esercizi",
+  "@plansExerciseCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "plansDeleteDayTitle": "Eliminare il giorno?",
+  "plansDeleteDayMessage": "Il giorno e i suoi esercizi verranno eliminati.",
+  "plansAddDay": "Aggiungi giorno",
+  "plansDefaultDayName": "Giorno {number}",
+  "@plansDefaultDayName": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "plansDayDialogTitle": "Giorno",
+  "plansDayFocus": "Gruppi muscolari",
+  "plansAddExercise": "Aggiungi esercizio",
+  "plansDeleteExerciseTitle": "Eliminare l'esercizio?",
+  "plansDeleteExerciseMessage": "L'esercizio verrà tolto da questo giorno.",
+  "plansExerciseSubtitle": "{target} · rec {rest} · {weight}",
+  "@plansExerciseSubtitle": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "rest": {
+        "type": "String"
+      },
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "plansExercise": "Esercizio",
+  "plansKindReps": "Serie × ripetizioni",
+  "plansKindDuration": "Durata",
+  "plansSets": "Serie",
+  "plansReps": "Ripetizioni",
+  "plansMinutes": "Minuti",
+  "plansRest": "Recupero",
+  "plansTargetWeight": "Peso scheda (kg)",
+  "plansInvalidWeight": "Peso non valido",
+  "plansSave": "Salva",
+  "workoutPlansTooltip": "Schede",
+  "workoutBackupTooltip": "Backup",
+  "workoutInProgress": "Allenamento in corso",
+  "workoutResume": "Riprendi",
+  "workoutNotes": "Note",
+  "workoutDayTitle": "{name} — {focus}",
+  "@workoutDayTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutDayExerciseCount": "{count} esercizi",
+  "@workoutDayExerciseCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutStart": "Inizia",
+  "workoutNoActivePlan": "Nessuna scheda attiva",
+  "workoutGoToPlans": "Vai alle schede",
+  "workoutOpenSessionTitle": "Hai un allenamento in corso",
+  "workoutCloseAndStartNew": "Chiudi e inizia nuovo",
+  "workoutStartedAt": "Iniziato alle {time}",
+  "@workoutStartedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutMenuTooltip": "Menu allenamento",
+  "workoutAddExercise": "Aggiungi esercizio",
+  "workoutFinish": "Termina allenamento",
+  "workoutTargetLine": "{target} · rec {rest} · scheda {weight}",
+  "@workoutTargetLine": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "rest": {
+        "type": "String"
+      },
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutWarmupShort": "Avv.",
+  "workoutSetWeightRow": "{number} · {weight} × {reps}",
+  "@workoutSetWeightRow": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "weight": {
+        "type": "String"
+      },
+      "reps": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutSetDurationRow": "{number} · {minutes} min",
+  "@workoutSetDurationRow": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutWarmupLabel": "Avvicinamento",
+  "workoutDone": "Fatto",
+  "workoutRest": "Recupero",
+  "workoutSkip": "Salta",
+  "setWeightLabel": "Peso (kg)",
+  "setRepsLabel": "Ripetizioni",
+  "setMinutesLabel": "Minuti",
+  "setInvalidWeight": "Peso non valido (0–500 kg)",
+  "setInvalidNumber": "Numero non valido",
+  "setEditAction": "Modifica",
+  "setDeleteAction": "Elimina",
+  "setDeleteConfirm": "Eliminare questa serie?",
+  "exercisesTitle": "Esercizi",
+  "exercisesSearchHint": "Cerca esercizio",
+  "exercisesEmpty": "Nessun esercizio trovato",
+  "exercisesPick": "Scegli un esercizio",
+  "exercisesCreate": "Crea «{name}»",
+  "@exercisesCreate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exercisesMuscleGroup": "Gruppo muscolare",
+  "exercisesNoMuscle": "Nessuno",
+  "exercisesTakePhoto": "Scatta foto",
+  "exercisesPickFromGallery": "Scegli dalla galleria",
+  "exercisesRemovePhoto": "Rimuovi foto",
+  "muscleName": "{muscle, select, abdominals{Addominali} abductors{Abduttori} adductors{Adduttori} biceps{Bicipiti} calves{Polpacci} chest{Petto} forearms{Avambracci} glutes{Glutei} hamstrings{Femorali} lats{Dorsali} lower_back{Lombari} middle_back{Dorsali centrali} neck{Collo} quadriceps{Quadricipiti} shoulders{Spalle} traps{Trapezi} triceps{Tricipiti} other{Altro}}",
+  "@muscleName": {
+    "placeholders": {
+      "muscle": {
+        "type": "String"
+      }
+    }
+  },
+  "equipmentName": "{equipment, select, barbell{Bilanciere} dumbbell{Manubri} body_only{Corpo libero} cable{Cavi} machine{Macchina} kettlebells{Kettlebell} bands{Elastici} medicine_ball{Palla medica} exercise_ball{Fitball} foam_roll{Foam roller} e_z_curl_bar{Bilanciere EZ} other{Altro}}",
+  "@equipmentName": {
+    "placeholders": {
+      "equipment": {
+        "type": "String"
+      }
+    }
+  }
+}

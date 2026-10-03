@@ -1,0 +1,769 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_it.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[Locale('it')];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'gym-way'**
+  String get appTitle;
+
+  /// No description provided for @navWorkout.
+  ///
+  /// In it, this message translates to:
+  /// **'Allenamento'**
+  String get navWorkout;
+
+  /// No description provided for @navHistory.
+  ///
+  /// In it, this message translates to:
+  /// **'Storico'**
+  String get navHistory;
+
+  /// No description provided for @navProgress.
+  ///
+  /// In it, this message translates to:
+  /// **'Progressi'**
+  String get navProgress;
+
+  /// No description provided for @backupTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Backup'**
+  String get backupTitle;
+
+  /// No description provided for @backupExport.
+  ///
+  /// In it, this message translates to:
+  /// **'Esporta backup'**
+  String get backupExport;
+
+  /// No description provided for @backupImport.
+  ///
+  /// In it, this message translates to:
+  /// **'Importa backup'**
+  String get backupImport;
+
+  /// No description provided for @backupShareSubject.
+  ///
+  /// In it, this message translates to:
+  /// **'Backup gym-way'**
+  String get backupShareSubject;
+
+  /// No description provided for @backupImportConfirm.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'import sostituisce tutti i dati attuali. Continuare?'**
+  String get backupImportConfirm;
+
+  /// No description provided for @backupImported.
+  ///
+  /// In it, this message translates to:
+  /// **'Backup importato'**
+  String get backupImported;
+
+  /// No description provided for @backupInvalid.
+  ///
+  /// In it, this message translates to:
+  /// **'Backup non valido'**
+  String get backupInvalid;
+
+  /// No description provided for @backupImportFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Import fallito: {message}'**
+  String backupImportFailed(String message);
+
+  /// No description provided for @historyTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Storico'**
+  String get historyTitle;
+
+  /// No description provided for @historyEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun allenamento registrato'**
+  String get historyEmpty;
+
+  /// No description provided for @historySessionSubtitle.
+  ///
+  /// In it, this message translates to:
+  /// **'{date} · {minutes} min · {sets} serie · {volume}'**
+  String historySessionSubtitle(
+    String date,
+    int minutes,
+    int sets,
+    String volume,
+  );
+
+  /// No description provided for @historyChangeDate.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica data'**
+  String get historyChangeDate;
+
+  /// No description provided for @historyDelete.
+  ///
+  /// In it, this message translates to:
+  /// **'Elimina'**
+  String get historyDelete;
+
+  /// No description provided for @historyCancel.
+  ///
+  /// In it, this message translates to:
+  /// **'Annulla'**
+  String get historyCancel;
+
+  /// No description provided for @historyDeleteConfirm.
+  ///
+  /// In it, this message translates to:
+  /// **'Eliminare l\'allenamento?'**
+  String get historyDeleteConfirm;
+
+  /// No description provided for @historyNotDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Non eseguito'**
+  String get historyNotDone;
+
+  /// No description provided for @historyColumnSet.
+  ///
+  /// In it, this message translates to:
+  /// **'Serie'**
+  String get historyColumnSet;
+
+  /// No description provided for @historyColumnWeight.
+  ///
+  /// In it, this message translates to:
+  /// **'Peso'**
+  String get historyColumnWeight;
+
+  /// No description provided for @historyColumnReps.
+  ///
+  /// In it, this message translates to:
+  /// **'Rip.'**
+  String get historyColumnReps;
+
+  /// No description provided for @historyColumnRest.
+  ///
+  /// In it, this message translates to:
+  /// **'Recupero'**
+  String get historyColumnRest;
+
+  /// No description provided for @historyWarmupSet.
+  ///
+  /// In it, this message translates to:
+  /// **'{number} Avv.'**
+  String historyWarmupSet(int number);
+
+  /// No description provided for @historyTargetLine.
+  ///
+  /// In it, this message translates to:
+  /// **'{target} · rec {rest}'**
+  String historyTargetLine(String target, String rest);
+
+  /// No description provided for @progressTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Progressi'**
+  String get progressTitle;
+
+  /// No description provided for @progressEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Registra qualche serie con peso per vedere i progressi'**
+  String get progressEmpty;
+
+  /// No description provided for @progressLastSet.
+  ///
+  /// In it, this message translates to:
+  /// **'Ultimo: {weight} × {reps} · {date}'**
+  String progressLastSet(String weight, String reps, String date);
+
+  /// No description provided for @progressMaxWeight.
+  ///
+  /// In it, this message translates to:
+  /// **'Peso max'**
+  String get progressMaxWeight;
+
+  /// No description provided for @progressVolume.
+  ///
+  /// In it, this message translates to:
+  /// **'Volume'**
+  String get progressVolume;
+
+  /// No description provided for @plansTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Schede'**
+  String get plansTitle;
+
+  /// No description provided for @plansNew.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuova scheda'**
+  String get plansNew;
+
+  /// No description provided for @plansActive.
+  ///
+  /// In it, this message translates to:
+  /// **'Attiva'**
+  String get plansActive;
+
+  /// No description provided for @plansDeleteTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Eliminare la scheda?'**
+  String get plansDeleteTitle;
+
+  /// No description provided for @plansDeleteMessage.
+  ///
+  /// In it, this message translates to:
+  /// **'La scheda verrà eliminata. Lo storico degli allenamenti resta.'**
+  String get plansDeleteMessage;
+
+  /// No description provided for @plansName.
+  ///
+  /// In it, this message translates to:
+  /// **'Nome'**
+  String get plansName;
+
+  /// No description provided for @plansNotes.
+  ///
+  /// In it, this message translates to:
+  /// **'Note'**
+  String get plansNotes;
+
+  /// No description provided for @plansRequired.
+  ///
+  /// In it, this message translates to:
+  /// **'Obbligatorio'**
+  String get plansRequired;
+
+  /// No description provided for @plansEditTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica scheda'**
+  String get plansEditTitle;
+
+  /// No description provided for @plansSetActive.
+  ///
+  /// In it, this message translates to:
+  /// **'Imposta come attiva'**
+  String get plansSetActive;
+
+  /// No description provided for @plansExerciseCount.
+  ///
+  /// In it, this message translates to:
+  /// **'{count} esercizi'**
+  String plansExerciseCount(int count);
+
+  /// No description provided for @plansDeleteDayTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Eliminare il giorno?'**
+  String get plansDeleteDayTitle;
+
+  /// No description provided for @plansDeleteDayMessage.
+  ///
+  /// In it, this message translates to:
+  /// **'Il giorno e i suoi esercizi verranno eliminati.'**
+  String get plansDeleteDayMessage;
+
+  /// No description provided for @plansAddDay.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi giorno'**
+  String get plansAddDay;
+
+  /// No description provided for @plansDefaultDayName.
+  ///
+  /// In it, this message translates to:
+  /// **'Giorno {number}'**
+  String plansDefaultDayName(int number);
+
+  /// No description provided for @plansDayDialogTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Giorno'**
+  String get plansDayDialogTitle;
+
+  /// No description provided for @plansDayFocus.
+  ///
+  /// In it, this message translates to:
+  /// **'Gruppi muscolari'**
+  String get plansDayFocus;
+
+  /// No description provided for @plansAddExercise.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi esercizio'**
+  String get plansAddExercise;
+
+  /// No description provided for @plansDeleteExerciseTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Eliminare l\'esercizio?'**
+  String get plansDeleteExerciseTitle;
+
+  /// No description provided for @plansDeleteExerciseMessage.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'esercizio verrà tolto da questo giorno.'**
+  String get plansDeleteExerciseMessage;
+
+  /// No description provided for @plansExerciseSubtitle.
+  ///
+  /// In it, this message translates to:
+  /// **'{target} · rec {rest} · {weight}'**
+  String plansExerciseSubtitle(String target, String rest, String weight);
+
+  /// No description provided for @plansExercise.
+  ///
+  /// In it, this message translates to:
+  /// **'Esercizio'**
+  String get plansExercise;
+
+  /// No description provided for @plansKindReps.
+  ///
+  /// In it, this message translates to:
+  /// **'Serie × ripetizioni'**
+  String get plansKindReps;
+
+  /// No description provided for @plansKindDuration.
+  ///
+  /// In it, this message translates to:
+  /// **'Durata'**
+  String get plansKindDuration;
+
+  /// No description provided for @plansSets.
+  ///
+  /// In it, this message translates to:
+  /// **'Serie'**
+  String get plansSets;
+
+  /// No description provided for @plansReps.
+  ///
+  /// In it, this message translates to:
+  /// **'Ripetizioni'**
+  String get plansReps;
+
+  /// No description provided for @plansMinutes.
+  ///
+  /// In it, this message translates to:
+  /// **'Minuti'**
+  String get plansMinutes;
+
+  /// No description provided for @plansRest.
+  ///
+  /// In it, this message translates to:
+  /// **'Recupero'**
+  String get plansRest;
+
+  /// No description provided for @plansTargetWeight.
+  ///
+  /// In it, this message translates to:
+  /// **'Peso scheda (kg)'**
+  String get plansTargetWeight;
+
+  /// No description provided for @plansInvalidWeight.
+  ///
+  /// In it, this message translates to:
+  /// **'Peso non valido'**
+  String get plansInvalidWeight;
+
+  /// No description provided for @plansSave.
+  ///
+  /// In it, this message translates to:
+  /// **'Salva'**
+  String get plansSave;
+
+  /// No description provided for @workoutPlansTooltip.
+  ///
+  /// In it, this message translates to:
+  /// **'Schede'**
+  String get workoutPlansTooltip;
+
+  /// No description provided for @workoutBackupTooltip.
+  ///
+  /// In it, this message translates to:
+  /// **'Backup'**
+  String get workoutBackupTooltip;
+
+  /// No description provided for @workoutInProgress.
+  ///
+  /// In it, this message translates to:
+  /// **'Allenamento in corso'**
+  String get workoutInProgress;
+
+  /// No description provided for @workoutResume.
+  ///
+  /// In it, this message translates to:
+  /// **'Riprendi'**
+  String get workoutResume;
+
+  /// No description provided for @workoutNotes.
+  ///
+  /// In it, this message translates to:
+  /// **'Note'**
+  String get workoutNotes;
+
+  /// No description provided for @workoutDayTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'{name} — {focus}'**
+  String workoutDayTitle(String name, String focus);
+
+  /// No description provided for @workoutDayExerciseCount.
+  ///
+  /// In it, this message translates to:
+  /// **'{count} esercizi'**
+  String workoutDayExerciseCount(int count);
+
+  /// No description provided for @workoutStart.
+  ///
+  /// In it, this message translates to:
+  /// **'Inizia'**
+  String get workoutStart;
+
+  /// No description provided for @workoutNoActivePlan.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna scheda attiva'**
+  String get workoutNoActivePlan;
+
+  /// No description provided for @workoutGoToPlans.
+  ///
+  /// In it, this message translates to:
+  /// **'Vai alle schede'**
+  String get workoutGoToPlans;
+
+  /// No description provided for @workoutOpenSessionTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Hai un allenamento in corso'**
+  String get workoutOpenSessionTitle;
+
+  /// No description provided for @workoutCloseAndStartNew.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiudi e inizia nuovo'**
+  String get workoutCloseAndStartNew;
+
+  /// No description provided for @workoutStartedAt.
+  ///
+  /// In it, this message translates to:
+  /// **'Iniziato alle {time}'**
+  String workoutStartedAt(String time);
+
+  /// No description provided for @workoutMenuTooltip.
+  ///
+  /// In it, this message translates to:
+  /// **'Menu allenamento'**
+  String get workoutMenuTooltip;
+
+  /// No description provided for @workoutAddExercise.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi esercizio'**
+  String get workoutAddExercise;
+
+  /// No description provided for @workoutFinish.
+  ///
+  /// In it, this message translates to:
+  /// **'Termina allenamento'**
+  String get workoutFinish;
+
+  /// No description provided for @workoutTargetLine.
+  ///
+  /// In it, this message translates to:
+  /// **'{target} · rec {rest} · scheda {weight}'**
+  String workoutTargetLine(String target, String rest, String weight);
+
+  /// No description provided for @workoutWarmupShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Avv.'**
+  String get workoutWarmupShort;
+
+  /// No description provided for @workoutSetWeightRow.
+  ///
+  /// In it, this message translates to:
+  /// **'{number} · {weight} × {reps}'**
+  String workoutSetWeightRow(int number, String weight, String reps);
+
+  /// No description provided for @workoutSetDurationRow.
+  ///
+  /// In it, this message translates to:
+  /// **'{number} · {minutes} min'**
+  String workoutSetDurationRow(int number, int minutes);
+
+  /// No description provided for @workoutWarmupLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Avvicinamento'**
+  String get workoutWarmupLabel;
+
+  /// No description provided for @workoutDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Fatto'**
+  String get workoutDone;
+
+  /// No description provided for @workoutRest.
+  ///
+  /// In it, this message translates to:
+  /// **'Recupero'**
+  String get workoutRest;
+
+  /// No description provided for @workoutSkip.
+  ///
+  /// In it, this message translates to:
+  /// **'Salta'**
+  String get workoutSkip;
+
+  /// No description provided for @setWeightLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Peso (kg)'**
+  String get setWeightLabel;
+
+  /// No description provided for @setRepsLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Ripetizioni'**
+  String get setRepsLabel;
+
+  /// No description provided for @setMinutesLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Minuti'**
+  String get setMinutesLabel;
+
+  /// No description provided for @setInvalidWeight.
+  ///
+  /// In it, this message translates to:
+  /// **'Peso non valido (0–500 kg)'**
+  String get setInvalidWeight;
+
+  /// No description provided for @setInvalidNumber.
+  ///
+  /// In it, this message translates to:
+  /// **'Numero non valido'**
+  String get setInvalidNumber;
+
+  /// No description provided for @setEditAction.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica'**
+  String get setEditAction;
+
+  /// No description provided for @setDeleteAction.
+  ///
+  /// In it, this message translates to:
+  /// **'Elimina'**
+  String get setDeleteAction;
+
+  /// No description provided for @setDeleteConfirm.
+  ///
+  /// In it, this message translates to:
+  /// **'Eliminare questa serie?'**
+  String get setDeleteConfirm;
+
+  /// No description provided for @exercisesTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Esercizi'**
+  String get exercisesTitle;
+
+  /// No description provided for @exercisesSearchHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca esercizio'**
+  String get exercisesSearchHint;
+
+  /// No description provided for @exercisesEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun esercizio trovato'**
+  String get exercisesEmpty;
+
+  /// No description provided for @exercisesPick.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli un esercizio'**
+  String get exercisesPick;
+
+  /// No description provided for @exercisesCreate.
+  ///
+  /// In it, this message translates to:
+  /// **'Crea «{name}»'**
+  String exercisesCreate(String name);
+
+  /// No description provided for @exercisesMuscleGroup.
+  ///
+  /// In it, this message translates to:
+  /// **'Gruppo muscolare'**
+  String get exercisesMuscleGroup;
+
+  /// No description provided for @exercisesNoMuscle.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuno'**
+  String get exercisesNoMuscle;
+
+  /// No description provided for @exercisesTakePhoto.
+  ///
+  /// In it, this message translates to:
+  /// **'Scatta foto'**
+  String get exercisesTakePhoto;
+
+  /// No description provided for @exercisesPickFromGallery.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli dalla galleria'**
+  String get exercisesPickFromGallery;
+
+  /// No description provided for @exercisesRemovePhoto.
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovi foto'**
+  String get exercisesRemovePhoto;
+
+  /// No description provided for @muscleName.
+  ///
+  /// In it, this message translates to:
+  /// **'{muscle, select, abdominals{Addominali} abductors{Abduttori} adductors{Adduttori} biceps{Bicipiti} calves{Polpacci} chest{Petto} forearms{Avambracci} glutes{Glutei} hamstrings{Femorali} lats{Dorsali} lower_back{Lombari} middle_back{Dorsali centrali} neck{Collo} quadriceps{Quadricipiti} shoulders{Spalle} traps{Trapezi} triceps{Tricipiti} other{Altro}}'**
+  String muscleName(String muscle);
+
+  /// No description provided for @equipmentName.
+  ///
+  /// In it, this message translates to:
+  /// **'{equipment, select, barbell{Bilanciere} dumbbell{Manubri} body_only{Corpo libero} cable{Cavi} machine{Macchina} kettlebells{Kettlebell} bands{Elastici} medicine_ball{Palla medica} exercise_ball{Fitball} foam_roll{Foam roller} e_z_curl_bar{Bilanciere EZ} other{Altro}}'**
+  String equipmentName(String equipment);
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['it'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'it':
+      return AppLocalizationsIt();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

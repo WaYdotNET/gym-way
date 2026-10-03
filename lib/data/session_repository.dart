@@ -1,0 +1,437 @@
+import 'package:drift/drift.dart';
+
+import '../domain/models.dart';
+import 'database.dart';
+import 'plan_repository.dart';
+
+class SessionRepository {
+  SessionRepository(this._db, {DateTime Function() now = DateTime.now})
+    : _now = now,
+      _plans = PlanRepository(_db, now: now);
+
+  final AppDatabase _db;
+  final DateTime Function() _now;
+  final PlanRepository _plans;
+
+  $WorkoutSessionsTable get _sessions => _db.workoutSessions;
+  $SessionExercisesTable get _exercises => _db.sessionExercises;
+  $SetLogsTable get _sets => _db.setLogs;
+
+  Stream<WorkoutSession?> watchOpenSession() {
+    final query = _db.select(_sessions)
+      ..where((s) => s.finishedAt.isNull())
+      ..orderBy([(s) => OrderingTerm.desc(s.startedAt)])
+      ..limit(1);
+    return query.watchSingleOrNull();
+  }
+
+  /// Emits null once the session is deleted.
+  Stream<WorkoutSession?> watchSession(int id) =>
+      _sessionById(id).watchSingleOrNull();
+
+  Future<WorkoutSession> getSession(int id) => _sessionById(id).getSingle();
+
+  SimpleSelectStatement<$WorkoutSessionsTable, WorkoutSession> _sessionById(
+    int id,
+  ) => _db.select(_sessions)..where((s) => s.id.equals(id));
+
+  /// Starts a session and snapshots the day's targets into it.
+  Future<int> startSession(int planDayId) {
+    return _db.transaction(() async {
+      final day = await (_db.select(
+        _db.planDays,
+      )..where((d) => d.id.equals(planDayId))).getSingle();
+      final plan = await _plans.getPlan(day.planId);
+      final sessionId = await _db
+          .into(_sessions)
+          .insert(
+            WorkoutSessionsCompanion.insert(
+              planDayId: Value(planDayId),
+              planName: plan.name,
+              dayLabel: _dayLabel(day),
+              startedAt: _now(),
+            ),
+          );
+      await _copyDayExercises(planDayId, sessionId);
+      return sessionId;
+    });
+  }
+
+  String _dayLabel(PlanDay day) =>
+      day.focus.isEmpty ? day.name : '${day.name} (${day.focus})';
+
+  Future<void> _copyDayExercises(int planDayId, int sessionId) async {
+    final query = _db.select(_db.planExercises)
+      ..where((e) => e.dayId.equals(planDayId));
+    final planExercises = await query.get();
+    await _db.batch((batch) {
+      batch.insertAll(_exercises, [
+        for (final e in planExercises)
+          SessionExercisesCompanion.insert(
+            sessionId: sessionId,
+            exerciseId: e.exerciseId,
+            position: e.position,
+            targetSets: Value(e.targetSets),
+            targetReps: Value(e.targetReps),
+            targetDurationSeconds: Value(e.targetDurationSeconds),
+            restSeconds: Value(e.restSeconds),
+            targetWeightKg: Value(e.targetWeightKg),
+            notes: Value(e.notes),
+          ),
+      ]);
+    });
+  }
+
+  Future<void> finishSession(int id) => _setFinishedAt(id, _now());
+
+  /// Closes an abandoned session at the time of its last set, or at its
+  /// start when no set was logged.
+  Future<void> finishSessionAtLastSet(int id) async {
+    final lastCompletedAt = _sets.completedAt.max();
+    final query =
+        _db.selectOnly(_sets).join([
+            innerJoin(
+              _exercises,
+              _exercises.id.equalsExp(_sets.sessionExerciseId),
+              useColumns: false,
+            ),
+          ])
+          ..addColumns([lastCompletedAt])
+          ..where(_exercises.sessionId.equals(id));
+    final lastSet = await query.map((r) => r.read(lastCompletedAt)).getSingle();
+    final session = await getSession(id);
+    await _setFinishedAt(id, lastSet ?? session.startedAt);
+  }
+
+  Future<void> _setFinishedAt(int id, DateTime finishedAt) {
+    return (_db.update(_sessions)..where((s) => s.id.equals(id))).write(
+      WorkoutSessionsCompanion(finishedAt: Value(finishedAt)),
+    );
+  }
+
+  Future<void> deleteSession(int id) =>
+      (_db.delete(_sessions)..where((s) => s.id.equals(id))).go();
+
+  /// Appends an exercise without targets to the session.
+  Future<int> addExerciseToSession(int sessionId, int exerciseId) {
+    return _db.transaction(() async {
+      final maxPosition = _exercises.position.max();
+      final query = _db.selectOnly(_exercises)
+        ..addColumns([maxPosition])
+        ..where(_exercises.sessionId.equals(sessionId));
+      final current = await query.map((r) => r.read(maxPosition)).getSingle();
+      return _db
+          .into(_exercises)
+          .insert(
+            SessionExercisesCompanion.insert(
+              sessionId: sessionId,
+              exerciseId: exerciseId,
+              position: (current ?? 0) + 1,
+            ),
+          );
+    });
+  }
+
+  Stream<List<SessionExerciseWithSets>> watchSessionExercises(int sessionId) {
+    final query =
+        _db.select(_exercises).join([
+            innerJoin(
+              _db.exercises,
+              _db.exercises.id.equalsExp(_exercises.exerciseId),
+            ),
+            leftOuterJoin(
+              _sets,
+              _sets.sessionExerciseId.equalsExp(_exercises.id),
+            ),
+          ])
+          ..where(_exercises.sessionId.equals(sessionId))
+          ..orderBy([
+            OrderingTerm.asc(_exercises.position),
+            OrderingTerm.asc(_exercises.id),
+            OrderingTerm.asc(_sets.setNumber),
+          ]);
+    return query.watch().map(_groupSetsByExercise);
+  }
+
+  List<SessionExerciseWithSets> _groupSetsByExercise(List<TypedResult> rows) {
+    final grouped = <int, SessionExerciseWithSets>{};
+    for (final row in rows) {
+      final target = row.readTable(_exercises);
+      final entry = grouped.putIfAbsent(
+        target.id,
+        () => SessionExerciseWithSets(
+          target: target,
+          exercise: row.readTable(_db.exercises),
+          sets: [],
+        ),
+      );
+      final set = row.readTableOrNull(_sets);
+      if (set != null) entry.sets.add(set);
+    }
+    return grouped.values.toList();
+  }
+
+  Future<int> logSet({
+    required int sessionExerciseId,
+    required bool isWarmup,
+    int? reps,
+    double? weightKg,
+    int? durationSeconds,
+  }) {
+    return _db.transaction(() async {
+      final count = _sets.id.count();
+      final query = _db.selectOnly(_sets)
+        ..addColumns([count])
+        ..where(_sets.sessionExerciseId.equals(sessionExerciseId));
+      final logged = await query.map((r) => r.read(count)).getSingle();
+      return _db
+          .into(_sets)
+          .insert(
+            SetLogsCompanion.insert(
+              sessionExerciseId: sessionExerciseId,
+              setNumber: (logged ?? 0) + 1,
+              isWarmup: Value(isWarmup),
+              reps: Value(reps),
+              weightKg: Value(weightKg),
+              durationSeconds: Value(durationSeconds),
+              completedAt: _now(),
+            ),
+          );
+    });
+  }
+
+  Future<void> updateSet(SetLog set) => _db.update(_sets).replace(set);
+
+  /// Deletes a set, then renumbers the remaining sets 1..n by time.
+  Future<void> deleteSet(int id) {
+    return _db.transaction(() async {
+      final set = await (_db.select(
+        _sets,
+      )..where((s) => s.id.equals(id))).getSingle();
+      await (_db.delete(_sets)..where((s) => s.id.equals(id))).go();
+      await _renumberSets(set.sessionExerciseId);
+    });
+  }
+
+  Future<void> _renumberSets(int sessionExerciseId) async {
+    final query = _db.select(_sets)
+      ..where((s) => s.sessionExerciseId.equals(sessionExerciseId))
+      ..orderBy([
+        (s) => OrderingTerm.asc(s.completedAt),
+        (s) => OrderingTerm.asc(s.id),
+      ]);
+    final remaining = await query.get();
+    for (final (index, set) in remaining.indexed) {
+      await updateSet(set.copyWith(setNumber: index + 1));
+    }
+  }
+
+  /// Suggests weight and reps for the next work set from the most recent
+  /// other finished session, falling back to the plan targets.
+  Future<SetSuggestion> suggestionFor({
+    required SessionExercise target,
+    required int workSetIndex,
+    required int currentSessionId,
+  }) async {
+    final sets = await _lastWorkSets(target.exerciseId, currentSessionId);
+    if (sets.isEmpty) {
+      return SetSuggestion(
+        weightKg: target.targetWeightKg,
+        reps: target.targetReps,
+      );
+    }
+    final set = workSetIndex < sets.length ? sets[workSetIndex] : sets.last;
+    return SetSuggestion(weightKg: set.weightKg, reps: set.reps);
+  }
+
+  Future<List<SetLog>> _lastWorkSets(int exerciseId, int excludedSession) {
+    final query = _workSetsQuery()
+      ..where(
+        _exercises.exerciseId.equals(exerciseId) &
+            _sessions.id.equals(excludedSession).not(),
+      )
+      ..orderBy([
+        OrderingTerm.desc(_sessions.startedAt),
+        OrderingTerm.desc(_sessions.id),
+        OrderingTerm.asc(_exercises.position),
+        OrderingTerm.asc(_sets.setNumber),
+      ]);
+    return query.get().then(_setsOfFirstSession);
+  }
+
+  List<SetLog> _setsOfFirstSession(List<TypedResult> rows) {
+    if (rows.isEmpty) return [];
+    final sessionId = rows.first.readTable(_sessions).id;
+    return [
+      for (final row in rows)
+        if (row.readTable(_sessions).id == sessionId) row.readTable(_sets),
+    ];
+  }
+
+  /// Non-warm-up sets of finished sessions, joined with their exercise and
+  /// session.
+  JoinedSelectStatement<HasResultSet, dynamic> _workSetsQuery() {
+    return _db.select(_sets).join([
+      innerJoin(_exercises, _exercises.id.equalsExp(_sets.sessionExerciseId)),
+      innerJoin(_sessions, _sessions.id.equalsExp(_exercises.sessionId)),
+    ])..where(_sets.isWarmup.equals(false) & _sessions.finishedAt.isNotNull());
+  }
+
+  Stream<List<SessionSummary>> watchFinishedSessions() {
+    final isWork = _sets.isWarmup.equals(false);
+    final workSetCount = _sets.id.count(filter: isWork);
+    final volume = (_sets.weightKg * _sets.reps.cast<double>()).sum(
+      filter: isWork,
+    );
+    final query =
+        _db.select(_sessions).join([
+            leftOuterJoin(
+              _exercises,
+              _exercises.sessionId.equalsExp(_sessions.id),
+              useColumns: false,
+            ),
+            leftOuterJoin(
+              _sets,
+              _sets.sessionExerciseId.equalsExp(_exercises.id),
+              useColumns: false,
+            ),
+          ])
+          ..addColumns([workSetCount, volume])
+          ..where(_sessions.finishedAt.isNotNull())
+          ..groupBy([_sessions.id])
+          ..orderBy([OrderingTerm.desc(_sessions.startedAt)]);
+    return query.watch().map(
+      (rows) => [
+        for (final row in rows)
+          SessionSummary(
+            session: row.readTable(_sessions),
+            workSetCount: row.read(workSetCount) ?? 0,
+            volumeKg: row.read(volume) ?? 0,
+          ),
+      ],
+    );
+  }
+
+  /// Moves the session to the calendar day of [newDate], keeping its time of
+  /// day and the gaps between sets.
+  Future<void> shiftSessionDate(int id, DateTime newDate) {
+    return _db.transaction(() async {
+      final session = await getSession(id);
+      final start = session.startedAt;
+      final target = DateTime(
+        newDate.year,
+        newDate.month,
+        newDate.day,
+        start.hour,
+        start.minute,
+        start.second,
+      );
+      final delta = target.difference(start);
+      await _db
+          .update(_sessions)
+          .replace(
+            session.copyWith(
+              startedAt: target,
+              finishedAt: Value(session.finishedAt?.add(delta)),
+            ),
+          );
+      await _shiftSets(id, delta);
+    });
+  }
+
+  Future<void> _shiftSets(int sessionId, Duration delta) {
+    final sessionExerciseIds = _db.selectOnly(_exercises)
+      ..addColumns([_exercises.id])
+      ..where(_exercises.sessionId.equals(sessionId));
+    final query = _db.update(_sets)
+      ..where((s) => s.sessionExerciseId.isInQuery(sessionExerciseIds));
+    return query.write(
+      SetLogsCompanion.custom(completedAt: _sets.completedAt + delta),
+    );
+  }
+
+  /// Exercises with at least one weighted work set in a finished session,
+  /// with their latest such set, sorted by name.
+  Stream<List<TrackedExercise>> watchTrackedExercises() {
+    final query = _workSetsQuery()
+      ..join([
+        innerJoin(
+          _db.exercises,
+          _db.exercises.id.equalsExp(_exercises.exerciseId),
+        ),
+      ])
+      ..where(_sets.weightKg.isNotNull())
+      ..orderBy([
+        OrderingTerm.desc(_sets.completedAt),
+        OrderingTerm.desc(_sets.id),
+      ]);
+    return query.watch().map(_latestPerExercise);
+  }
+
+  List<TrackedExercise> _latestPerExercise(List<TypedResult> rows) {
+    final latest = <int, TrackedExercise>{};
+    for (final row in rows) {
+      final exercise = row.readTable(_db.exercises);
+      latest.putIfAbsent(
+        exercise.id,
+        () => TrackedExercise(
+          exercise: exercise,
+          lastSet: row.readTable(_sets),
+          lastDate: row.readTable(_sessions).startedAt,
+        ),
+      );
+    }
+    final tracked = latest.values.toList();
+    tracked.sort(
+      (a, b) => a.exercise.name.toLowerCase().compareTo(
+        b.exercise.name.toLowerCase(),
+      ),
+    );
+    return tracked;
+  }
+
+  /// One point per finished session, oldest first, from weighted work sets.
+  Future<List<ProgressPoint>> progressFor(int exerciseId) async {
+    final query = _workSetsQuery()
+      ..where(
+        _exercises.exerciseId.equals(exerciseId) & _sets.weightKg.isNotNull(),
+      )
+      ..orderBy([
+        OrderingTerm.asc(_sessions.startedAt),
+        OrderingTerm.asc(_sessions.id),
+        OrderingTerm.asc(_exercises.position),
+        OrderingTerm.asc(_sets.setNumber),
+      ]);
+    final rows = await query.get();
+    return _groupBySession(rows).map(_progressPoint).toList();
+  }
+
+  List<(WorkoutSession, List<SetLog>)> _groupBySession(List<TypedResult> rows) {
+    final grouped = <int, (WorkoutSession, List<SetLog>)>{};
+    for (final row in rows) {
+      final session = row.readTable(_sessions);
+      grouped
+          .putIfAbsent(session.id, () => (session, []))
+          .$2
+          .add(row.readTable(_sets));
+    }
+    return grouped.values.toList();
+  }
+
+  ProgressPoint _progressPoint((WorkoutSession, List<SetLog>) entry) {
+    final (session, sets) = entry;
+    var maxWeight = 0.0;
+    var volume = 0.0;
+    for (final set in sets) {
+      final weight = set.weightKg!;
+      if (weight > maxWeight) maxWeight = weight;
+      volume += weight * (set.reps ?? 0);
+    }
+    return ProgressPoint(
+      date: session.startedAt,
+      maxWeightKg: maxWeight,
+      volumeKg: volume,
+      workSets: sets,
+    );
+  }
+}

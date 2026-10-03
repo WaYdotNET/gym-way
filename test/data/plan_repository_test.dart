@@ -1,0 +1,110 @@
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gym_way/data/database.dart';
+import 'package:gym_way/data/plan_repository.dart';
+import 'package:gym_way/data/seed.dart';
+
+void main() {
+  late AppDatabase db;
+  late PlanRepository plans;
+
+  setUp(() {
+    db = AppDatabase(NativeDatabase.memory(), onFirstCreate: insertSeedPlan);
+    plans = PlanRepository(db);
+  });
+
+  tearDown(() => db.close());
+
+  Future<List<String>> names({String query = '', String? muscle}) async {
+    final exercises = await plans
+        .watchExercises(query: query, muscle: muscle)
+        .first;
+    return exercises.map((e) => e.name).toList();
+  }
+
+  group('watchExercises', () {
+    test('matches a name part in any case, sorted by name', () async {
+      expect(await names(query: 'LEG '), [
+        'Leg curl',
+        'Leg Extension',
+        'Leg Press',
+        'Leg raises',
+      ]);
+    });
+
+    test('keeps only the given muscle', () async {
+      expect(await names(muscle: 'triceps'), [
+        'French Press',
+        'Push Down con Corda',
+      ]);
+    });
+
+    test('combines the query and the muscle filter', () async {
+      expect(await names(query: 'press', muscle: 'chest'), ['Chest press']);
+    });
+
+    test('treats a percent sign as a literal character', () async {
+      expect(await names(query: '%'), isEmpty);
+    });
+  });
+
+  test('watchMuscles lists the distinct seed muscles in order', () async {
+    expect(await plans.watchMuscles().first, [
+      'abdominals',
+      'abductors',
+      'adductors',
+      'biceps',
+      'calves',
+      'chest',
+      'hamstrings',
+      'lats',
+      'middle back',
+      'quadriceps',
+      'shoulders',
+      'triceps',
+    ]);
+  });
+
+  group('createExercise', () {
+    test('inserts a trimmed name with the muscle', () async {
+      final created = await plans.createExercise(
+        name: '  Hip thrust ',
+        muscle: 'glutes',
+      );
+
+      expect((created.name, created.primaryMuscle), ('Hip thrust', 'glutes'));
+    });
+
+    test('returns an existing exercise unchanged', () async {
+      final existing = await plans.createExercise(
+        name: 'chest PRESS',
+        muscle: 'triceps',
+      );
+
+      expect((existing.name, existing.primaryMuscle), ('Chest press', 'chest'));
+    });
+
+    test('rejects a blank name', () async {
+      expect(() => plans.createExercise(name: '   '), throwsArgumentError);
+    });
+  });
+
+  test('setExerciseMuscle moves the exercise to another muscle', () async {
+    final exercise = await plans.createExercise(name: 'Calf');
+
+    await plans.setExerciseMuscle(exercise.id, null);
+
+    expect(await names(muscle: 'calves'), isEmpty);
+  });
+
+  test('setExercisePhoto stores and clears the photo file name', () async {
+    final exercise = await plans.createExercise(name: 'Calf');
+
+    await plans.setExercisePhoto(exercise.id, '1.jpg');
+    final withPhoto = await plans.createExercise(name: 'Calf');
+    await plans.setExercisePhoto(exercise.id, null);
+    final cleared = await plans.createExercise(name: 'Calf');
+
+    expect((withPhoto.photoFile, cleared.photoFile), ('1.jpg', null));
+  });
+}

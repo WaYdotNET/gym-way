@@ -1,0 +1,407 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Italian (`it`).
+class AppLocalizationsIt extends AppLocalizations {
+  AppLocalizationsIt([String locale = 'it']) : super(locale);
+
+  @override
+  String get appTitle => 'gym-way';
+
+  @override
+  String get navWorkout => 'Allenamento';
+
+  @override
+  String get navHistory => 'Storico';
+
+  @override
+  String get navProgress => 'Progressi';
+
+  @override
+  String get backupTitle => 'Backup';
+
+  @override
+  String get backupExport => 'Esporta backup';
+
+  @override
+  String get backupImport => 'Importa backup';
+
+  @override
+  String get backupShareSubject => 'Backup gym-way';
+
+  @override
+  String get backupImportConfirm =>
+      'L\'import sostituisce tutti i dati attuali. Continuare?';
+
+  @override
+  String get backupImported => 'Backup importato';
+
+  @override
+  String get backupInvalid => 'Backup non valido';
+
+  @override
+  String backupImportFailed(String message) {
+    return 'Import fallito: $message';
+  }
+
+  @override
+  String get historyTitle => 'Storico';
+
+  @override
+  String get historyEmpty => 'Nessun allenamento registrato';
+
+  @override
+  String historySessionSubtitle(
+    String date,
+    int minutes,
+    int sets,
+    String volume,
+  ) {
+    return '$date · $minutes min · $sets serie · $volume';
+  }
+
+  @override
+  String get historyChangeDate => 'Modifica data';
+
+  @override
+  String get historyDelete => 'Elimina';
+
+  @override
+  String get historyCancel => 'Annulla';
+
+  @override
+  String get historyDeleteConfirm => 'Eliminare l\'allenamento?';
+
+  @override
+  String get historyNotDone => 'Non eseguito';
+
+  @override
+  String get historyColumnSet => 'Serie';
+
+  @override
+  String get historyColumnWeight => 'Peso';
+
+  @override
+  String get historyColumnReps => 'Rip.';
+
+  @override
+  String get historyColumnRest => 'Recupero';
+
+  @override
+  String historyWarmupSet(int number) {
+    return '$number Avv.';
+  }
+
+  @override
+  String historyTargetLine(String target, String rest) {
+    return '$target · rec $rest';
+  }
+
+  @override
+  String get progressTitle => 'Progressi';
+
+  @override
+  String get progressEmpty =>
+      'Registra qualche serie con peso per vedere i progressi';
+
+  @override
+  String progressLastSet(String weight, String reps, String date) {
+    return 'Ultimo: $weight × $reps · $date';
+  }
+
+  @override
+  String get progressMaxWeight => 'Peso max';
+
+  @override
+  String get progressVolume => 'Volume';
+
+  @override
+  String get plansTitle => 'Schede';
+
+  @override
+  String get plansNew => 'Nuova scheda';
+
+  @override
+  String get plansActive => 'Attiva';
+
+  @override
+  String get plansDeleteTitle => 'Eliminare la scheda?';
+
+  @override
+  String get plansDeleteMessage =>
+      'La scheda verrà eliminata. Lo storico degli allenamenti resta.';
+
+  @override
+  String get plansName => 'Nome';
+
+  @override
+  String get plansNotes => 'Note';
+
+  @override
+  String get plansRequired => 'Obbligatorio';
+
+  @override
+  String get plansEditTitle => 'Modifica scheda';
+
+  @override
+  String get plansSetActive => 'Imposta come attiva';
+
+  @override
+  String plansExerciseCount(int count) {
+    return '$count esercizi';
+  }
+
+  @override
+  String get plansDeleteDayTitle => 'Eliminare il giorno?';
+
+  @override
+  String get plansDeleteDayMessage =>
+      'Il giorno e i suoi esercizi verranno eliminati.';
+
+  @override
+  String get plansAddDay => 'Aggiungi giorno';
+
+  @override
+  String plansDefaultDayName(int number) {
+    return 'Giorno $number';
+  }
+
+  @override
+  String get plansDayDialogTitle => 'Giorno';
+
+  @override
+  String get plansDayFocus => 'Gruppi muscolari';
+
+  @override
+  String get plansAddExercise => 'Aggiungi esercizio';
+
+  @override
+  String get plansDeleteExerciseTitle => 'Eliminare l\'esercizio?';
+
+  @override
+  String get plansDeleteExerciseMessage =>
+      'L\'esercizio verrà tolto da questo giorno.';
+
+  @override
+  String plansExerciseSubtitle(String target, String rest, String weight) {
+    return '$target · rec $rest · $weight';
+  }
+
+  @override
+  String get plansExercise => 'Esercizio';
+
+  @override
+  String get plansKindReps => 'Serie × ripetizioni';
+
+  @override
+  String get plansKindDuration => 'Durata';
+
+  @override
+  String get plansSets => 'Serie';
+
+  @override
+  String get plansReps => 'Ripetizioni';
+
+  @override
+  String get plansMinutes => 'Minuti';
+
+  @override
+  String get plansRest => 'Recupero';
+
+  @override
+  String get plansTargetWeight => 'Peso scheda (kg)';
+
+  @override
+  String get plansInvalidWeight => 'Peso non valido';
+
+  @override
+  String get plansSave => 'Salva';
+
+  @override
+  String get workoutPlansTooltip => 'Schede';
+
+  @override
+  String get workoutBackupTooltip => 'Backup';
+
+  @override
+  String get workoutInProgress => 'Allenamento in corso';
+
+  @override
+  String get workoutResume => 'Riprendi';
+
+  @override
+  String get workoutNotes => 'Note';
+
+  @override
+  String workoutDayTitle(String name, String focus) {
+    return '$name — $focus';
+  }
+
+  @override
+  String workoutDayExerciseCount(int count) {
+    return '$count esercizi';
+  }
+
+  @override
+  String get workoutStart => 'Inizia';
+
+  @override
+  String get workoutNoActivePlan => 'Nessuna scheda attiva';
+
+  @override
+  String get workoutGoToPlans => 'Vai alle schede';
+
+  @override
+  String get workoutOpenSessionTitle => 'Hai un allenamento in corso';
+
+  @override
+  String get workoutCloseAndStartNew => 'Chiudi e inizia nuovo';
+
+  @override
+  String workoutStartedAt(String time) {
+    return 'Iniziato alle $time';
+  }
+
+  @override
+  String get workoutMenuTooltip => 'Menu allenamento';
+
+  @override
+  String get workoutAddExercise => 'Aggiungi esercizio';
+
+  @override
+  String get workoutFinish => 'Termina allenamento';
+
+  @override
+  String workoutTargetLine(String target, String rest, String weight) {
+    return '$target · rec $rest · scheda $weight';
+  }
+
+  @override
+  String get workoutWarmupShort => 'Avv.';
+
+  @override
+  String workoutSetWeightRow(int number, String weight, String reps) {
+    return '$number · $weight × $reps';
+  }
+
+  @override
+  String workoutSetDurationRow(int number, int minutes) {
+    return '$number · $minutes min';
+  }
+
+  @override
+  String get workoutWarmupLabel => 'Avvicinamento';
+
+  @override
+  String get workoutDone => 'Fatto';
+
+  @override
+  String get workoutRest => 'Recupero';
+
+  @override
+  String get workoutSkip => 'Salta';
+
+  @override
+  String get setWeightLabel => 'Peso (kg)';
+
+  @override
+  String get setRepsLabel => 'Ripetizioni';
+
+  @override
+  String get setMinutesLabel => 'Minuti';
+
+  @override
+  String get setInvalidWeight => 'Peso non valido (0–500 kg)';
+
+  @override
+  String get setInvalidNumber => 'Numero non valido';
+
+  @override
+  String get setEditAction => 'Modifica';
+
+  @override
+  String get setDeleteAction => 'Elimina';
+
+  @override
+  String get setDeleteConfirm => 'Eliminare questa serie?';
+
+  @override
+  String get exercisesTitle => 'Esercizi';
+
+  @override
+  String get exercisesSearchHint => 'Cerca esercizio';
+
+  @override
+  String get exercisesEmpty => 'Nessun esercizio trovato';
+
+  @override
+  String get exercisesPick => 'Scegli un esercizio';
+
+  @override
+  String exercisesCreate(String name) {
+    return 'Crea «$name»';
+  }
+
+  @override
+  String get exercisesMuscleGroup => 'Gruppo muscolare';
+
+  @override
+  String get exercisesNoMuscle => 'Nessuno';
+
+  @override
+  String get exercisesTakePhoto => 'Scatta foto';
+
+  @override
+  String get exercisesPickFromGallery => 'Scegli dalla galleria';
+
+  @override
+  String get exercisesRemovePhoto => 'Rimuovi foto';
+
+  @override
+  String muscleName(String muscle) {
+    String _temp0 = intl.Intl.selectLogic(muscle, {
+      'abdominals': 'Addominali',
+      'abductors': 'Abduttori',
+      'adductors': 'Adduttori',
+      'biceps': 'Bicipiti',
+      'calves': 'Polpacci',
+      'chest': 'Petto',
+      'forearms': 'Avambracci',
+      'glutes': 'Glutei',
+      'hamstrings': 'Femorali',
+      'lats': 'Dorsali',
+      'lower_back': 'Lombari',
+      'middle_back': 'Dorsali centrali',
+      'neck': 'Collo',
+      'quadriceps': 'Quadricipiti',
+      'shoulders': 'Spalle',
+      'traps': 'Trapezi',
+      'triceps': 'Tricipiti',
+      'other': 'Altro',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String equipmentName(String equipment) {
+    String _temp0 = intl.Intl.selectLogic(equipment, {
+      'barbell': 'Bilanciere',
+      'dumbbell': 'Manubri',
+      'body_only': 'Corpo libero',
+      'cable': 'Cavi',
+      'machine': 'Macchina',
+      'kettlebells': 'Kettlebell',
+      'bands': 'Elastici',
+      'medicine_ball': 'Palla medica',
+      'exercise_ball': 'Fitball',
+      'foam_roll': 'Foam roller',
+      'e_z_curl_bar': 'Bilanciere EZ',
+      'other': 'Altro',
+    });
+    return '$_temp0';
+  }
+}

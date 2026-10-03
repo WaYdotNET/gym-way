@@ -1,0 +1,38 @@
+import 'package:flutter/widgets.dart';
+
+import 'data/backup_service.dart';
+import 'data/database.dart';
+import 'data/exercise_photo_store.dart';
+import 'data/plan_repository.dart';
+import 'data/session_repository.dart';
+import 'features/workout/session_effects.dart';
+
+/// Hands the app-wide services to every widget below it.
+class AppScope extends InheritedWidget {
+  const AppScope({
+    super.key,
+    required this.db,
+    required this.plans,
+    required this.sessions,
+    required this.backup,
+    required this.effects,
+    required this.photos,
+    required super.child,
+  });
+
+  final AppDatabase db;
+  final PlanRepository plans;
+  final SessionRepository sessions;
+  final BackupService backup;
+  final SessionEffects effects;
+  final ExercisePhotoStore photos;
+
+  static AppScope of(BuildContext context) {
+    final scope = context.getInheritedWidgetOfExactType<AppScope>();
+    assert(scope != null, 'No AppScope above this context');
+    return scope!;
+  }
+
+  @override
+  bool updateShouldNotify(AppScope oldWidget) => false;
+}
