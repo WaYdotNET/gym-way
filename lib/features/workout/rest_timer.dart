@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 
-import 'session_effects.dart';
+import 'rest_alarm.dart';
 
 /// One running rest, started by a logged set.
 @immutable
@@ -25,16 +25,20 @@ class RestState {
 
 /// The rest countdown of the app. It lives above every screen, so a rest
 /// goes on when the user leaves the workout or the app goes to background.
+///
+/// The [RestAlarm] gives the only alert at the end of a rest. The countdown
+/// in the app only ends the rest, so the user never gets two alerts.
 class RestTimer extends ChangeNotifier {
   /// [now] defaults to the zone clock, read on each call, so widget tests
   /// control it with the fake clock of `flutter_test`.
-  RestTimer(this._effects, {DateTime Function()? now})
+  RestTimer(this._alarm, {DateTime Function()? now})
     : _now = now ?? (() => clock.now());
 
-  final SessionEffects _effects;
+  final RestAlarm _alarm;
   final DateTime Function() _now;
   Timer? _end;
   RestState? _rest;
+  bool _permissionAsked = false;
 
   /// The running rest, or `null`.
   RestState? get rest => _rest;
@@ -47,33 +51,47 @@ class RestTimer extends ChangeNotifier {
     return left.isNegative ? Duration.zero : left;
   }
 
-  /// Starts a rest of [seconds]. It replaces a running rest.
+  /// Starts a rest of [seconds] and schedules its alarm with [alarm]. It
+  /// replaces a running rest and its alarm.
   void start({
     required int sessionId,
     required int sessionExerciseId,
     required String exerciseName,
     required int seconds,
+    required RestAlarmText alarm,
   }) {
-    _rest = RestState(
+    final rest = RestState(
       sessionId: sessionId,
       sessionExerciseId: sessionExerciseId,
       exerciseName: exerciseName,
       endsAt: _now().add(Duration(seconds: seconds)),
       totalSeconds: seconds,
     );
+    _rest = rest;
+    unawaited(_alarm.schedule(rest.endsAt, alarm));
     _schedule();
     notifyListeners();
   }
 
-  /// Stops the rest without the alert.
+  /// Asks for the notification permission at the first call of the app run.
+  /// Returns true at that call when the alarm cannot show, so the user sees
+  /// the warning one time.
+  Future<bool> alarmBlockedFirstTime() async {
+    if (_permissionAsked) return false;
+    _permissionAsked = true;
+    return !await _alarm.requestPermission();
+  }
+
+  /// Stops the rest and removes its alarm.
   void skip() {
     if (_rest == null) return;
     _end?.cancel();
     _rest = null;
+    unawaited(_alarm.cancel());
     notifyListeners();
   }
 
-  /// Stops the rest of a finished or deleted session without the alert.
+  /// Stops the rest of a finished or deleted session and removes its alarm.
   void clearSession(int sessionId) {
     if (_rest?.sessionId == sessionId) skip();
   }
@@ -89,11 +107,11 @@ class RestTimer extends ChangeNotifier {
     _end = Timer(left, _finish);
   }
 
+  /// The alarm rings by itself at the end, so it stays scheduled.
   void _finish() {
     if (_rest == null) return;
     _rest = null;
     notifyListeners();
-    _effects.alertRestFinished();
   }
 
   @override

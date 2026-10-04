@@ -536,4 +536,19 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get workoutNextDay => 'Prossimo';
+
+  @override
+  String get restAlarmChannel => 'Fine recupero';
+
+  @override
+  String get restAlarmTitle => 'Recupero finito';
+
+  @override
+  String restAlarmBody(String exercise) {
+    return '$exercise · serie successiva';
+  }
+
+  @override
+  String get restAlarmNotificationsOff =>
+      'Attiva le notifiche di gym-way per l\'avviso di fine recupero';
 }

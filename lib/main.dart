@@ -18,6 +18,7 @@ import 'data/exercise_photo_store.dart';
 import 'data/plan_repository.dart';
 import 'data/seed.dart';
 import 'data/session_repository.dart';
+import 'features/workout/rest_alarm.dart';
 import 'features/workout/rest_timer.dart';
 import 'features/workout/session_effects.dart';
 import 'features/workout/workout_place.dart';
@@ -47,17 +48,17 @@ Future<void> main() async {
     db,
     loadCatalog: () => rootBundle.loadString(catalogAsset),
   );
-  const effects = DeviceSessionEffects();
+  final restAlarm = await DeviceRestAlarm.create();
   runApp(
     AppScope(
       db: db,
       plans: PlanRepository(db),
       sessions: SessionRepository(db),
       backup: BackupService(db, photos: photos),
-      effects: effects,
+      effects: const DeviceSessionEffects(),
       photos: photos,
       settings: settings,
-      restTimer: RestTimer(effects),
+      restTimer: RestTimer(restAlarm),
       workoutPlace: WorkoutPlace(),
       freshInstall: freshInstall,
       child: const GymWayApp(),

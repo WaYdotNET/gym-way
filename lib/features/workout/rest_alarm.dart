@@ -1,0 +1,136 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/timezone.dart' as tz;
+
+import '../../l10n/app_localizations.dart';
+
+/// The texts of the rest-end notification. The widget layer builds them,
+/// because the localizations need a `BuildContext`.
+typedef RestAlarmText = ({String channel, String title, String body});
+
+/// The texts of the rest-end notification for [exercise].
+RestAlarmText restAlarmText(AppLocalizations l10n, String exercise) => (
+  channel: l10n.restAlarmChannel,
+  title: l10n.restAlarmTitle,
+  body: l10n.restAlarmBody(exercise),
+);
+
+/// The alarm at the end of a rest. The operating system shows it, so it
+/// rings, vibrates and turns the screen on also when the app is in the
+/// background or the phone is locked. Tests pass a fake.
+abstract interface class RestAlarm {
+  /// Shows the alarm at [at]. It replaces the scheduled alarm and removes
+  /// the alarm of the last rest from the screen.
+  Future<void> schedule(DateTime at, RestAlarmText text);
+
+  /// Removes the scheduled alarm, and the alarm on screen.
+  Future<void> cancel();
+
+  /// Asks for the notification permission when it is missing. Returns true
+  /// when the alarm can show.
+  Future<bool> requestPermission();
+}
+
+class DeviceRestAlarm implements RestAlarm {
+  DeviceRestAlarm._(this._android);
+
+  /// The vibration of the alarm, in milliseconds: wait, then on/off pairs.
+  static final _vibration = Int64List.fromList([0, 400, 200, 400, 200, 400]);
+
+  /// Android fixes the sound, the vibration and the audio usage of a
+  /// channel when it creates it. A change of these values needs a new id.
+  static const _channelId = 'rest_end_alarm_v1';
+  static const _notificationId = 1;
+
+  final AndroidFlutterLocalNotificationsPlugin? _android;
+
+  /// Initializes the Android notification plugin. On another platform the
+  /// alarm does nothing: the plugin throws when the settings of the current
+  /// platform are missing.
+  static Future<DeviceRestAlarm> create() async {
+    if (defaultTargetPlatform != TargetPlatform.android) {
+      return DeviceRestAlarm._(null);
+    }
+    final android = FlutterLocalNotificationsPlugin()
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
+    await android?.initialize(
+      settings: const AndroidInitializationSettings('ic_launcher_monochrome'),
+    );
+    return DeviceRestAlarm._(android);
+  }
+
+  /// The alarm of the last rest can still be on screen. Android treats a
+  /// notification with the same id as an update and does not turn the
+  /// screen on again, so the old notification goes away first.
+  @override
+  Future<void> schedule(DateTime at, RestAlarmText text) async {
+    final android = _android;
+    if (android == null) return;
+    await android.cancel(id: _notificationId);
+    await android.zonedSchedule(
+      id: _notificationId,
+      title: text.title,
+      body: text.body,
+      scheduledDate: tz.TZDateTime.from(at, tz.UTC),
+      notificationDetails: _details(text.channel),
+      scheduleMode: await _scheduleMode(android),
+    );
+  }
+
+  /// Without the exact alarm permission, Android refuses an exact alarm.
+  /// An inexact alarm can come late, but it still comes.
+  Future<AndroidScheduleMode> _scheduleMode(
+    AndroidFlutterLocalNotificationsPlugin android,
+  ) async {
+    final exact = await android.canScheduleExactNotifications() ?? false;
+    return exact
+        ? AndroidScheduleMode.exactAllowWhileIdle
+        : AndroidScheduleMode.inexactAllowWhileIdle;
+  }
+
+  static const _timeout = Duration(seconds: 30);
+
+  /// The alarm audio usage plays the sound on the alarm volume, so the
+  /// silent mode of the ringer does not mute it. The full-screen intent
+  /// turns the screen on.
+  AndroidNotificationDetails _details(String channel) {
+    return AndroidNotificationDetails(
+      _channelId,
+      channel,
+      importance: Importance.max,
+      priority: Priority.max,
+      sound: const UriAndroidNotificationSound(
+        'content://settings/system/alarm_alert',
+      ),
+      audioAttributesUsage: AudioAttributesUsage.alarm,
+      vibrationPattern: _vibration,
+      category: AndroidNotificationCategory.alarm,
+      fullScreenIntent: true,
+      visibility: NotificationVisibility.public,
+      // Android keeps an alarm heads-up on screen until a tap or a swipe.
+      // After this time it goes away, so it does not cover the workout.
+      timeoutAfter: _timeout.inMilliseconds,
+    );
+  }
+
+  @override
+  Future<void> cancel() async {
+    await _android?.cancel(id: _notificationId);
+  }
+
+  @override
+  Future<bool> requestPermission() async {
+    final android = _android;
+    if (android == null) return true;
+    if (await android.areNotificationsEnabled() ?? false) return true;
+    try {
+      return await android.requestNotificationsPermission() ?? false;
+    } on PlatformException {
+      // The plugin refuses a second request while the first one is open.
+      return false;
+    }
+  }
+}

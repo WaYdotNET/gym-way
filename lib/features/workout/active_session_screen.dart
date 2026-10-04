@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:adaptive_dialog/adaptive_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -13,6 +15,7 @@ import '../history/session_detail_screen.dart';
 import '../plans/rest_picker.dart';
 import '../settings/settings_screen.dart';
 import 'exercise_focus_view.dart';
+import 'rest_alarm.dart';
 import 'rest_countdown.dart';
 import 'rest_timer.dart';
 import 'session_effects.dart';
@@ -363,6 +366,19 @@ class _ActiveSessionScreenState extends State<ActiveSessionScreen> {
       sessionExerciseId: exercise.target.id,
       exerciseName: exercise.exercise.name,
       seconds: seconds,
+      alarm: restAlarmText(context.l10n, exercise.exercise.name),
+    );
+    unawaited(_warnIfAlarmBlocked());
+  }
+
+  /// The first rest asks for the notification permission. Without it the
+  /// end of the rest has no alert, so the user sees a warning.
+  Future<void> _warnIfAlarmBlocked() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final message = context.l10n.restAlarmNotificationsOff;
+    if (!await _restTimer.alarmBlockedFirstTime()) return;
+    messenger.showSnackBar(
+      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
     );
   }
 
