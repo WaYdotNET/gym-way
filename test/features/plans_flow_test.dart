@@ -18,6 +18,7 @@ import 'package:gym_way/features/workout/session_effects.dart';
 import 'package:gym_way/features/workout/workout_place.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -40,6 +41,14 @@ void main() {
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
     await initializeDateFormatting('it_IT');
     Intl.defaultLocale = 'it_IT';
+    // HomeShell reads the app version for the update notes.
+    PackageInfo.setMockInitialValues(
+      appName: 'gym-way',
+      packageName: 'dev.waydotnet.gym_way',
+      version: '0.9.0',
+      buildNumber: '1',
+      buildSignature: '',
+    );
   });
 
   setUp(() async {

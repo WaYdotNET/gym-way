@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:drift/drift.dart';
 
@@ -6,6 +7,7 @@ import 'database.dart';
 import 'exercise_photo_store.dart';
 
 const _format = 'gym-way-backup';
+const _invalid = FormatException('Backup non valido');
 const _schemaVersion = 1;
 const _listKeys = [
   'exercises',
@@ -16,6 +18,16 @@ const _listKeys = [
   'sessionExercises',
   'setLogs',
 ];
+
+/// The facts of a backup file that the user sees before the import.
+class BackupPreview {
+  const BackupPreview({required this.exportedAt, required this.sessionCount});
+
+  final DateTime exportedAt;
+
+  /// The finished sessions in the backup.
+  final int sessionCount;
+}
 
 /// Exports and imports the whole database and the user exercise photos as
 /// one JSON document.
@@ -53,30 +65,71 @@ class BackupService {
     return [for (final row in rows) (row as DataClass).toJson()];
   }
 
-  /// Replaces all data with the backup content in one transaction, then
-  /// writes the photos.
+  /// Reads the export date and the finished session count of [json].
   ///
-  /// Throws [FormatException] for a foreign or newer document. Any error,
-  /// also a failed photo write, rolls back, so the current data stays.
-  Future<void> importJson(String json) async {
-    final data = _validated(json);
-    final backupPhotos = (data['photos'] as Map).cast<String, String>();
-    await db.transaction(() async {
-      await _deleteAll();
-      await _insertAll(data);
-      await photos.importBase64(backupPhotos);
+  /// Throws [FormatException] for a document that [importJson] refuses.
+  Future<BackupPreview> preview(String json) {
+    return _asInvalidBackup(() async {
+      final data = _validated(json);
+      final sessions = (data['sessions'] as List).cast<Map<String, dynamic>>();
+      return BackupPreview(
+        exportedAt: DateTime.parse(data['exportedAt'] as String).toLocal(),
+        sessionCount: sessions.where((s) => s['finishedAt'] != null).length,
+      );
     });
+  }
+
+  /// Replaces all data with the backup content in one transaction, writes
+  /// the photos, then deletes the photo files no exercise references.
+  ///
+  /// Throws [FormatException] for a foreign, newer or malformed document.
+  /// Any error, also a failed photo write, rolls back, so the current data
+  /// stays.
+  Future<void> importJson(String json) async {
+    await _asInvalidBackup(() async {
+      final data = _validated(json);
+      final backupPhotos = (data['photos'] as Map).cast<String, String>();
+      await db.transaction(() async {
+        await _deleteAll();
+        await _insertAll(data);
+        await photos.importBase64(backupPhotos);
+      });
+    });
+    await _deleteOrphanPhotos();
+  }
+
+  /// Turns every error of a malformed document, row or value into the one
+  /// [FormatException] that the user sees.
+  Future<T> _asInvalidBackup<T>(Future<T> Function() action) async {
+    try {
+      return await action();
+    } on FormatException {
+      throw _invalid;
+    } on TypeError {
+      throw _invalid;
+    } on ArgumentError {
+      throw _invalid;
+    }
+  }
+
+  Future<void> _deleteOrphanPhotos() async {
+    final exercises = await db.select(db.exercises).get();
+    final referenced = exercises.map((e) => e.photoFile).nonNulls.toSet();
+    try {
+      await photos.deleteAllExcept(referenced);
+    } on FileSystemException {
+      // Cleanup only: the import is already committed.
+    }
   }
 
   Map<String, dynamic> _validated(String json) {
     final decoded = jsonDecode(json);
-    const invalid = FormatException('Backup non valido');
-    if (decoded is! Map<String, dynamic>) throw invalid;
-    if (decoded['format'] != _format) throw invalid;
-    if (decoded['schemaVersion'] != _schemaVersion) throw invalid;
+    if (decoded is! Map<String, dynamic>) throw _invalid;
+    if (decoded['format'] != _format) throw _invalid;
+    if (decoded['schemaVersion'] != _schemaVersion) throw _invalid;
     final hasAllLists = _listKeys.every((k) => decoded[k] is List);
-    if (!hasAllLists) throw invalid;
-    if (!_isPhotoMap(decoded['photos'])) throw invalid;
+    if (!hasAllLists) throw _invalid;
+    if (!_isPhotoMap(decoded['photos'])) throw _invalid;
     return decoded;
   }
 

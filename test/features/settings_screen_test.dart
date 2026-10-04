@@ -1,8 +1,10 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gym_way/app_scope.dart';
 import 'package:gym_way/data/app_settings.dart';
@@ -20,6 +22,27 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+
+const _changelog = '''
+# Changelog
+
+Intro text about the format.
+
+## [0.9.0] - 2026-10-04
+
+### Added
+
+- Nuova funzione nove.
+''';
+
+/// Serves [_changelog] as `CHANGELOG.md`.
+class _ChangelogBundle extends CachingAssetBundle {
+  @override
+  Future<ByteData> load(String key) async {
+    if (key != 'CHANGELOG.md') return rootBundle.load(key);
+    return ByteData.sublistView(utf8.encode(_changelog));
+  }
+}
 
 class _NoEffects implements SessionEffects {
   @override
@@ -57,11 +80,14 @@ void main() {
       settings: settings,
       restTimer: RestTimer(effects),
       workoutPlace: WorkoutPlace(),
-      child: const MaterialApp(
-        locale: Locale('it'),
-        supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        home: SettingsScreen(),
+      child: DefaultAssetBundle(
+        bundle: _ChangelogBundle(),
+        child: const MaterialApp(
+          locale: Locale('it'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: SettingsScreen(),
+        ),
       ),
     );
   }
@@ -82,5 +108,19 @@ void main() {
     await tester.scrollUntilVisible(find.byIcon(Icons.info_outline), 100);
 
     expect(find.text('Versione 0.6.0 (build 42)'), findsOneWidget);
+  });
+
+  testWidgets('Novità opens the release notes without the intro', (
+    tester,
+  ) async {
+    await tester.pumpWidget(buildSettings());
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Novità'), 100);
+
+    await tester.tap(find.text('Novità'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('[0.9.0] - 2026-10-04'), findsOneWidget);
+    expect(find.text('Intro text about the format.'), findsNothing);
   });
 }

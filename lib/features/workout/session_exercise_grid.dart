@@ -12,12 +12,16 @@ class SessionExerciseGrid extends StatelessWidget {
     super.key,
     required this.exercises,
     required this.onOpen,
+    this.footer,
   });
 
   final List<SessionExerciseWithSets> exercises;
 
   /// Opens the exercise at this index in the focus view.
   final ValueChanged<int> onOpen;
+
+  /// Shown full width after the cards, or nothing when `null`.
+  final Widget? footer;
 
   static const _maxCardWidth = 220.0;
   static const _spacing = 4.0;
@@ -31,12 +35,19 @@ class SessionExerciseGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final firstOpen = firstOpenExercise(exercises);
     return LayoutBuilder(
-      builder: (context, constraints) => GridView.builder(
-        padding: const EdgeInsets.all(_padding),
-        gridDelegate: _gridDelegate(context, constraints.maxWidth),
-        itemCount: exercises.length,
-        itemBuilder: (context, index) =>
-            _card(context, index, highlighted: index == firstOpen),
+      builder: (context, constraints) => CustomScrollView(
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.all(_padding),
+            sliver: SliverGrid.builder(
+              gridDelegate: _gridDelegate(context, constraints.maxWidth),
+              itemCount: exercises.length,
+              itemBuilder: (context, index) =>
+                  _card(context, index, highlighted: index == firstOpen),
+            ),
+          ),
+          if (footer case final footer?) SliverToBoxAdapter(child: footer),
+        ],
       ),
     );
   }

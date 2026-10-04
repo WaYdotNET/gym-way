@@ -180,12 +180,14 @@ class _ActiveSessionScreenState extends State<ActiveSessionScreen> {
     if (exercises == null) {
       return const Center(child: CircularProgressIndicator());
     }
+    final finish = _allComplete(exercises) ? _finishButton(context) : null;
     if (layout == WorkoutLayout.list) {
       return SessionExerciseList(
         exercises: exercises,
         expandedId: _expandedListId(exercises),
         onExpandedChanged: _chooseListExpanded,
         buildPanel: _panel,
+        footer: finish,
       );
     }
     final focusIndex = _focusIndex(exercises);
@@ -193,6 +195,7 @@ class _ActiveSessionScreenState extends State<ActiveSessionScreen> {
       return SessionExerciseGrid(
         exercises: exercises,
         onOpen: (index) => _focus(exercises[index]),
+        footer: finish,
       );
     }
     return ExerciseFocusView(
@@ -200,6 +203,23 @@ class _ActiveSessionScreenState extends State<ActiveSessionScreen> {
       initialIndex: focusIndex,
       onPageChanged: (index) => _focus(exercises[index]),
       buildPanel: _panel,
+      footer: finish,
+    );
+  }
+
+  static bool _allComplete(List<SessionExerciseWithSets> exercises) =>
+      exercises.isNotEmpty && firstOpenExercise(exercises) < 0;
+
+  /// The same action as `Termina allenamento` in the menu, on screen once
+  /// every exercise is complete.
+  Widget _finishButton(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      child: FilledButton(
+        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+        onPressed: _finish,
+        child: Text(context.l10n.workoutFinish),
+      ),
     );
   }
 
@@ -373,13 +393,24 @@ class _ActiveSessionScreenState extends State<ActiveSessionScreen> {
       title: context.l10n.workoutFinish,
     );
     if (result != OkCancelResult.ok || !mounted) return;
-    await AppScope.of(context).sessions.finishSession(widget.sessionId);
+    final saved = await AppScope.of(context).sessions
+        .finishSession(widget.sessionId);
     _restTimer.clearSession(widget.sessionId);
     if (!mounted) return;
+    if (!saved) return _leaveEmptySession();
     await Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
         builder: (_) => SessionDetailScreen(sessionId: widget.sessionId),
       ),
     );
+  }
+
+  /// The repository deleted the session because it had no sets, so there
+  /// is no detail to show.
+  void _leaveEmptySession() {
+    final messenger = ScaffoldMessenger.of(context);
+    final message = context.l10n.workoutFinishedEmpty;
+    Navigator.of(context).popUntil((route) => route.isFirst);
+    messenger.showSnackBar(SnackBar(content: Text(message)));
   }
 }

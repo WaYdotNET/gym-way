@@ -13,13 +13,17 @@ import 'package:gym_way/data/exercise_photo_store.dart';
 import 'package:gym_way/data/plan_repository.dart';
 import 'package:gym_way/data/seed.dart';
 import 'package:gym_way/data/session_repository.dart';
+import 'package:gym_way/domain/models.dart';
+import 'package:gym_way/features/history/session_detail_screen.dart';
 import 'package:gym_way/features/workout/open_workout.dart';
 import 'package:gym_way/features/workout/rest_timer.dart';
 import 'package:gym_way/features/workout/session_effects.dart';
+import 'package:gym_way/features/workout/session_exercise_grid.dart';
 import 'package:gym_way/features/workout/set_panel.dart';
 import 'package:gym_way/features/workout/workout_place.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -34,6 +38,32 @@ class RecordingEffects implements SessionEffects {
   Future<void> alertRestFinished() async => calls.add('alertRestFinished');
 }
 
+/// A repository whose first `logSet` fails, like a full disk.
+class FailingOnceSessionRepository extends SessionRepository {
+  FailingOnceSessionRepository(super.db);
+
+  bool _failed = false;
+
+  @override
+  Future<int> logSet({
+    required int sessionExerciseId,
+    int? reps,
+    double? weightKg,
+    int? durationSeconds,
+  }) {
+    if (!_failed) {
+      _failed = true;
+      return Future.error(StateError('disk full'));
+    }
+    return super.logSet(
+      sessionExerciseId: sessionExerciseId,
+      reps: reps,
+      weightKg: weightKg,
+      durationSeconds: durationSeconds,
+    );
+  }
+}
+
 void main() {
   late AppDatabase db;
   late RecordingEffects effects;
@@ -44,6 +74,13 @@ void main() {
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
     await initializeDateFormatting('it_IT');
     Intl.defaultLocale = 'it_IT';
+    PackageInfo.setMockInitialValues(
+      appName: 'gym-way',
+      packageName: 'dev.waydotnet.gym_way',
+      version: '0.9.0',
+      buildNumber: '1',
+      buildSignature: '',
+    );
   });
 
   setUp(() async {
@@ -57,12 +94,12 @@ void main() {
 
   tearDown(() => db.close());
 
-  Widget buildApp() {
+  Widget buildApp({SessionRepository? sessions}) {
     final photos = ExercisePhotoStore(Directory.systemTemp.createTempSync());
     return AppScope(
       db: db,
       plans: PlanRepository(db),
-      sessions: SessionRepository(db),
+      sessions: sessions ?? SessionRepository(db),
       backup: BackupService(db, photos: photos),
       effects: effects,
       photos: photos,
@@ -129,7 +166,7 @@ void main() {
     await tester.runAsync(() => settings.setTextScale(scale));
 
     await startGiorno1(tester, WorkoutLayout.cards);
-    expect(find.byType(GridView), findsOneWidget);
+    expect(find.byType(SessionExerciseGrid), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.tap(find.text('Chest press').first);
     await settle(tester);
@@ -188,7 +225,7 @@ void main() {
     await tester.tap(find.text('Inizia').first);
     await settle(tester);
 
-    expect(find.byType(GridView), findsOneWidget);
+    expect(find.byType(SessionExerciseGrid), findsOneWidget);
     await tester.tap(find.text('Chest press').first);
     await settle(tester);
 
@@ -206,7 +243,7 @@ void main() {
 
     await tester.tap(find.byType(BackButton));
     await settle(tester);
-    expect(find.byType(GridView), findsOneWidget);
+    expect(find.byType(SessionExerciseGrid), findsOneWidget);
     expect(find.text('1/4'), findsOneWidget);
 
     await unmount(tester);
@@ -340,7 +377,7 @@ void main() {
   testWidgets('the grid shows no set panel', (tester) async {
     await startOnPhoneAtLargestText(tester, WorkoutLayout.cards);
 
-    expect(find.byType(GridView), findsOneWidget);
+    expect(find.byType(SessionExerciseGrid), findsOneWidget);
     expect(find.byType(SetPanel), findsNothing);
     expect(find.text('Fatto'), findsNothing);
     await unmount(tester);
@@ -474,7 +511,7 @@ void main() {
     await tester.tap(find.byType(BackButton));
     await settle(tester);
 
-    expect(find.byType(GridView), findsOneWidget);
+    expect(find.byType(SessionExerciseGrid), findsOneWidget);
     expect(inAppBar(find.byTooltip('Salta recupero')), findsOneWidget);
     await unmount(tester);
   });
@@ -678,6 +715,337 @@ void main() {
 
     expect(find.byType(SetPanel), findsOneWidget);
     expect(panelOf(ExpansionTile, 'Shoulder press'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  Future<void> finishFromMenu(WidgetTester tester) async {
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await settle(tester);
+    await tester.tap(find.text('Termina allenamento').last);
+    await settle(tester);
+    await tester.tap(find.text('OK'));
+    await settle(tester);
+  }
+
+  Future<int> giorno1Id() async {
+    final query = db.select(db.planDays)
+      ..where((d) => d.name.equals('Giorno 1'));
+    return (await query.getSingle()).id;
+  }
+
+  /// A finished Giorno 1 workout started at [startedAt], with the
+  /// (weight, reps) [sets] of Chest press.
+  Future<void> finishGiorno1At(
+    DateTime startedAt,
+    List<(double, int)> sets,
+  ) async {
+    final repo = SessionRepository(db, now: () => startedAt);
+    final sessionId = await repo.startSession(await giorno1Id());
+    final exercises = await repo.watchSessionExercises(sessionId).first;
+    for (final (weight, reps) in sets) {
+      await repo.logSet(
+        sessionExerciseId: exercises.first.target.id,
+        weightKg: weight,
+        reps: reps,
+      );
+    }
+    await repo.finishSession(sessionId);
+  }
+
+  Future<List<SessionExerciseWithSets>> openWorkoutExercises() async {
+    final repo = SessionRepository(db);
+    final open = await repo.watchOpenSession().first;
+    return repo.watchSessionExercises(open!.id).first;
+  }
+
+  Future<void> logSets(SessionExerciseWithSets item, int count) async {
+    final repo = SessionRepository(db);
+    for (var i = 0; i < count; i++) {
+      await repo.logSet(
+        sessionExerciseId: item.target.id,
+        weightKg: 30,
+        reps: 10,
+      );
+    }
+  }
+
+  /// Logs the missing sets of every exercise of the open workout.
+  Future<void> completeOpenWorkout() async {
+    for (final item in await openWorkoutExercises()) {
+      await logSets(item, (item.target.targetSets ?? 1) - item.sets.length);
+    }
+  }
+
+  Finder finishButton() =>
+      find.widgetWithText(FilledButton, 'Termina allenamento');
+
+  /// Runs [action] in the test zone, where the database work of the running
+  /// app also waits, and pumps until it ends. Inside `runAsync` a write can
+  /// wait for a query of the app that only a pump completes.
+  Future<void> whileAppRuns(
+    WidgetTester tester,
+    Future<void> Function() action,
+  ) async {
+    final future = action();
+    var done = false;
+    future.whenComplete(() => done = true).ignore();
+    while (!done) {
+      await settle(tester);
+    }
+    await future;
+  }
+
+  testWidgets('Annulla also skips the rest that the set started', (
+    tester,
+  ) async {
+    await startGiorno1(tester, WorkoutLayout.list);
+    await tapDone(tester);
+
+    await tester.tap(find.text('Annulla'));
+    await settle(tester);
+
+    expect(find.byTooltip('Salta recupero'), findsNothing);
+    expect(inPanel(find.text("Recupero 1'")), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('a failed save shows an error and Fatto saves again', (
+    tester,
+  ) async {
+    await tester.runAsync(() => settings.setWorkoutLayout(WorkoutLayout.list));
+    await tester.pumpWidget(
+      buildApp(sessions: FailingOnceSessionRepository(db)),
+    );
+    await settle(tester);
+    await tester.tap(find.text('Inizia').first);
+    await settle(tester);
+
+    await tapDone(tester);
+    expect(find.text('Serie non salvata. Riprova.'), findsOneWidget);
+    expect(find.text('1 · 30 kg × 10'), findsNothing);
+
+    await tapDone(tester);
+    expect(find.text('1 · 30 kg × 10'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('the progress chart puts a 09:00 session on its own calendar '
+      'day', (tester) async {
+    await tester.runAsync(() async {
+      await finishGiorno1At(DateTime(2026, 9, 21, 19), [(30, 10)]);
+      await finishGiorno1At(DateTime(2026, 9, 28, 9), [(32.5, 10)]);
+    });
+    await tester.pumpWidget(buildApp());
+    await settle(tester);
+
+    await tester.tap(find.text('Progressi'));
+    await settle(tester);
+    await tester.tap(find.text('Chest press'));
+    await settle(tester);
+
+    expect(find.text('28/09'), findsWidgets);
+    await unmount(tester);
+  });
+
+  testWidgets('Modifica data offers no day after today', (tester) async {
+    await startGiorno1(tester, WorkoutLayout.list);
+    await tapDone(tester);
+    await finishFromMenu(tester);
+
+    await tester.tap(find.byTooltip('Modifica data'));
+    await settle(tester);
+
+    final picker = tester.widget<DatePickerDialog>(
+      find.byType(DatePickerDialog),
+    );
+    expect(picker.lastDate, DateUtils.dateOnly(DateTime.now()));
+    await unmount(tester);
+  });
+
+  testWidgets('finishing a workout without sets goes home and says it is not '
+      'saved', (tester) async {
+    await startGiorno1(tester, WorkoutLayout.list);
+
+    await finishFromMenu(tester);
+
+    expect(find.text('Allenamento senza serie: non salvato'), findsOneWidget);
+    expect(find.byType(SessionDetailScreen), findsNothing);
+    expect(find.text('Allenamento in corso'), findsNothing);
+    await unmount(tester);
+  });
+
+  testWidgets('the expanded list row shows the sets of the last time', (
+    tester,
+  ) async {
+    await tester.runAsync(
+      () => finishGiorno1At(DateTime(2026, 9, 28, 10), [(30, 10), (32.5, 8)]),
+    );
+
+    await startGiorno1(tester, WorkoutLayout.list);
+
+    expect(
+      find.text('Ultima volta (lun 28 set): 30×10 · 32,5×8'),
+      findsOneWidget,
+    );
+    await unmount(tester);
+  });
+
+  testWidgets('the focus card shows the sets of the last time and the grid '
+      'does not', (tester) async {
+    await tester.runAsync(
+      () => finishGiorno1At(DateTime(2026, 9, 28, 10), [(30, 10), (32.5, 8)]),
+    );
+    await startGiorno1(tester, WorkoutLayout.cards);
+    final lastTime = find.text('Ultima volta (lun 28 set): 30×10 · 32,5×8');
+    expect(lastTime, findsNothing);
+
+    await tester.tap(find.text('Chest press').first);
+    await settle(tester);
+
+    expect(lastTime, findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('a home day card shows the date of the last time', (
+    tester,
+  ) async {
+    await tester.runAsync(
+      () => finishGiorno1At(DateTime(2026, 9, 28, 10), [(30, 10)]),
+    );
+
+    await tester.pumpWidget(buildApp());
+    await settle(tester);
+
+    expect(find.text('9 esercizi · ultima: lun 28 set'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('the home marks the day after the last one done as next', (
+    tester,
+  ) async {
+    await tester.runAsync(
+      () => finishGiorno1At(DateTime(2026, 9, 28, 10), [(30, 10)]),
+    );
+
+    await tester.pumpWidget(buildApp());
+    await settle(tester);
+
+    final giorno2 = find.widgetWithText(
+      Card,
+      'Giorno 2 — Schiena, Bicipiti, Addominali',
+    );
+    expect(find.text('Prossimo'), findsOneWidget);
+    expect(
+      find.descendant(of: giorno2, matching: find.text('Prossimo')),
+      findsOneWidget,
+    );
+    await unmount(tester);
+  });
+
+  testWidgets('with every exercise complete the grid ends with Termina '
+      'allenamento, which opens the workout detail', (tester) async {
+    await startGiorno1(tester, WorkoutLayout.cards);
+    await whileAppRuns(tester, completeOpenWorkout);
+
+    await tester.scrollUntilVisible(
+      finishButton(),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(SessionExerciseGrid),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.tap(finishButton());
+    await settle(tester);
+    await tester.tap(find.text('OK'));
+    await settle(tester);
+
+    expect(find.byType(SessionDetailScreen), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('with every exercise complete the list ends with Termina '
+      'allenamento', (tester) async {
+    await startGiorno1(tester, WorkoutLayout.list);
+    expect(finishButton(), findsNothing);
+
+    await whileAppRuns(tester, completeOpenWorkout);
+    await tester.scrollUntilVisible(
+      finishButton(),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+
+    expect(finishButton(), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('with every exercise complete the last focus card has Termina '
+      'allenamento below the set panel', (tester) async {
+    await startGiorno1(tester, WorkoutLayout.cards);
+    await whileAppRuns(tester, completeOpenWorkout);
+    await tester.ensureVisible(find.text(lastExercise));
+    await settle(tester);
+
+    await tester.tap(find.text(lastExercise));
+    await settle(tester);
+
+    expect(find.text('9/9'), findsOneWidget);
+    expect(
+      tester.getTopLeft(finishButton()).dy,
+      greaterThan(tester.getBottomLeft(find.byType(SetPanel)).dy),
+    );
+    await unmount(tester);
+  });
+
+  testWidgets('a set that completes the focused exercise moves to the next '
+      'one and the rest goes to the app bar', (tester) async {
+    await startGiorno1(tester, WorkoutLayout.cards);
+    await whileAppRuns(tester, () async {
+      final chestPress = (await openWorkoutExercises()).first;
+      await logSets(chestPress, 3);
+    });
+    await tester.tap(find.text('Chest press').first);
+    await settle(tester);
+
+    await tapDone(tester);
+
+    expect(find.text('2/9'), findsOneWidget);
+    expect(panelOf(Card, 'Shoulder press'), findsOneWidget);
+    expect(inAppBar(find.byTooltip('Salta recupero')), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('a tap on a logged set opens its actions', (tester) async {
+    await startGiorno1(tester, WorkoutLayout.list);
+    await tapDone(tester);
+
+    await tester.tap(find.text('1 · 30 kg × 10'));
+    await settle(tester);
+
+    expect(find.text('Modifica'), findsOneWidget);
+    expect(find.text('Elimina'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('a tap on a set row of the workout detail opens its actions', (
+    tester,
+  ) async {
+    await startGiorno1(tester, WorkoutLayout.list);
+    await tapDone(tester);
+    await finishFromMenu(tester);
+
+    await tester.tap(find.text('30 kg'));
+    await settle(tester);
+
+    expect(find.text('Modifica'), findsOneWidget);
     await unmount(tester);
   });
 }

@@ -3,9 +3,13 @@
 # gym-way
 
 gym-way is a Flutter app (Android and iOS) that tracks gym workouts. The app
-shows the workout plan, logs each set (weight, repetitions, warm-up), runs the
-rest timer and keeps a dated history with progress charts. All data stays on
-the phone in SQLite. A JSON backup can move the data to another phone.
+shows the workout plan, logs each set (weight and repetitions), runs the rest
+timer and keeps a dated history with progress charts. All data stays on the
+phone in SQLite. A JSON backup can move the data to another phone. Android
+Auto Backup also saves the data to the Google account of the user.
+
+The app works only in portrait mode. iOS is not tested: the project builds
+for iPhone only, but nobody ran it on a device.
 
 The app is in Italian. The UI text is in `lib/l10n/app_it.arb` (gen-l10n), so
 you can add a language with one more ARB file.
@@ -37,6 +41,14 @@ tool/render_logo.sh
 The script renders the PNG files in `assets/logo/` and regenerates the Android
 and iOS launcher icons.
 
+The native splash screen shows the white mark on the logo orange. The
+settings are in `flutter_native_splash.yaml`. If you change the logo or the
+settings, regenerate the Android and iOS splash files:
+
+```sh
+dart run flutter_native_splash:create --path=flutter_native_splash.yaml
+```
+
 ## Development
 
 1. Get the dependencies: `flutter pub get`.
@@ -50,10 +62,25 @@ and iOS launcher icons.
 Gradle needs a JDK between 17 and 21. Set `JAVA_HOME` to one, then run:
 
 ```sh
-flutter build apk --release
+flutter build apk --release --target-platform android-arm64
 ```
 
-The output is `build/app/outputs/flutter-apk/app-release.apk`.
+The output is `build/app/outputs/flutter-apk/app-release.apk`. It holds only
+the arm64 code, because every supported phone runs arm64.
+
+### Auto Backup
+
+The backup rules are in `android/app/src/main/res/xml/`. They include all the
+app files (the database and the exercise photos) and the shared preferences.
+To test the rules on a device or an emulator, run:
+
+```sh
+adb shell bmgr backupnow dev.waydotnet.gym_way
+adb uninstall dev.waydotnet.gym_way
+adb install build/app/outputs/flutter-apk/app-release.apk
+```
+
+Then open the app. The plans, the history and the photos must be there.
 
 ### Signing
 

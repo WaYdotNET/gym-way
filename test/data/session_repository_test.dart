@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gym_way/data/database.dart';
@@ -139,13 +140,13 @@ void main() {
       expect((suggestion.weightKg, suggestion.reps), (32.5, 8));
     });
 
-    test('ignores the current session even when it is finished', () async {
+    test('takes the reps from another session than the current one', () async {
       await finishedSession([_set30x10]);
       final current = await finishedSession([_set32x8]);
 
       final suggestion = await suggest(current, 0);
 
-      expect((suggestion.weightKg, suggestion.reps), (30.0, 10));
+      expect(suggestion.reps, 10);
     });
 
     test('uses the plan targets without history', () async {
@@ -164,6 +165,68 @@ void main() {
       final suggestion = await suggest(current, 0);
 
       expect((suggestion.weightKg, suggestion.reps), (30.0, 10));
+    });
+
+    test('keeps the weight the user changed in this session', () async {
+      await finishedSession([_set30x10, _set32x8]);
+      final current = await startDayOne();
+      await logSets(current, [(weight: 35.0, reps: 10)]);
+
+      final suggestion = await suggest(current, 1);
+
+      expect((suggestion.weightKg, suggestion.reps), (35.0, 8));
+    });
+
+    test('follows the history when the user kept its weight', () async {
+      await finishedSession([_set30x10, _set32x8]);
+      final current = await startDayOne();
+      await logSets(current, [_set30x10]);
+
+      final suggestion = await suggest(current, 1);
+
+      expect((suggestion.weightKg, suggestion.reps), (32.5, 8));
+    });
+
+    test('keeps a weight changed from the plan target', () async {
+      final current = await startDayOne();
+      await logSets(current, [(weight: 35.0, reps: 10)]);
+
+      final suggestion = await suggest(current, 1);
+
+      expect((suggestion.weightKg, suggestion.reps), (35.0, 10));
+    });
+  });
+
+  group('lastPerformance', () {
+    test('returns the date and sets of the latest other session', () async {
+      await finishedSession([_set30x10]);
+      await finishedSession([_set32x8, _set20x10]);
+      final current = await startDayOne();
+      final exerciseId = (await chestPress(current)).exerciseId;
+
+      final last = await sessions.lastPerformance(
+        exerciseId: exerciseId,
+        currentSessionId: current,
+      );
+
+      expect(last!.date, DateTime(2026, 9, 3, 18, 2));
+      expect(last.sets.map((s) => (s.weightKg, s.reps)), [
+        (32.5, 8),
+        (20.0, 10),
+      ]);
+    });
+
+    test('is null without a finished session with sets', () async {
+      final current = await startDayOne();
+      await logSets(current, [_set30x10]);
+      final exerciseId = (await chestPress(current)).exerciseId;
+
+      final last = await sessions.lastPerformance(
+        exerciseId: exerciseId,
+        currentSessionId: current,
+      );
+
+      expect(last, isNull);
     });
   });
 
@@ -203,26 +266,111 @@ void main() {
     );
   });
 
+  group('finishSession', () {
+    test('returns true and keeps a session with sets', () async {
+      final id = await startDayOne();
+      await logSets(id, [_set30x10]);
+      clock = DateTime(2026, 9, 1, 19);
+
+      final saved = await sessions.finishSession(id);
+
+      final session = await sessions.getSession(id);
+      expect((saved, session.finishedAt), (true, DateTime(2026, 9, 1, 19)));
+    });
+
+    test('returns false and deletes a session without sets', () async {
+      final id = await startDayOne();
+
+      final saved = await sessions.finishSession(id);
+
+      final session = await sessions.watchSession(id).first;
+      expect((saved, session), (false, null));
+    });
+  });
+
   group('finishSessionAtLastSet', () {
     test('closes the session at the time of its last set', () async {
       final id = await startDayOne();
       await logSets(id, [_set30x10, _set32x8]);
       clock = DateTime(2026, 9, 3, 9);
 
-      await sessions.finishSessionAtLastSet(id);
+      final saved = await sessions.finishSessionAtLastSet(id);
 
       final session = await sessions.getSession(id);
-      expect(session.finishedAt, DateTime(2026, 9, 1, 18, 4));
+      expect((saved, session.finishedAt), (true, DateTime(2026, 9, 1, 18, 4)));
     });
 
-    test('closes a session without sets at its start', () async {
+    test('deletes a session without sets', () async {
       final id = await startDayOne();
       clock = DateTime(2026, 9, 3, 9);
 
-      await sessions.finishSessionAtLastSet(id);
+      final saved = await sessions.finishSessionAtLastSet(id);
+
+      final session = await sessions.watchSession(id).first;
+      expect((saved, session), (false, null));
+    });
+  });
+
+  group('closeStaleSessions', () {
+    test(
+      'closes a session idle for more than 3 hours at its last set',
+      () async {
+        final id = await startDayOne();
+        await logSets(id, [_set30x10]);
+        clock = DateTime(2026, 9, 1, 21, 3);
+
+        final closed = await sessions.closeStaleSessions();
+
+        final session = await sessions.getSession(id);
+        expect(closed, [id]);
+        expect(session.finishedAt, DateTime(2026, 9, 1, 18, 2));
+      },
+    );
+
+    test('keeps open a session idle for 3 hours or less', () async {
+      final id = await startDayOne();
+      await logSets(id, [_set30x10]);
+      clock = DateTime(2026, 9, 1, 21, 2);
+
+      final closed = await sessions.closeStaleSessions();
 
       final session = await sessions.getSession(id);
-      expect(session.finishedAt, DateTime(2026, 9, 1, 18));
+      expect(closed, isEmpty);
+      expect(session.finishedAt, isNull);
+    });
+
+    test('deletes a stale session without sets', () async {
+      final id = await startDayOne();
+      clock = DateTime(2026, 9, 1, 21, 1);
+
+      final closed = await sessions.closeStaleSessions();
+
+      final session = await sessions.watchSession(id).first;
+      expect(closed, [id]);
+      expect(session, isNull);
+    });
+  });
+
+  group('watchLastDayDates', () {
+    test('maps each day to the start of its latest session', () async {
+      await finishedSession([_set30x10]);
+      await finishedSession([_set32x8]);
+      final plan = await plans.watchActivePlan().first;
+
+      final dates = await sessions.watchLastDayDates(plan!.id).first;
+
+      expect(dates, {(await firstDay()).id: DateTime(2026, 9, 3, 18, 2)});
+    });
+
+    test('ignores a finished session without sets', () async {
+      final id = await startDayOne();
+      await (db.update(db.workoutSessions)..where((s) => s.id.equals(id)))
+          .write(WorkoutSessionsCompanion(finishedAt: Value(clock)));
+      final plan = await plans.watchActivePlan().first;
+
+      final dates = await sessions.watchLastDayDates(plan!.id).first;
+
+      expect(dates, isEmpty);
     });
   });
 
@@ -259,6 +407,17 @@ void main() {
       summaries.map((s) => (s.session.dayLabel, s.workSetCount, s.volumeKg)),
       [('Giorno 1 (Petto, Spalle, Tricipiti)', 3, 760.0)],
     );
+  });
+
+  test('the finished sessions hide an old session without sets', () async {
+    final id = await startDayOne();
+    await (db.update(db.workoutSessions)..where((s) => s.id.equals(id))).write(
+      WorkoutSessionsCompanion(finishedAt: Value(clock)),
+    );
+
+    final summaries = await sessions.watchFinishedSessions().first;
+
+    expect(summaries, isEmpty);
   });
 
   test('tracked exercises show the latest weighted work set', () async {

@@ -14,12 +14,17 @@ enum WorkoutLayout {
 /// User preferences that live outside the database, so a backup import does
 /// not reset them.
 class AppSettings {
-  AppSettings._(this._prefs, WorkoutLayout layout, double scale)
-    : workoutLayout = ValueNotifier(layout),
+  AppSettings._(
+    this._prefs,
+    WorkoutLayout layout,
+    double scale,
+    this._lastSeenVersion,
+  ) : workoutLayout = ValueNotifier(layout),
       textScale = ValueNotifier(scale);
 
   static const _layoutKey = 'workoutLayout';
   static const _textScaleKey = 'textScale';
+  static const _lastSeenVersionKey = 'lastSeenVersion';
 
   /// Text size choices, as factors of the system text size.
   static const textScales = [1.0, 1.2, 1.4];
@@ -27,18 +32,28 @@ class AppSettings {
   final SharedPreferencesAsync _prefs;
   final ValueNotifier<WorkoutLayout> workoutLayout;
   final ValueNotifier<double> textScale;
+  String? _lastSeenVersion;
+
+  /// The app version of the last `Novità` check. Null on a fresh install.
+  String? get lastSeenVersion => _lastSeenVersion;
 
   static Future<AppSettings> load(SharedPreferencesAsync prefs) async {
     final storedLayout = await prefs.getString(_layoutKey);
     final layout =
         WorkoutLayout.values.asNameMap()[storedLayout] ?? WorkoutLayout.cards;
     final scale = _allowedScale(await prefs.getDouble(_textScaleKey));
-    return AppSettings._(prefs, layout, scale);
+    final lastSeen = await prefs.getString(_lastSeenVersionKey);
+    return AppSettings._(prefs, layout, scale, lastSeen);
   }
 
   Future<void> setWorkoutLayout(WorkoutLayout layout) async {
     workoutLayout.value = layout;
     await _prefs.setString(_layoutKey, layout.name);
+  }
+
+  Future<void> setLastSeenVersion(String version) async {
+    _lastSeenVersion = version;
+    await _prefs.setString(_lastSeenVersionKey, version);
   }
 
   /// A value outside [textScales] falls back to the normal size.

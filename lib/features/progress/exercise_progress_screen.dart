@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../app_scope.dart';
 import '../../l10n/l10n.dart';
 import '../../data/database.dart';
+import '../../domain/format.dart';
 import '../../domain/models.dart';
 
 class ExerciseProgressScreen extends StatefulWidget {
@@ -63,12 +64,14 @@ class _ExerciseProgressScreenState extends State<ExerciseProgressScreen> {
     );
   }
 
+  /// The x axis counts calendar days, so a session at 09:00 lands on its own
+  /// day and not on the day before.
   Widget _chart(List<ProgressPoint> points) {
-    final first = points.first.date;
+    final first = calendarDay(points.first.date);
     final spots = [
       for (final p in points)
         FlSpot(
-          p.date.difference(first).inDays.toDouble(),
+          calendarDay(p.date).difference(first).inDays.toDouble(),
           _showMaxWeight ? p.maxWeightKg : p.volumeKg,
         ),
     ];

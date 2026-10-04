@@ -23,6 +23,7 @@ class AppScope extends InheritedWidget {
     required this.settings,
     required this.restTimer,
     required this.workoutPlace,
+    this.freshInstall = true,
     required super.child,
   });
 
@@ -35,6 +36,11 @@ class AppScope extends InheritedWidget {
   final AppSettings settings;
   final RestTimer restTimer;
   final WorkoutPlace workoutPlace;
+
+  /// True when this launch created the database. The update notes then do
+  /// not show. The default is true, so a host that does not know the value
+  /// never shows them.
+  final bool freshInstall;
 
   static AppScope of(BuildContext context) {
     final scope = context.getInheritedWidgetOfExactType<AppScope>();

@@ -1,8 +1,10 @@
 import 'package:adaptive_dialog/adaptive_dialog.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../../app_scope.dart';
 import '../../data/database.dart';
+import '../../domain/next_day.dart';
 import '../../l10n/l10n.dart';
 import '../exercises/exercise_library_screen.dart';
 import '../plans/plans_screen.dart';
@@ -141,30 +143,61 @@ class WorkoutHomeScreen extends StatelessWidget {
   }
 
   Widget _days(BuildContext context, Plan plan, WorkoutSession? open) {
+    final scope = AppScope.of(context);
     return StreamBuilder<List<PlanDay>>(
-      stream: AppScope.of(context).plans.watchDays(plan.id),
-      builder: (context, days) => Column(
-        children: [
-          for (final day in days.data ?? const <PlanDay>[])
-            _dayCard(context, day, open),
-        ],
+      stream: scope.plans.watchDays(plan.id),
+      builder: (context, days) => StreamBuilder<Map<int, DateTime>>(
+        stream: scope.sessions.watchLastDayDates(plan.id),
+        builder: (context, dates) => _dayCards(
+          context,
+          days.data ?? const [],
+          dates.data ?? const {},
+          open,
+        ),
       ),
     );
   }
 
-  Widget _dayCard(BuildContext context, PlanDay day, WorkoutSession? open) {
+  Widget _dayCards(
+    BuildContext context,
+    List<PlanDay> days,
+    Map<int, DateTime> lastDates,
+    WorkoutSession? open,
+  ) {
+    final nextId = nextDayId(days, lastDates);
+    return Column(
+      children: [
+        for (final day in days)
+          _dayCard(
+            context,
+            day,
+            open,
+            lastDate: lastDates[day.id],
+            isNext: day.id == nextId,
+          ),
+      ],
+    );
+  }
+
+  Widget _dayCard(
+    BuildContext context,
+    PlanDay day,
+    WorkoutSession? open, {
+    required DateTime? lastDate,
+    required bool isNext,
+  }) {
     final l10n = context.l10n;
+    final title = day.focus.isEmpty
+        ? day.name
+        : l10n.workoutDayTitle(day.name, day.focus);
     return Card(
       child: ListTile(
-        title: Text(
-          day.focus.isEmpty
-              ? day.name
-              : l10n.workoutDayTitle(day.name, day.focus),
-        ),
+        title: isNext ? _nextDayTitle(context, title) : Text(title),
         subtitle: StreamBuilder(
           stream: AppScope.of(context).plans.watchDayExercises(day.id),
-          builder: (context, exercises) =>
-              Text(l10n.workoutDayExerciseCount(exercises.data?.length ?? 0)),
+          builder: (context, exercises) => Text(
+            _daySubtitle(context, exercises.data?.length ?? 0, lastDate),
+          ),
         ),
         trailing: FilledButton(
           onPressed: () => _startDay(context, day, open),
@@ -172,6 +205,29 @@ class WorkoutHomeScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Widget _nextDayTitle(BuildContext context, String title) {
+    final colors = Theme.of(context).colorScheme;
+    return Row(
+      children: [
+        Flexible(child: Text(title)),
+        const SizedBox(width: 8),
+        Badge(
+          label: Text(context.l10n.workoutNextDay),
+          backgroundColor: colors.primary,
+          textColor: colors.onPrimary,
+        ),
+      ],
+    );
+  }
+
+  /// `9 esercizi · ultima: lun 29 set`.
+  String _daySubtitle(BuildContext context, int count, DateTime? lastDate) {
+    final l10n = context.l10n;
+    if (lastDate == null) return l10n.workoutDayExerciseCount(count);
+    final date = DateFormat('EEE d MMM').format(lastDate);
+    return l10n.workoutDayExerciseCountLast(count, date);
   }
 
   Future<void> _startDay(
