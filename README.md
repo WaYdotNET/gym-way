@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/logo/logo-512.png" width="160" alt="gym-way logo"></p>
+
 # gym-way
 
 gym-way is a Flutter app (Android and iOS) that tracks gym workouts. The app
@@ -20,6 +22,21 @@ dart run tool/fetch_exercise_catalog.dart
 
 The user can replace a thumbnail with a photo from the camera or the gallery.
 
+## Logo
+
+The source of the logo is `assets/logo/gym-way.svg`. The CSS files in the same
+folder make the variants: `rounded.css` for the README and the app bar,
+`foreground.css` for the Android adaptive icon. The launcher icon settings are
+in `flutter_launcher_icons.yaml`. If you change the SVG, run this script. It
+needs `rsvg-convert` (Homebrew package `librsvg`):
+
+```sh
+tool/render_logo.sh
+```
+
+The script renders the PNG files in `assets/logo/` and regenerates the Android
+and iOS launcher icons.
+
 ## Development
 
 1. Get the dependencies: `flutter pub get`.
@@ -36,8 +53,22 @@ Gradle needs a JDK between 17 and 21. Set `JAVA_HOME` to one, then run:
 flutter build apk --release
 ```
 
-The output is `build/app/outputs/flutter-apk/app-release.apk`. The APK is
-signed with the debug key.
+The output is `build/app/outputs/flutter-apk/app-release.apk`.
+
+### Signing
+
+Android installs an update only when the new APK has the same signature as
+the installed one. If the signature changes, you must uninstall the app, and
+that deletes the local data. For this reason, every release APK uses one
+fixed key:
+
+- CI reads the key from the `ANDROID_KEYSTORE_BASE64` and
+  `ANDROID_KEYSTORE_PASSWORD` repository secrets (alias `gym-way`).
+- A local build uses the key when `android/key.properties` exists. Git
+  ignores this file. Without it, the local build uses the debug key.
+
+Keep a copy of the keystore outside the repository. If you lose it, the next
+APK cannot update the installed app.
 
 ## Release
 

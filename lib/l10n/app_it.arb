@@ -266,5 +266,25 @@
         "type": "String"
       }
     }
+  },
+  "workoutListView": "Vista elenco",
+  "@workoutListView": {
+    "description": "Tooltip of the active workout action that switches to the list layout."
+  },
+  "workoutCardsView": "Vista schede",
+  "@workoutCardsView": {
+    "description": "Tooltip of the active workout action that switches to the cards layout."
+  },
+  "exerciseDescriptionEdit": "Modifica descrizione",
+  "@exerciseDescriptionEdit": {
+    "description": "Action and tooltip that opens the editor of the exercise description."
+  },
+  "exerciseDescriptionAdd": "Aggiungi una descrizione",
+  "@exerciseDescriptionAdd": {
+    "description": "Hint shown in place of an empty exercise description."
+  },
+  "exerciseDescriptionHint": "Come si esegue l'esercizio",
+  "@exerciseDescriptionHint": {
+    "description": "Hint of the text field of the exercise description dialog."
   }
 }

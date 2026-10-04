@@ -77,6 +77,15 @@ class PlanRepository {
     );
   }
 
+  /// Stores the trimmed [description]. An empty text stays empty, so the
+  /// catalog text does not come back on the next launch.
+  Future<void> setExerciseDescription(int exerciseId, String description) {
+    return _updateExercise(
+      exerciseId,
+      ExercisesCompanion(description: Value(description.trim())),
+    );
+  }
+
   Future<void> _updateExercise(int id, ExercisesCompanion values) =>
       (_db.update(_db.exercises)..where((e) => e.id.equals(id))).write(values);
 

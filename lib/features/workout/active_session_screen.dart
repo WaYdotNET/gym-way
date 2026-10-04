@@ -1,21 +1,19 @@
 import 'package:adaptive_dialog/adaptive_dialog.dart';
 import 'package:circular_countdown_timer/circular_countdown_timer.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_form_builder/flutter_form_builder.dart';
-import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:intl/intl.dart';
 
 import '../../app_scope.dart';
+import '../../data/app_settings.dart';
 import '../../data/database.dart';
-import '../../domain/format.dart';
 import '../../domain/models.dart';
 import '../../l10n/l10n.dart';
-import '../exercises/exercise_actions_sheet.dart';
 import '../exercises/exercise_library_screen.dart';
-import '../exercises/exercise_thumbnail.dart';
 import '../history/session_detail_screen.dart';
+import 'exercise_focus_view.dart';
 import 'session_effects.dart';
-import 'set_edit_sheet.dart';
+import 'session_exercise_grid.dart';
+import 'session_exercise_list.dart';
 
 enum _MenuAction { addExercise, finish }
 
@@ -32,16 +30,22 @@ class ActiveSessionScreen extends StatefulWidget {
 class _ActiveSessionScreenState extends State<ActiveSessionScreen> {
   final _timer = CountDownController();
   late final SessionEffects _effects;
+  late final AppSettings _settings;
   late final Stream<WorkoutSession?> _session;
   late final Stream<List<SessionExerciseWithSets>> _exercises;
   bool _restShown = false;
   bool _skippingRest = false;
+
+  /// The exercise that opened the focus view of the cards layout; `null`
+  /// shows the grid.
+  int? _focusIndex;
 
   @override
   void initState() {
     super.initState();
     final scope = AppScope.of(context);
     _effects = scope.effects;
+    _settings = scope.settings;
     _session = scope.sessions.watchSession(widget.sessionId);
     _exercises = scope.sessions.watchSessionExercises(widget.sessionId);
     _effects.keepScreenOn(true);
@@ -55,17 +59,33 @@ class _ActiveSessionScreenState extends State<ActiveSessionScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return ValueListenableBuilder<WorkoutLayout>(
+      valueListenable: _settings.workoutLayout,
+      builder: (context, layout, _) => PopScope(
+        canPop: !_isFocused(layout),
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) setState(() => _focusIndex = null);
+        },
+        child: _scaffold(context, layout),
+      ),
+    );
+  }
+
+  bool _isFocused(WorkoutLayout layout) =>
+      layout == WorkoutLayout.cards && _focusIndex != null;
+
+  Widget _scaffold(BuildContext context, WorkoutLayout layout) {
     return Scaffold(
       appBar: AppBar(
         title: StreamBuilder<WorkoutSession?>(
           stream: _session,
           builder: (context, session) => _title(context, session.data),
         ),
-        actions: [_menu(context)],
+        actions: [_layoutToggle(context, layout), _menu(context)],
       ),
       body: StreamBuilder<List<SessionExerciseWithSets>>(
         stream: _exercises,
-        builder: (context, exercises) => _exerciseList(exercises.data),
+        builder: (context, exercises) => _body(exercises.data, layout),
       ),
       bottomNavigationBar: _restShown
           ? _restBar(context)
@@ -110,88 +130,42 @@ class _ActiveSessionScreenState extends State<ActiveSessionScreen> {
     );
   }
 
-  Widget _exerciseList(List<SessionExerciseWithSets>? exercises) {
+  Widget _layoutToggle(BuildContext context, WorkoutLayout layout) {
+    final l10n = context.l10n;
+    final toCards = layout == WorkoutLayout.list;
+    return IconButton(
+      icon: Icon(toCards ? Icons.grid_view : Icons.view_agenda),
+      tooltip: toCards ? l10n.workoutCardsView : l10n.workoutListView,
+      onPressed: () {
+        setState(() => _focusIndex = null);
+        _settings.setWorkoutLayout(
+          toCards ? WorkoutLayout.cards : WorkoutLayout.list,
+        );
+      },
+    );
+  }
+
+  Widget _body(List<SessionExerciseWithSets>? exercises, WorkoutLayout layout) {
     if (exercises == null) {
       return const Center(child: CircularProgressIndicator());
     }
-    final firstOpen = exercises.indexWhere((e) => !_isComplete(e));
-    return ListView.builder(
-      itemCount: exercises.length,
-      itemBuilder: (context, index) =>
-          _exerciseTile(context, exercises[index], index == firstOpen),
-    );
-  }
-
-  Widget _exerciseTile(
-    BuildContext context,
-    SessionExerciseWithSets item,
-    bool expanded,
-  ) {
-    return ExpansionTile(
-      key: ValueKey(item.target.id),
-      initiallyExpanded: expanded,
-      leading: GestureDetector(
-        onLongPress: () => showExerciseActionsSheet(context, item.exercise),
-        child: ExerciseThumbnail(item.exercise),
-      ),
-      title: Text(item.exercise.name),
-      subtitle: Text(_targetText(context, item.target)),
-      trailing: _progressBadge(context, item),
-      children: [
-        for (final set in item.sets) _setTile(context, set),
-        _SetEntryForm(
-          key: ValueKey(item.sets.length),
-          exercise: item,
-          onLogged: _onSetLogged,
-        ),
-      ],
-    );
-  }
-
-  String _targetText(BuildContext context, SessionExercise target) {
-    final line = context.l10n.workoutTargetLine(
-      formatTarget(
-        sets: target.targetSets,
-        reps: target.targetReps,
-        durationSeconds: target.targetDurationSeconds,
-      ),
-      formatRest(target.restSeconds),
-      formatWeight(target.targetWeightKg),
-    );
-    return target.notes.isEmpty ? line : '$line\n${target.notes}';
-  }
-
-  Widget _progressBadge(BuildContext context, SessionExerciseWithSets item) {
-    final done = _workSetCount(item);
-    final targetSets = item.target.targetSets;
-    final label = Text(targetSets == null ? '$done' : '$done/$targetSets');
-    if (!_isComplete(item)) return label;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        label,
-        const SizedBox(width: 4),
-        Icon(Icons.check_circle, color: Theme.of(context).colorScheme.primary),
-      ],
-    );
-  }
-
-  Widget _setTile(BuildContext context, SetLog set) {
-    final l10n = context.l10n;
-    final duration = set.durationSeconds;
-    final text = duration == null
-        ? l10n.workoutSetWeightRow(
-            set.setNumber,
-            formatWeight(set.weightKg),
-            set.reps?.toString() ?? '—',
-          )
-        : l10n.workoutSetDurationRow(set.setNumber, duration ~/ 60);
-    return ListTile(
-      dense: true,
-      leading: set.isWarmup ? Text(l10n.workoutWarmupShort) : null,
-      title: Text(text),
-      trailing: Text(DateFormat('HH:mm').format(set.completedAt)),
-      onLongPress: () => showSetEditSheet(context, set),
+    if (layout == WorkoutLayout.list) {
+      return SessionExerciseList(
+        exercises: exercises,
+        onSetLogged: _onSetLogged,
+      );
+    }
+    final focusIndex = _focusIndex;
+    if (focusIndex == null) {
+      return SessionExerciseGrid(
+        exercises: exercises,
+        onOpen: (index) => setState(() => _focusIndex = index),
+      );
+    }
+    return ExerciseFocusView(
+      exercises: exercises,
+      initialIndex: focusIndex,
+      onSetLogged: _onSetLogged,
     );
   }
 
@@ -276,164 +250,4 @@ class _ActiveSessionScreenState extends State<ActiveSessionScreen> {
       ),
     );
   }
-}
-
-int _workSetCount(SessionExerciseWithSets item) =>
-    item.sets.where((set) => !set.isWarmup).length;
-
-/// Without a target set count, one work set completes the exercise.
-bool _isComplete(SessionExerciseWithSets item) {
-  final targetSets = item.target.targetSets ?? 1;
-  return _workSetCount(item) >= targetSets;
-}
-
-/// Entry form for the next set, prefilled from the last session.
-///
-/// The parent keys it by the number of logged sets, so a new state (and a new
-/// suggestion) replaces it after each logged set.
-class _SetEntryForm extends StatefulWidget {
-  const _SetEntryForm({
-    super.key,
-    required this.exercise,
-    required this.onLogged,
-  });
-
-  final SessionExerciseWithSets exercise;
-  final void Function(int? restSeconds) onLogged;
-
-  @override
-  State<_SetEntryForm> createState() => _SetEntryFormState();
-}
-
-class _SetEntryFormState extends State<_SetEntryForm> {
-  final _formKey = GlobalKey<FormBuilderState>();
-  late final Future<SetSuggestion> _suggestion;
-
-  SessionExercise get _target => widget.exercise.target;
-
-  bool get _isDuration => _target.targetDurationSeconds != null;
-
-  @override
-  void initState() {
-    super.initState();
-    _suggestion = AppScope.of(context).sessions.suggestionFor(
-      target: _target,
-      workSetIndex: _workSetCount(widget.exercise),
-      currentSessionId: _target.sessionId,
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return FutureBuilder<SetSuggestion>(
-      future: _suggestion,
-      builder: (context, suggestion) {
-        final data = suggestion.data;
-        if (data == null) return const LinearProgressIndicator();
-        return FormBuilder(
-          key: _formKey,
-          initialValue: _initialValues(data),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            child: Column(
-              children: [
-                ...(_isDuration ? _durationFields() : _weightFields()),
-                const SizedBox(height: 8),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: FilledButton(
-                    onPressed: _submit,
-                    child: Text(context.l10n.workoutDone),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Map<String, dynamic> _initialValues(SetSuggestion suggestion) {
-    if (_isDuration) {
-      return {'minutes': '${_target.targetDurationSeconds! ~/ 60}'};
-    }
-    final weight = suggestion.weightKg;
-    return {
-      'weight': weight == null ? '' : NumberFormat('0.##').format(weight),
-      'reps': suggestion.reps?.toString() ?? '',
-      'warmup': false,
-    };
-  }
-
-  List<Widget> _weightFields() {
-    final l10n = context.l10n;
-    return [
-      FormBuilderTextField(
-        name: 'weight',
-        decoration: InputDecoration(labelText: l10n.setWeightLabel),
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        validator: (text) =>
-            _isValidWeight(text) ? null : l10n.setInvalidWeight,
-      ),
-      FormBuilderTextField(
-        name: 'reps',
-        decoration: InputDecoration(labelText: l10n.setRepsLabel),
-        keyboardType: TextInputType.number,
-        validator: FormBuilderValidators.compose([
-          FormBuilderValidators.required(),
-          FormBuilderValidators.integer(),
-          FormBuilderValidators.between(1, 200),
-        ]),
-      ),
-      FormBuilderCheckbox(
-        name: 'warmup',
-        title: Text(l10n.workoutWarmupLabel),
-      ),
-    ];
-  }
-
-  List<Widget> _durationFields() {
-    return [
-      FormBuilderTextField(
-        name: 'minutes',
-        decoration: InputDecoration(labelText: context.l10n.setMinutesLabel),
-        keyboardType: TextInputType.number,
-        validator: FormBuilderValidators.compose([
-          FormBuilderValidators.required(),
-          FormBuilderValidators.integer(),
-          FormBuilderValidators.between(1, 300),
-        ]),
-      ),
-    ];
-  }
-
-  Future<void> _submit() async {
-    final form = _formKey.currentState;
-    if (form == null || !form.saveAndValidate()) return;
-    final values = form.value;
-    final sessions = AppScope.of(context).sessions;
-    if (_isDuration) {
-      await sessions.logSet(
-        sessionExerciseId: _target.id,
-        isWarmup: false,
-        durationSeconds: int.parse((values['minutes'] as String).trim()) * 60,
-      );
-    } else {
-      await sessions.logSet(
-        sessionExerciseId: _target.id,
-        isWarmup: values['warmup'] == true,
-        reps: int.parse((values['reps'] as String).trim()),
-        weightKg: parseWeight(values['weight'] as String?),
-      );
-    }
-    widget.onLogged(_target.restSeconds);
-  }
-}
-
-/// Empty is valid: a set can be logged without a weight.
-bool _isValidWeight(String? text) {
-  if (text == null || text.trim().isEmpty) return true;
-  final kg = parseWeight(text);
-  return kg != null && kg >= 0 && kg <= 500;
 }

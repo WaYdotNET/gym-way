@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import 'data/app_settings.dart';
 import 'data/backup_service.dart';
 import 'data/database.dart';
 import 'data/exercise_photo_store.dart';
@@ -17,6 +18,7 @@ class AppScope extends InheritedWidget {
     required this.backup,
     required this.effects,
     required this.photos,
+    required this.settings,
     required super.child,
   });
 
@@ -26,6 +28,7 @@ class AppScope extends InheritedWidget {
   final BackupService backup;
   final SessionEffects effects;
   final ExercisePhotoStore photos;
+  final AppSettings settings;
 
   static AppScope of(BuildContext context) {
     final scope = context.getInheritedWidgetOfExactType<AppScope>();

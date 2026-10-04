@@ -61,6 +61,25 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      # A fixed release key keeps the signature the same across builds, so a
+      # new APK installs over the old one and the local data stays.
+      - name: Write the release signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::Set the ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD secrets."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/release.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=gym-way"
+            echo "keyPassword=$KEYSTORE_PASSWORD"
+          } > android/key.properties
+
       # The version code is the run number, so every APK installs over the
       # previous one.
       - name: Build release APK
@@ -82,7 +101,7 @@ jobs:
           tag="mobile-${GITHUB_SHA:0:7}"
           notes='Release APK built from commit '"$GITHUB_SHA"'.
 
-          Install it on an Android phone. The APK is signed with the debug key.'
+          Install it on an Android phone. It installs over an older gym-way APK and keeps the data.'
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" \
               build/app/outputs/flutter-apk/app-release.apk \
@@ -127,7 +146,7 @@ jobs:
           fi
           notes='Release APK built from the latest push to main.
 
-          Install it on an Android phone. The APK is signed with the debug key.'
+          Install it on an Android phone. It installs over an older gym-way APK and keeps the data.'
           gh release view mobile-latest >/dev/null 2>&1 || gh release create mobile-latest \
             --title 'Android APK (main)' \
             --prerelease \

@@ -5,9 +5,10 @@ import 'package:image_picker/image_picker.dart';
 import '../../app_scope.dart';
 import '../../data/database.dart';
 import '../../l10n/l10n.dart';
+import 'description_editor.dart';
 import 'labels.dart';
 
-enum _ExerciseAction { camera, gallery, removePhoto, muscle }
+enum _ExerciseAction { description, camera, gallery, removePhoto, muscle }
 
 /// Key of the "no muscle group" entry in [showMuscleSheet]; `null` is cancel.
 const noMuscle = '';
@@ -29,7 +30,7 @@ Future<String?> showMuscleSheet(BuildContext context) {
   );
 }
 
-/// Photo and muscle group actions for one exercise.
+/// Description, photo and muscle group actions for one exercise.
 Future<void> showExerciseActionsSheet(
   BuildContext context,
   Exercise exercise,
@@ -39,6 +40,10 @@ Future<void> showExerciseActionsSheet(
     context: context,
     title: exercise.name,
     actions: [
+      SheetAction(
+        label: l10n.exerciseDescriptionEdit,
+        key: _ExerciseAction.description,
+      ),
       SheetAction(label: l10n.exercisesTakePhoto, key: _ExerciseAction.camera),
       SheetAction(
         label: l10n.exercisesPickFromGallery,
@@ -55,6 +60,7 @@ Future<void> showExerciseActionsSheet(
   );
   if (action == null || !context.mounted) return;
   await switch (action) {
+    _ExerciseAction.description => editExerciseDescription(context, exercise),
     _ExerciseAction.camera => _pickPhoto(context, exercise, ImageSource.camera),
     _ExerciseAction.gallery => _pickPhoto(
       context,

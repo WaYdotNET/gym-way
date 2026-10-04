@@ -734,6 +734,36 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{equipment, select, barbell{Bilanciere} dumbbell{Manubri} body_only{Corpo libero} cable{Cavi} machine{Macchina} kettlebells{Kettlebell} bands{Elastici} medicine_ball{Palla medica} exercise_ball{Fitball} foam_roll{Foam roller} e_z_curl_bar{Bilanciere EZ} other{Altro}}'**
   String equipmentName(String equipment);
+
+  /// Tooltip of the active workout action that switches to the list layout.
+  ///
+  /// In it, this message translates to:
+  /// **'Vista elenco'**
+  String get workoutListView;
+
+  /// Tooltip of the active workout action that switches to the cards layout.
+  ///
+  /// In it, this message translates to:
+  /// **'Vista schede'**
+  String get workoutCardsView;
+
+  /// Action and tooltip that opens the editor of the exercise description.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica descrizione'**
+  String get exerciseDescriptionEdit;
+
+  /// Hint shown in place of an empty exercise description.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi una descrizione'**
+  String get exerciseDescriptionAdd;
+
+  /// Hint of the text field of the exercise description dialog.
+  ///
+  /// In it, this message translates to:
+  /// **'Come si esegue l\'esercizio'**
+  String get exerciseDescriptionHint;
 }
 
 class _AppLocalizationsDelegate

@@ -1,10 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gym_way/data/catalog.dart';
 import 'package:gym_way/data/database.dart';
+import 'package:gym_way/data/plan_repository.dart';
 import 'package:gym_way/data/seed.dart';
 
 String _catalog(List<Map<String, String?>> entries) => jsonEncode(entries);
@@ -91,5 +93,84 @@ void main() {
     );
 
     expect(missing, isEmpty);
+  });
+
+  test('a new catalog entry stores its description', () async {
+    final json = _catalog([
+      {'id': 'Pushups', 'name': 'Pushups', 'description': 'Lie down.'},
+    ]);
+
+    await insertCatalog(db, json);
+
+    expect((await _byName(db, 'Pushups'))?.description, 'Lie down.');
+  });
+
+  test('every bundled catalog entry has a description', () async {
+    final json = await File(catalogAsset).readAsString();
+    final entries = (jsonDecode(json) as List).cast<Map<String, dynamic>>();
+
+    final missing = entries.where((e) => e['description'] is! String);
+
+    expect(missing, isEmpty);
+  });
+
+  group('fillMissingDescriptions', () {
+    final catalogJson = _catalog([
+      {'id': 'Leverage_Chest_Press', 'description': 'Sit down.'},
+      {'id': 'Pushups', 'description': 'Lie down.'},
+    ]);
+
+    Future<String> loadCatalog() async => catalogJson;
+
+    Future<void> clearDescription(String name) {
+      final update = db.update(db.exercises)..where((e) => e.name.equals(name));
+      return update.write(const ExercisesCompanion(description: Value(null)));
+    }
+
+    test('sets the Italian seed text on a seed exercise', () async {
+      await clearDescription('Chest press');
+
+      await fillMissingDescriptions(db, loadCatalog: loadCatalog);
+
+      final row = await _byName(db, 'Chest press');
+      expect(row?.description, seedDescriptions['Leverage_Chest_Press']);
+    });
+
+    test('sets the catalog text on a catalog exercise', () async {
+      await insertCatalog(
+        db,
+        _catalog([
+          {'id': 'Pushups', 'name': 'Pushups'},
+        ]),
+      );
+
+      await fillMissingDescriptions(db, loadCatalog: loadCatalog);
+
+      expect((await _byName(db, 'Pushups'))?.description, 'Lie down.');
+    });
+
+    test('keeps a description that the user cleared', () async {
+      final row = await _byName(db, 'Chest press');
+      await PlanRepository(db).setExerciseDescription(row!.id, '');
+      await clearDescription('Pulley');
+
+      await fillMissingDescriptions(db, loadCatalog: loadCatalog);
+
+      expect((await _byName(db, 'Chest press'))?.description, '');
+    });
+
+    test('does not load the catalog when no description is missing', () async {
+      var loads = 0;
+
+      await fillMissingDescriptions(
+        db,
+        loadCatalog: () async {
+          loads++;
+          return catalogJson;
+        },
+      );
+
+      expect(loads, 0);
+    });
   });
 }

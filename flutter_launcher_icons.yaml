@@ -1,0 +1,12 @@
+# Launcher icons for flutter_launcher_icons. Regenerate with tool/render_logo.sh.
+flutter_launcher_icons:
+  image_path: "assets/logo/icon-1024.png"
+  android: true
+  ios: true
+  remove_alpha_ios: true
+  background_color_ios: "#FF5722"
+  adaptive_icon_background: "#FF5722"
+  adaptive_icon_foreground: "assets/logo/icon-foreground-1024.png"
+  # The foreground PNG already keeps the mark inside the safe zone.
+  adaptive_icon_foreground_inset: 0
+  adaptive_icon_monochrome: "assets/logo/icon-foreground-1024.png"

@@ -6,9 +6,11 @@ import 'package:flutter/services.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
 import 'app_scope.dart';
+import 'data/app_settings.dart';
 import 'data/backup_service.dart';
 import 'data/catalog.dart';
 import 'data/database.dart';
@@ -31,6 +33,11 @@ Future<void> main() async {
   final photos = ExercisePhotoStore(
     Directory('${documents.path}/exercise_photos'),
   );
+  final settings = await AppSettings.load(SharedPreferencesAsync());
+  await fillMissingDescriptions(
+    db,
+    loadCatalog: () => rootBundle.loadString(catalogAsset),
+  );
   runApp(
     AppScope(
       db: db,
@@ -39,6 +46,7 @@ Future<void> main() async {
       backup: BackupService(db, photos: photos),
       effects: const DeviceSessionEffects(),
       photos: photos,
+      settings: settings,
       child: const GymWayApp(),
     ),
   );
