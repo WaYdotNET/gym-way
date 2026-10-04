@@ -8,7 +8,6 @@ environment:
 
 dependencies:
   adaptive_dialog: ^2.8.3
-  circular_countdown_timer: ^0.2.4
   drift: ^2.35.1
   drift_flutter: ^0.3.1
   file_picker: ^13.1.0

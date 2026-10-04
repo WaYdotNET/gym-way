@@ -291,27 +291,31 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get workoutWarmupLabel => 'Avvicinamento';
-
-  @override
   String get workoutDone => 'Fatto';
 
   @override
-  String get workoutRest => 'Recupero';
+  String workoutSetNumber(int number) {
+    return 'Serie $number';
+  }
 
   @override
-  String get workoutSkip => 'Salta';
+  String workoutSetOfTarget(int number, int target) {
+    return 'Serie $number/$target';
+  }
+
+  @override
+  String get workoutSetLogged => 'Serie registrata';
+
+  @override
+  String get workoutUndo => 'Annulla';
+
+  @override
+  String get workoutSkipRest => 'Salta recupero';
 
   @override
   String workoutRestTime(String rest) {
     return 'Recupero $rest';
   }
-
-  @override
-  String get workoutNoRest => 'Nessun recupero';
-
-  @override
-  String get workoutStartRest => 'Avvia';
 
   @override
   String get settingsTitle => 'Impostazioni';
@@ -364,6 +368,12 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get setDeleteConfirm => 'Eliminare questa serie?';
+
+  @override
+  String get setMarkWarmup => 'Segna come avvicinamento';
+
+  @override
+  String get setMarkWork => 'Segna come serie di lavoro';
 
   @override
   String get exercisesTitle => 'Esercizi';
