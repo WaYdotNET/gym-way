@@ -143,7 +143,6 @@
   "plansInvalidWeight": "Peso non valido",
   "plansSave": "Salva",
   "workoutPlansTooltip": "Schede",
-  "workoutBackupTooltip": "Backup",
   "workoutInProgress": "Allenamento in corso",
   "workoutResume": "Riprendi",
   "workoutNotes": "Note",
@@ -226,6 +225,35 @@
   "workoutDone": "Fatto",
   "workoutRest": "Recupero",
   "workoutSkip": "Salta",
+  "workoutRestTime": "Recupero {rest}",
+  "@workoutRestTime": {
+    "description": "Rest bar before the countdown starts, with the rest time of the current exercise.",
+    "placeholders": {
+      "rest": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutNoRest": "Nessun recupero",
+  "@workoutNoRest": {
+    "description": "Rest bar when the current exercise has no rest time."
+  },
+  "workoutStartRest": "Avvia",
+  "@workoutStartRest": {
+    "description": "Button of the rest bar that starts the rest countdown."
+  },
+  "settingsTitle": "Impostazioni",
+  "settingsTextSize": "Dimensione testo",
+  "settingsTextSizeNormal": "Normale",
+  "settingsTextSizeLarge": "Grande",
+  "settingsTextSizeExtraLarge": "Molto grande",
+  "settingsTextPreview": "Chest press · 4x10 · rec 1' · scheda 30 kg",
+  "@settingsTextPreview": {
+    "description": "Sample line that shows the chosen text size."
+  },
+  "settingsWorkoutLayout": "Vista allenamento",
+  "settingsLayoutCards": "Schede",
+  "settingsLayoutList": "Elenco",
   "setWeightLabel": "Peso (kg)",
   "setRepsLabel": "Ripetizioni",
   "setMinutesLabel": "Minuti",

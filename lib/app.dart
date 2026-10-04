@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 
+import 'app_scope.dart';
 import 'features/history/history_screen.dart';
 import 'features/progress/progress_screen.dart';
 import 'features/workout/workout_home_screen.dart';
@@ -25,7 +26,22 @@ class GymWayApp extends StatelessWidget {
         ...AppLocalizations.localizationsDelegates,
         FormBuilderLocalizations.delegate,
       ],
+      builder: (context, child) => ValueListenableBuilder<double>(
+        valueListenable: AppScope.of(context).settings.textScale,
+        builder: (context, scale, _) => _scaledText(context, scale, child!),
+      ),
       home: const HomeShell(),
+    );
+  }
+
+  /// The chosen size multiplies the system text size, so the accessibility
+  /// setting of the phone still applies.
+  Widget _scaledText(BuildContext context, double scale, Widget child) {
+    final media = MediaQuery.of(context);
+    final systemFactor = media.textScaler.scale(1);
+    return MediaQuery(
+      data: media.copyWith(textScaler: TextScaler.linear(systemFactor * scale)),
+      child: child,
     );
   }
 }

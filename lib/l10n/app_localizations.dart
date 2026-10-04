@@ -477,12 +477,6 @@ abstract class AppLocalizations {
   /// **'Schede'**
   String get workoutPlansTooltip;
 
-  /// No description provided for @workoutBackupTooltip.
-  ///
-  /// In it, this message translates to:
-  /// **'Backup'**
-  String get workoutBackupTooltip;
-
   /// No description provided for @workoutInProgress.
   ///
   /// In it, this message translates to:
@@ -614,6 +608,78 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Salta'**
   String get workoutSkip;
+
+  /// Rest bar before the countdown starts, with the rest time of the current exercise.
+  ///
+  /// In it, this message translates to:
+  /// **'Recupero {rest}'**
+  String workoutRestTime(String rest);
+
+  /// Rest bar when the current exercise has no rest time.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun recupero'**
+  String get workoutNoRest;
+
+  /// Button of the rest bar that starts the rest countdown.
+  ///
+  /// In it, this message translates to:
+  /// **'Avvia'**
+  String get workoutStartRest;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Impostazioni'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsTextSize.
+  ///
+  /// In it, this message translates to:
+  /// **'Dimensione testo'**
+  String get settingsTextSize;
+
+  /// No description provided for @settingsTextSizeNormal.
+  ///
+  /// In it, this message translates to:
+  /// **'Normale'**
+  String get settingsTextSizeNormal;
+
+  /// No description provided for @settingsTextSizeLarge.
+  ///
+  /// In it, this message translates to:
+  /// **'Grande'**
+  String get settingsTextSizeLarge;
+
+  /// No description provided for @settingsTextSizeExtraLarge.
+  ///
+  /// In it, this message translates to:
+  /// **'Molto grande'**
+  String get settingsTextSizeExtraLarge;
+
+  /// Sample line that shows the chosen text size.
+  ///
+  /// In it, this message translates to:
+  /// **'Chest press · 4x10 · rec 1\' · scheda 30 kg'**
+  String get settingsTextPreview;
+
+  /// No description provided for @settingsWorkoutLayout.
+  ///
+  /// In it, this message translates to:
+  /// **'Vista allenamento'**
+  String get settingsWorkoutLayout;
+
+  /// No description provided for @settingsLayoutCards.
+  ///
+  /// In it, this message translates to:
+  /// **'Schede'**
+  String get settingsLayoutCards;
+
+  /// No description provided for @settingsLayoutList.
+  ///
+  /// In it, this message translates to:
+  /// **'Elenco'**
+  String get settingsLayoutList;
 
   /// No description provided for @setWeightLabel.
   ///

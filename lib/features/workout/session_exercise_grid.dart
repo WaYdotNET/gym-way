@@ -19,21 +19,41 @@ class SessionExerciseGrid extends StatelessWidget {
   /// Opens the exercise at this index in the focus view.
   final ValueChanged<int> onOpen;
 
+  static const _maxCardWidth = 220.0;
+  static const _spacing = 4.0;
+  static const _padding = 8.0;
+
+  /// Height of the card text at the normal text size: two lines of name,
+  /// two of target and the badge.
+  static const _detailsHeight = 110.0;
+
   @override
   Widget build(BuildContext context) {
     final firstOpen = firstOpenExercise(exercises);
-    return GridView.builder(
-      padding: const EdgeInsets.all(8),
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 220,
-        // Image (4:3) plus two lines of name, two of target and the badge.
-        childAspectRatio: 0.72,
-        mainAxisSpacing: 4,
-        crossAxisSpacing: 4,
+    return LayoutBuilder(
+      builder: (context, constraints) => GridView.builder(
+        padding: const EdgeInsets.all(_padding),
+        gridDelegate: _gridDelegate(context, constraints.maxWidth),
+        itemCount: exercises.length,
+        itemBuilder: (context, index) =>
+            _card(context, index, highlighted: index == firstOpen),
       ),
-      itemCount: exercises.length,
-      itemBuilder: (context, index) =>
-          _card(context, index, highlighted: index == firstOpen),
+    );
+  }
+
+  /// The card is a 4:3 image above the text, and the text part grows with
+  /// the text size, so a bigger text does not overflow the card.
+  SliverGridDelegate _gridDelegate(BuildContext context, double width) {
+    final usableWidth = width - 2 * _padding;
+    final columns = (usableWidth / (_maxCardWidth + _spacing)).ceil();
+    final cardWidth = (usableWidth - _spacing * (columns - 1)) / columns;
+    final detailsHeight = MediaQuery.textScalerOf(context)
+        .scale(_detailsHeight);
+    return SliverGridDelegateWithFixedCrossAxisCount(
+      crossAxisCount: columns,
+      mainAxisExtent: cardWidth * 3 / 4 + detailsHeight,
+      mainAxisSpacing: _spacing,
+      crossAxisSpacing: _spacing,
     );
   }
 

@@ -1,0 +1,49 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gym_way/data/app_settings.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+
+void main() {
+  late SharedPreferencesAsync prefs;
+
+  setUp(() {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+    prefs = SharedPreferencesAsync();
+  });
+
+  test('the text scale is normal when nothing is stored', () async {
+    final settings = await AppSettings.load(prefs);
+
+    expect(settings.textScale.value, 1.0);
+  });
+
+  test('a chosen text scale is kept after a new load', () async {
+    final settings = await AppSettings.load(prefs);
+
+    await settings.setTextScale(1.2);
+    final reloaded = await AppSettings.load(prefs);
+
+    expect(settings.textScale.value, 1.2);
+    expect(reloaded.textScale.value, 1.2);
+  });
+
+  test('an unknown stored text scale loads as normal', () async {
+    await prefs.setDouble('textScale', 3.0);
+
+    final settings = await AppSettings.load(prefs);
+
+    expect(settings.textScale.value, 1.0);
+  });
+
+  test('setting an unknown text scale stores the normal size', () async {
+    final settings = await AppSettings.load(prefs);
+
+    await settings.setTextScale(2.0);
+    final reloaded = await AppSettings.load(prefs);
+
+    expect(settings.textScale.value, 1.0);
+    expect(reloaded.textScale.value, 1.0);
+  });
+}

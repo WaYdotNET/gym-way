@@ -15,11 +15,13 @@ class ExerciseFocusView extends StatefulWidget {
     super.key,
     required this.exercises,
     required this.initialIndex,
+    required this.onPageChanged,
     required this.onSetLogged,
   });
 
   final List<SessionExerciseWithSets> exercises;
   final int initialIndex;
+  final ValueChanged<int> onPageChanged;
   final SetLoggedCallback onSetLogged;
 
   @override
@@ -28,6 +30,8 @@ class ExerciseFocusView extends StatefulWidget {
 
 class _ExerciseFocusViewState extends State<ExerciseFocusView> {
   late final _pages = PageController(initialPage: widget.initialIndex);
+
+  static const _pagePadding = 8.0;
 
   @override
   void dispose() {
@@ -41,40 +45,57 @@ class _ExerciseFocusViewState extends State<ExerciseFocusView> {
     return PageView.builder(
       controller: _pages,
       itemCount: exercises.length,
+      onPageChanged: widget.onPageChanged,
       itemBuilder: (context, index) => _page(context, index),
     );
   }
 
+  /// The card fills the page, so its height does not depend on the content.
+  /// Longer content scrolls inside the page.
   Widget _page(BuildContext context, int index) {
     final item = widget.exercises[index];
-    final textTheme = Theme.of(context).textTheme;
-    return SingleChildScrollView(
+    return Column(
       key: ValueKey(item.target.id),
-      padding: const EdgeInsets.all(8),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Text(
+            '${index + 1}/${widget.exercises.length}',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.labelLarge,
+          ),
+        ),
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              padding: const EdgeInsets.all(_pagePadding),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: constraints.maxHeight - 2 * _pagePadding,
+                ),
+                child: _card(context, item),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _card(BuildContext context, SessionExerciseWithSets item) {
+    return Card(
+      clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            '${index + 1}/${widget.exercises.length}',
-            textAlign: TextAlign.center,
-            style: textTheme.labelLarge,
-          ),
-          const SizedBox(height: 4),
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _ExerciseImages(item.exercise),
-                _header(context, item),
-                for (final set in item.sets) SetLogTile(set),
-                SetEntryForm(
-                  key: ValueKey(item.sets.length),
-                  exercise: item,
-                  onLogged: widget.onSetLogged,
-                ),
-              ],
-            ),
+          _ExerciseImages(item.exercise),
+          _header(context, item),
+          for (final set in item.sets) SetLogTile(set),
+          SetEntryForm(
+            key: ValueKey(item.sets.length),
+            exercise: item,
+            onLogged: widget.onSetLogged,
           ),
         ],
       ),

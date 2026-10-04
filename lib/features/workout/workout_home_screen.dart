@@ -6,7 +6,7 @@ import '../../data/database.dart';
 import '../../l10n/l10n.dart';
 import '../exercises/exercise_library_screen.dart';
 import '../plans/plans_screen.dart';
-import '../settings/backup_screen.dart';
+import '../settings/settings_screen.dart';
 import 'active_session_screen.dart';
 
 enum _OpenSessionChoice { resume, closeAndStartNew }
@@ -31,7 +31,9 @@ class WorkoutHomeScreen extends StatelessWidget {
               excludeFromSemantics: true,
             ),
             const SizedBox(width: 12),
-            Text(l10n.appTitle),
+            Flexible(
+              child: Text(l10n.appTitle, overflow: TextOverflow.ellipsis),
+            ),
           ],
         ),
         actions: [
@@ -46,9 +48,9 @@ class WorkoutHomeScreen extends StatelessWidget {
             onPressed: () => _push(context, const PlansScreen()),
           ),
           IconButton(
-            tooltip: l10n.workoutBackupTooltip,
-            icon: const Icon(Icons.save_alt),
-            onPressed: () => _push(context, const BackupScreen()),
+            tooltip: l10n.settingsTitle,
+            icon: const Icon(Icons.settings),
+            onPressed: () => _push(context, const SettingsScreen()),
           ),
         ],
       ),
