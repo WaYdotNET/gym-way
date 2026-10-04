@@ -16,6 +16,7 @@ class ExerciseFocusView extends StatefulWidget {
     required this.initialIndex,
     required this.onPageChanged,
     required this.buildPanel,
+    this.footer,
   });
 
   final List<SessionExerciseWithSets> exercises;
@@ -25,6 +26,9 @@ class ExerciseFocusView extends StatefulWidget {
   /// The set panel of an exercise, the footer of its card.
   final Widget Function(BuildContext context, SessionExerciseWithSets item)
   buildPanel;
+
+  /// Shown below the set panel of the last card, or nothing when `null`.
+  final Widget? footer;
 
   @override
   State<ExerciseFocusView> createState() => _ExerciseFocusViewState();
@@ -37,6 +41,43 @@ class _ExerciseFocusViewState extends State<ExerciseFocusView> {
   void dispose() {
     _pages.dispose();
     super.dispose();
+  }
+
+  /// A set that completes the shown exercise moves on to the next exercise
+  /// to do. Without one, the page stays.
+  @override
+  void didUpdateWidget(ExerciseFocusView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final index = _pages.hasClients ? _pages.page?.round() : null;
+    if (index == null || index >= widget.exercises.length) return;
+    final shown = widget.exercises[index];
+    if (!_justCompleted(oldWidget.exercises, shown)) return;
+    final next = _nextOpenIndex(index);
+    if (next == null) return;
+    _pages.animateToPage(
+      next,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeInOut,
+    );
+  }
+
+  static bool _justCompleted(
+    List<SessionExerciseWithSets> before,
+    SessionExerciseWithSets now,
+  ) {
+    if (!isExerciseComplete(now)) return false;
+    final old = before.where((e) => e.target.id == now.target.id);
+    return old.isNotEmpty && !isExerciseComplete(old.first);
+  }
+
+  /// The first exercise to do after [from], wrapping to the start.
+  int? _nextOpenIndex(int from) {
+    final exercises = widget.exercises;
+    for (var step = 1; step < exercises.length; step++) {
+      final index = (from + step) % exercises.length;
+      if (!isExerciseComplete(exercises[index])) return index;
+    }
+    return null;
   }
 
   @override
@@ -98,6 +139,9 @@ class _ExerciseFocusViewState extends State<ExerciseFocusView> {
           ),
           const Divider(height: 1),
           widget.buildPanel(context, item),
+          if (widget.footer case final footer?
+              when item == widget.exercises.last)
+            footer,
         ],
       ),
     );
@@ -114,6 +158,7 @@ class _ExerciseFocusViewState extends State<ExerciseFocusView> {
           Text(item.exercise.name, style: textTheme.titleLarge),
           const SizedBox(height: 4),
           Text(exerciseTargetText(context, item.target)),
+          LastPerformanceLine(item.target),
           ExerciseDescriptionRow(item.exercise),
         ],
       ),

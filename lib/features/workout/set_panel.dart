@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
-import 'package:intl/intl.dart';
 
 import '../../app_scope.dart';
 import '../../data/database.dart';
@@ -171,8 +170,8 @@ class _SetEntryRowState extends State<_SetEntryRow> {
   void _applySuggestion(SetSuggestion suggestion) {
     if (!mounted) return;
     _formKey.currentState?.patchValue({
-      'weight': _formatNumber(suggestion.weightKg),
-      'reps': _formatNumber(suggestion.reps),
+      'weight': _fieldText(suggestion.weightKg),
+      'reps': _fieldText(suggestion.reps),
     });
   }
 
@@ -191,7 +190,7 @@ class _SetEntryRowState extends State<_SetEntryRow> {
             _field(
               'weight',
               l10n.setWeightLabel,
-              (text) => _isValidWeight(text) ? null : l10n.setInvalidWeight,
+              (text) => isValidWeight(text) ? null : l10n.setInvalidWeight,
               decimal: true,
             ),
             const SizedBox(width: 8),
@@ -234,20 +233,32 @@ class _SetEntryRowState extends State<_SetEntryRow> {
       return {'minutes': '${_target.targetDurationSeconds! ~/ 60}'};
     }
     return {
-      'weight': _formatNumber(_target.targetWeightKg),
-      'reps': _formatNumber(_target.targetReps),
+      'weight': _fieldText(_target.targetWeightKg),
+      'reps': _fieldText(_target.targetReps),
     };
   }
 
+  /// `_saving` blocks a double tap while the set is saved, and is always
+  /// reset, so a failed save leaves `Fatto` working.
   Future<void> _submit() async {
     final form = _formKey.currentState;
     if (_saving || form == null || !form.saveAndValidate()) return;
     _saving = true;
     final messenger = ScaffoldMessenger.of(context);
     final l10n = context.l10n;
-    final sessions = AppScope.of(context).sessions;
+    final scope = AppScope.of(context);
     final margin = _snackBarMargin();
-    final setId = await _logSet(sessions, form.value);
+    final int setId;
+    try {
+      setId = await _logSet(scope.sessions, form.value);
+    } on Object {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.workoutSetSaveFailed)));
+      return;
+    } finally {
+      _saving = false;
+    }
     unawaited(HapticFeedback.mediumImpact());
     widget.onLogged(widget.exercise);
     messenger
@@ -261,10 +272,17 @@ class _SetEntryRowState extends State<_SetEntryRow> {
           persist: false,
           action: SnackBarAction(
             label: l10n.workoutUndo,
-            onPressed: () => sessions.deleteSet(setId),
+            onPressed: () => _undo(scope, setId),
           ),
         ),
       );
+  }
+
+  /// The rest that the undone set started goes away with it.
+  void _undo(AppScope scope, int setId) {
+    final timer = scope.restTimer;
+    if (timer.rest?.sessionExerciseId == _target.id) timer.skip();
+    unawaited(scope.sessions.deleteSet(setId));
   }
 
   /// A panel at the bottom of the screen lifts the snack bar above it, so
@@ -298,8 +316,7 @@ class _SetEntryRowState extends State<_SetEntryRow> {
   }
 }
 
-String _formatNumber(num? value) =>
-    value == null ? '' : NumberFormat('0.##').format(value);
+String _fieldText(num? value) => value == null ? '' : formatNumber(value);
 
 FormFieldValidator<String> _integerBetween(int min, int max) {
   return FormBuilderValidators.compose([
@@ -307,11 +324,4 @@ FormFieldValidator<String> _integerBetween(int min, int max) {
     FormBuilderValidators.integer(),
     FormBuilderValidators.between(min, max),
   ]);
-}
-
-/// Empty is valid: a set can be logged without a weight.
-bool _isValidWeight(String? text) {
-  if (text == null || text.trim().isEmpty) return true;
-  final kg = parseWeight(text);
-  return kg != null && kg >= 0 && kg <= 500;
 }

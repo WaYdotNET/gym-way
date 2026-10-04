@@ -135,4 +135,95 @@ void main() {
     final set = await target.select(target.setLogs).getSingle();
     expect((set.setNumber, set.weightKg, set.reps), (1, 20.0, 10));
   });
+
+  test('import of a row with a wrong type throws and keeps rows', () async {
+    final backup = jsonDecode(await sourceBackup().exportJson()) as Map;
+    final plan = (backup['plans'] as List).single as Map;
+    plan['name'] = 42;
+    final before = await _counts(source);
+
+    final result = sourceBackup().importJson(jsonEncode(backup));
+
+    await expectLater(
+      result,
+      throwsA(
+        isA<FormatException>().having(
+          (e) => e.message,
+          'message',
+          'Backup non valido',
+        ),
+      ),
+    );
+    expect(await _counts(source), before);
+  });
+
+  test('import of a list with a non-object row throws', () async {
+    final backup = jsonDecode(await sourceBackup().exportJson()) as Map;
+    (backup['plans'] as List).add('not a row');
+
+    final result = targetBackup().importJson(jsonEncode(backup));
+
+    await expectLater(result, throwsFormatException);
+  });
+
+  test('import deletes the photos no exercise references', () async {
+    final orphan = await targetPhotos.save(_photoBytes);
+
+    await targetBackup().importJson(await sourceBackup().exportJson());
+
+    expect(await targetPhotos.fileFor(orphan).exists(), isFalse);
+  });
+
+  test('import keeps the photos the imported exercises reference', () async {
+    final exercise = await PlanRepository(source)
+        .createExercise(name: 'Chest press');
+    final fileName = await sourcePhotos.save(_photoBytes);
+    await PlanRepository(source).setExercisePhoto(exercise.id, fileName);
+    await targetPhotos.save(const [0x01]);
+
+    await targetBackup().importJson(await sourceBackup().exportJson());
+
+    final files = await Directory('${root.path}/target').list().toList();
+    expect(files.map((f) => f.uri.pathSegments.last), [fileName]);
+  });
+
+  group('preview', () {
+    test('reads the export date and the finished sessions', () async {
+      final sessions = SessionRepository(source, now: _fixedNow);
+      final day = await source.select(source.planDays).get();
+      final finished = await sessions.startSession(day.first.id);
+      final exercises = await (source.select(
+        source.sessionExercises,
+      )..where((t) => t.sessionId.equals(finished))).get();
+      await sessions.logSet(sessionExerciseId: exercises.first.id, reps: 10);
+      await sessions.finishSession(finished);
+      await sessions.startSession(day.first.id);
+
+      final preview = await targetBackup().preview(
+        await sourceBackup().exportJson(),
+      );
+
+      expect(
+        (preview.exportedAt, preview.sessionCount),
+        (DateTime(2026, 10, 3, 18, 30), 1),
+      );
+    });
+
+    test('throws for a document that import refuses', () async {
+      final result = targetBackup().preview(
+        '{"format":"gym-way-backup","schemaVersion":2}',
+      );
+
+      await expectLater(result, throwsFormatException);
+    });
+
+    test('throws for an export date that is not a date', () async {
+      final backup = jsonDecode(await sourceBackup().exportJson()) as Map;
+      backup['exportedAt'] = 'ieri';
+
+      final result = targetBackup().preview(jsonEncode(backup));
+
+      await expectLater(result, throwsFormatException);
+    });
+  });
 }

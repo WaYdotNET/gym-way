@@ -82,11 +82,31 @@ class SessionRepository {
     });
   }
 
-  Future<void> finishSession(int id) => _setFinishedAt(id, _now());
+  /// Closes the session now. Returns false when the session had no sets:
+  /// then it is deleted, because an empty workout is noise in the history.
+  Future<bool> finishSession(int id) => _closeSession(id, (_) => _now());
 
-  /// Closes an abandoned session at the time of its last set, or at its
-  /// start when no set was logged.
-  Future<void> finishSessionAtLastSet(int id) async {
+  /// Closes an abandoned session at the time of its last set. Returns false
+  /// when the session had no sets: then it is deleted.
+  Future<bool> finishSessionAtLastSet(int id) =>
+      _closeSession(id, (lastSet) => lastSet);
+
+  Future<bool> _closeSession(
+    int id,
+    DateTime Function(DateTime lastSet) finishedAt,
+  ) {
+    return _db.transaction(() async {
+      final lastSet = await _lastSetTime(id);
+      if (lastSet == null) {
+        await deleteSession(id);
+        return false;
+      }
+      await _setFinishedAt(id, finishedAt(lastSet));
+      return true;
+    });
+  }
+
+  Future<DateTime?> _lastSetTime(int sessionId) {
     final lastCompletedAt = _sets.completedAt.max();
     final query =
         _db.selectOnly(_sets).join([
@@ -97,16 +117,33 @@ class SessionRepository {
             ),
           ])
           ..addColumns([lastCompletedAt])
-          ..where(_exercises.sessionId.equals(id));
-    final lastSet = await query.map((r) => r.read(lastCompletedAt)).getSingle();
-    final session = await getSession(id);
-    await _setFinishedAt(id, lastSet ?? session.startedAt);
+          ..where(_exercises.sessionId.equals(sessionId));
+    return query.map((r) => r.read(lastCompletedAt)).getSingle();
   }
 
   Future<void> _setFinishedAt(int id, DateTime finishedAt) {
     return (_db.update(_sessions)..where((s) => s.id.equals(id))).write(
       WorkoutSessionsCompanion(finishedAt: Value(finishedAt)),
     );
+  }
+
+  /// Closes, at their last set, the open sessions with no activity (last
+  /// set, or start when there are no sets) for longer than [after]. Open
+  /// sessions without sets are deleted. Returns the ids closed or deleted.
+  Future<List<int>> closeStaleSessions({
+    Duration after = const Duration(hours: 3),
+  }) async {
+    final open = await (_db.select(
+      _sessions,
+    )..where((s) => s.finishedAt.isNull())).get();
+    final closed = <int>[];
+    for (final session in open) {
+      final lastActivity = await _lastSetTime(session.id) ?? session.startedAt;
+      if (_now().difference(lastActivity) <= after) continue;
+      await finishSessionAtLastSet(session.id);
+      closed.add(session.id);
+    }
+    return closed;
   }
 
   Future<void> deleteSession(int id) =>
@@ -234,28 +271,73 @@ class SessionRepository {
   }
 
   /// Suggests weight and reps for the next work set from the most recent
-  /// other finished session, falling back to the plan targets.
+  /// other finished session, falling back to the plan targets. A weight the
+  /// user changed in this session wins over the history weight, so the
+  /// next set does not jump back to it.
   Future<SetSuggestion> suggestionFor({
     required SessionExercise target,
     required int workSetIndex,
     required int currentSessionId,
   }) async {
-    final sets = await _lastWorkSets(target.exerciseId, currentSessionId);
-    if (sets.isEmpty) {
+    final last = await lastPerformance(
+      exerciseId: target.exerciseId,
+      currentSessionId: currentSessionId,
+    );
+    final history = last?.sets ?? const <SetLog>[];
+    final suggestion = _historySuggestion(target, history, workSetIndex);
+    final changedWeight = await _weightChangedInSession(target, history);
+    if (changedWeight == null) return suggestion;
+    return SetSuggestion(weightKg: changedWeight, reps: suggestion.reps);
+  }
+
+  SetSuggestion _historySuggestion(
+    SessionExercise target,
+    List<SetLog> history,
+    int workSetIndex,
+  ) {
+    if (history.isEmpty) {
       return SetSuggestion(
         weightKg: target.targetWeightKg,
         reps: target.targetReps,
       );
     }
-    final set = workSetIndex < sets.length ? sets[workSetIndex] : sets.last;
+    final set = workSetIndex < history.length
+        ? history[workSetIndex]
+        : history.last;
     return SetSuggestion(weightKg: set.weightKg, reps: set.reps);
   }
 
-  Future<List<SetLog>> _lastWorkSets(int exerciseId, int excludedSession) {
+  /// The weight of the latest set of [target] in this session, when it
+  /// differs from the weight suggested for that set; else null.
+  Future<double?> _weightChangedInSession(
+    SessionExercise target,
+    List<SetLog> history,
+  ) async {
+    final query = _db.select(_sets)
+      ..where((s) => s.sessionExerciseId.equals(target.id))
+      ..orderBy([(s) => OrderingTerm.desc(s.setNumber)])
+      ..limit(1);
+    final latest = await query.getSingleOrNull();
+    final weight = latest?.weightKg;
+    if (latest == null || weight == null) return null;
+    final suggested = _historySuggestion(
+      target,
+      history,
+      latest.setNumber - 1,
+    ).weightKg;
+    return weight == suggested ? null : weight;
+  }
+
+  /// The sets of [exerciseId] in the most recent finished session other
+  /// than [currentSessionId], or null when no such session has sets.
+  Future<LastPerformance?> lastPerformance({
+    required int exerciseId,
+    required int currentSessionId,
+  }) async {
     final query = _workSetsQuery()
       ..where(
         _exercises.exerciseId.equals(exerciseId) &
-            _sessions.id.equals(excludedSession).not(),
+            _sessions.id.equals(currentSessionId).not(),
       )
       ..orderBy([
         OrderingTerm.desc(_sessions.startedAt),
@@ -263,16 +345,10 @@ class SessionRepository {
         OrderingTerm.asc(_exercises.position),
         OrderingTerm.asc(_sets.setNumber),
       ]);
-    return query.get().then(_setsOfFirstSession);
-  }
-
-  List<SetLog> _setsOfFirstSession(List<TypedResult> rows) {
-    if (rows.isEmpty) return [];
-    final sessionId = rows.first.readTable(_sessions).id;
-    return [
-      for (final row in rows)
-        if (row.readTable(_sessions).id == sessionId) row.readTable(_sets),
-    ];
+    final latest = _groupBySession(await query.get()).firstOrNull;
+    if (latest == null) return null;
+    final (session, sets) = latest;
+    return LastPerformance(date: session.startedAt, sets: sets);
   }
 
   /// Sets of finished sessions, joined with their exercise and session.
@@ -283,17 +359,18 @@ class SessionRepository {
     ])..where(_sessions.finishedAt.isNotNull());
   }
 
+  /// Finished sessions with at least one set, newest first.
   Stream<List<SessionSummary>> watchFinishedSessions() {
     final workSetCount = _sets.id.count();
     final volume = (_sets.weightKg * _sets.reps.cast<double>()).sum();
     final query =
         _db.select(_sessions).join([
-            leftOuterJoin(
+            innerJoin(
               _exercises,
               _exercises.sessionId.equalsExp(_sessions.id),
               useColumns: false,
             ),
-            leftOuterJoin(
+            innerJoin(
               _sets,
               _sets.sessionExerciseId.equalsExp(_exercises.id),
               useColumns: false,
@@ -312,6 +389,42 @@ class SessionRepository {
             volumeKg: row.read(volume) ?? 0,
           ),
       ],
+    );
+  }
+
+  /// For each day of [planId], the start of its latest finished session
+  /// with at least one set, keyed by plan day id.
+  Stream<Map<int, DateTime>> watchLastDayDates(int planId) {
+    final lastStart = _sessions.startedAt.max();
+    final query =
+        _db.selectOnly(_sessions).join([
+            innerJoin(
+              _db.planDays,
+              _db.planDays.id.equalsExp(_sessions.planDayId),
+              useColumns: false,
+            ),
+            innerJoin(
+              _exercises,
+              _exercises.sessionId.equalsExp(_sessions.id),
+              useColumns: false,
+            ),
+            innerJoin(
+              _sets,
+              _sets.sessionExerciseId.equalsExp(_exercises.id),
+              useColumns: false,
+            ),
+          ])
+          ..addColumns([_sessions.planDayId, lastStart])
+          ..where(
+            _db.planDays.planId.equals(planId) &
+                _sessions.finishedAt.isNotNull(),
+          )
+          ..groupBy([_sessions.planDayId]);
+    return query.watch().map(
+      (rows) => {
+        for (final row in rows)
+          row.read(_sessions.planDayId)!: row.read(lastStart)!,
+      },
     );
   }
 

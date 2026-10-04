@@ -1,7 +1,6 @@
 import 'package:adaptive_dialog/adaptive_dialog.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../app_scope.dart';
 import '../../data/database.dart';
@@ -55,10 +54,9 @@ Future<SetLog?> _promptWeightSet(BuildContext context, SetLog set) async {
     textFields: [
       DialogTextField(
         hintText: l10n.setWeightLabel,
-        initialText: weight == null ? '' : NumberFormat('0.##').format(weight),
+        initialText: weight == null ? '' : formatNumber(weight),
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        validator: (text) =>
-            _isValidWeight(text) ? null : l10n.setInvalidWeight,
+        validator: (text) => isValidWeight(text) ? null : l10n.setInvalidWeight,
       ),
       DialogTextField(
         hintText: l10n.setRepsLabel,
@@ -105,13 +103,6 @@ Future<void> _deleteSet(BuildContext context, SetLog set) async {
   );
   if (result != OkCancelResult.ok || !context.mounted) return;
   await AppScope.of(context).sessions.deleteSet(set.id);
-}
-
-/// Empty is valid: a set can be logged without a weight.
-bool _isValidWeight(String? text) {
-  if (text == null || text.trim().isEmpty) return true;
-  final kg = parseWeight(text);
-  return kg != null && kg >= 0 && kg <= 500;
 }
 
 /// Parses a whole number in 1..[max], else null.

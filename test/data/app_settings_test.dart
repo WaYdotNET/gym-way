@@ -46,4 +46,20 @@ void main() {
     expect(settings.textScale.value, 1.0);
     expect(reloaded.textScale.value, 1.0);
   });
+
+  test('the last seen version is null when nothing is stored', () async {
+    final settings = await AppSettings.load(prefs);
+
+    expect(settings.lastSeenVersion, isNull);
+  });
+
+  test('a stored last seen version is kept after a new load', () async {
+    final settings = await AppSettings.load(prefs);
+
+    await settings.setLastSeenVersion('0.9.0');
+    final reloaded = await AppSettings.load(prefs);
+
+    expect(settings.lastSeenVersion, '0.9.0');
+    expect(reloaded.lastSeenVersion, '0.9.0');
+  });
 }

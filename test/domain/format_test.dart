@@ -114,4 +114,74 @@ void main() {
       expect(parseRest('1:75'), isNull);
     });
   });
+
+  group('isValidWeight', () {
+    test('an empty weight is valid', () {
+      expect(isValidWeight(''), isTrue);
+    });
+
+    test('a decimal comma weight is valid', () {
+      expect(isValidWeight('7,5'), isTrue);
+    });
+
+    test('500 kg is the upper limit', () {
+      expect(isValidWeight('500'), isTrue);
+    });
+
+    test('above 500 kg is invalid', () {
+      expect(isValidWeight('500,5'), isFalse);
+    });
+
+    test('a negative weight is invalid', () {
+      expect(isValidWeight('-1'), isFalse);
+    });
+
+    test('text is invalid', () {
+      expect(isValidWeight('abc'), isFalse);
+    });
+  });
+
+  group('formatNumber', () {
+    test('a whole number has no decimals', () {
+      expect(formatNumber(30.0), '30');
+    });
+
+    test('a decimal uses the comma', () {
+      expect(formatNumber(7.5), '7,5');
+    });
+
+    test('a large number has no grouping', () {
+      expect(formatNumber(1200), '1200');
+    });
+  });
+
+  group('formatSetShort', () {
+    test('a weighted set reads as weight × reps', () {
+      expect(formatSetShort(weightKg: 32.5, reps: 8), '32,5×8');
+    });
+
+    test('a set without a weight shows only the reps', () {
+      expect(formatSetShort(reps: 10), '×10');
+    });
+
+    test('a timed set reads in minutes', () {
+      expect(formatSetShort(durationSeconds: 600), '10 min');
+    });
+  });
+
+  group('calendarDay', () {
+    test('Monday evening to next Monday morning is 7 days', () {
+      final mondayEvening = calendarDay(DateTime(2026, 9, 21, 19));
+      final nextMondayMorning = calendarDay(DateTime(2026, 9, 28, 9));
+
+      expect(nextMondayMorning.difference(mondayEvening).inDays, 7);
+    });
+
+    test('a daylight saving change keeps whole days', () {
+      final beforeChange = calendarDay(DateTime(2026, 10, 24, 23));
+      final afterChange = calendarDay(DateTime(2026, 10, 25, 1));
+
+      expect(afterChange.difference(beforeChange).inDays, 1);
+    });
+  });
 }

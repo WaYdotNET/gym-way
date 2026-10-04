@@ -5,6 +5,7 @@ import '../../app_scope.dart';
 import '../../data/app_settings.dart';
 import '../../l10n/l10n.dart';
 import 'backup_screen.dart';
+import 'whats_new.dart';
 
 /// Label of each value of [AppSettings.textScales].
 List<(double, String)> textScaleOptions(AppLocalizations l10n) => [
@@ -39,6 +40,13 @@ class SettingsScreen extends StatelessWidget {
             title: Text(l10n.backupTitle),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const BackupScreen()),
+            ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.new_releases_outlined),
+            title: Text(l10n.whatsNewTitle),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const WhatsNewScreen()),
             ),
           ),
           const _VersionLine(),

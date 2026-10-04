@@ -8,7 +8,6 @@
   "backupExport": "Esporta backup",
   "backupImport": "Importa backup",
   "backupShareSubject": "Backup gym-way",
-  "backupImportConfirm": "L'import sostituisce tutti i dati attuali. Continuare?",
   "backupImported": "Backup importato",
   "backupInvalid": "Backup non valido",
   "backupImportFailed": "Import fallito: {message}",
@@ -362,5 +361,81 @@
   "exerciseDescriptionHint": "Come si esegue l'esercizio",
   "@exerciseDescriptionHint": {
     "description": "Hint of the text field of the exercise description dialog."
+  },
+  "backupExportFailed": "Esportazione fallita: {message}",
+  "@backupExportFailed": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "backupImportPreview": "Backup del {date}: {backupCount, plural, =1{1 allenamento} other{{backupCount} allenamenti}}. Ora ne hai {currentCount}. Sostituire tutti i dati?",
+  "@backupImportPreview": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "backupCount": {
+        "type": "int"
+      },
+      "currentCount": {
+        "type": "int"
+      }
+    }
+  },
+  "whatsNewTitle": "Novità",
+  "@whatsNewTitle": {
+    "description": "Title of the release notes screen and of its settings entry."
+  },
+  "whatsNewSheetTitle": "Novità della versione {version}",
+  "@whatsNewSheetTitle": {
+    "description": "Title of the sheet that shows the notes of the installed version after an update.",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "0.9.0"
+      }
+    }
+  },
+  "whatsNewOk": "OK",
+  "@whatsNewOk": {
+    "description": "Button that closes the release notes sheet."
+  },
+  "workoutSetSaveFailed": "Serie non salvata. Riprova.",
+  "@workoutSetSaveFailed": {
+    "description": "Snack bar when a logged set cannot be saved."
+  },
+  "workoutFinishedEmpty": "Allenamento senza serie: non salvato",
+  "@workoutFinishedEmpty": {
+    "description": "Snack bar after Termina allenamento on a workout without sets: the workout is deleted."
+  },
+  "workoutLastTime": "Ultima volta ({date}): {sets}",
+  "@workoutLastTime": {
+    "description": "Sets of the last finished session with this exercise, under the target line.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "sets": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutDayExerciseCountLast": "{count} esercizi · ultima: {date}",
+  "@workoutDayExerciseCountLast": {
+    "description": "Home day card subtitle when the day was done before: exercise count and date of the last time.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutNextDay": "Prossimo",
+  "@workoutNextDay": {
+    "description": "Label on the home day card of the day to do next."
   }
 }

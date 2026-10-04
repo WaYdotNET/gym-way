@@ -34,10 +34,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get backupShareSubject => 'Backup gym-way';
 
   @override
-  String get backupImportConfirm =>
-      'L\'import sostituisce tutti i dati attuali. Continuare?';
-
-  @override
   String get backupImported => 'Backup importato';
 
   @override
@@ -494,4 +490,50 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get exerciseDescriptionHint => 'Come si esegue l\'esercizio';
+
+  @override
+  String backupExportFailed(String message) {
+    return 'Esportazione fallita: $message';
+  }
+
+  @override
+  String backupImportPreview(String date, int backupCount, int currentCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      backupCount,
+      locale: localeName,
+      other: '$backupCount allenamenti',
+      one: '1 allenamento',
+    );
+    return 'Backup del $date: $_temp0. Ora ne hai $currentCount. Sostituire tutti i dati?';
+  }
+
+  @override
+  String get whatsNewTitle => 'Novità';
+
+  @override
+  String whatsNewSheetTitle(String version) {
+    return 'Novità della versione $version';
+  }
+
+  @override
+  String get whatsNewOk => 'OK';
+
+  @override
+  String get workoutSetSaveFailed => 'Serie non salvata. Riprova.';
+
+  @override
+  String get workoutFinishedEmpty => 'Allenamento senza serie: non salvato';
+
+  @override
+  String workoutLastTime(String date, String sets) {
+    return 'Ultima volta ($date): $sets';
+  }
+
+  @override
+  String workoutDayExerciseCountLast(int count, String date) {
+    return '$count esercizi · ultima: $date';
+  }
+
+  @override
+  String get workoutNextDay => 'Prossimo';
 }

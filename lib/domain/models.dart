@@ -44,6 +44,14 @@ class SetSuggestion {
   final int? reps;
 }
 
+/// The sets of one exercise in the latest finished session that has them.
+class LastPerformance {
+  const LastPerformance({required this.date, required this.sets});
+
+  final DateTime date;
+  final List<SetLog> sets;
+}
+
 class SessionSummary {
   const SessionSummary({
     required this.session,

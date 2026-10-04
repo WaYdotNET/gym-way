@@ -5,6 +5,7 @@ import 'app_scope.dart';
 import 'data/database.dart';
 import 'features/history/history_screen.dart';
 import 'features/progress/progress_screen.dart';
+import 'features/settings/whats_new.dart';
 import 'features/workout/open_workout.dart';
 import 'features/workout/workout_home_screen.dart';
 import 'l10n/l10n.dart';
@@ -64,9 +65,27 @@ class _HomeShellState extends State<HomeShell> {
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(
-      onResume: AppScope.of(context).restTimer.resync,
-    );
+    _lifecycle = AppLifecycleListener(onResume: _onResume);
+    _closeStaleSessions();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showWhatsNewIfUpdated(
+        context,
+        freshInstall: AppScope.of(context).freshInstall,
+      );
+    });
+  }
+
+  void _onResume() {
+    AppScope.of(context).restTimer.resync();
+    _closeStaleSessions();
+  }
+
+  /// Closes the workouts the user forgot to finish, and their rest.
+  Future<void> _closeStaleSessions() async {
+    final scope = AppScope.of(context);
+    final closed = await scope.sessions.closeStaleSessions();
+    closed.forEach(scope.restTimer.clearSession);
   }
 
   @override

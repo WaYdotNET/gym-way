@@ -102,6 +102,7 @@ class SessionDetailScreen extends StatelessWidget {
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: DataTable(
+            showCheckboxColumn: false,
             columns: [
               DataColumn(label: Text(context.l10n.historyColumnSet)),
               DataColumn(label: Text(context.l10n.historyColumnWeight)),
@@ -126,7 +127,9 @@ class SessionDetailScreen extends StatelessWidget {
     final reps = duration != null
         ? formatTarget(durationSeconds: duration)
         : '${set.reps ?? '—'}';
+    // `onSelectChanged` is the tap on a row; the checkbox column is off.
     return DataRow(
+      onSelectChanged: (_) => showSetEditSheet(context, set),
       onLongPress: () => showSetEditSheet(context, set),
       cells: [
         DataCell(Text('${set.setNumber}')),
@@ -137,12 +140,13 @@ class SessionDetailScreen extends StatelessWidget {
     );
   }
 
+  /// A workout cannot move to a day that has not come yet.
   Future<void> _changeDate(BuildContext context, WorkoutSession session) async {
     final picked = await showDatePicker(
       context: context,
       initialDate: session.startedAt,
       firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
+      lastDate: DateTime.now(),
     );
     if (picked == null || !context.mounted) return;
     await AppScope.of(context).sessions.shiftSessionDate(sessionId, picked);

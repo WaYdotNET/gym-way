@@ -34,6 +34,15 @@ class ExercisePhotoStore {
     if (await file.exists()) await file.delete();
   }
 
+  /// Deletes every file of the photo directory whose name is not in [keep].
+  Future<void> deleteAllExcept(Set<String> keep) async {
+    if (!await _dir.exists()) return;
+    await for (final entity in _dir.list()) {
+      final name = entity.uri.pathSegments.last;
+      if (entity is File && !keep.contains(name)) await entity.delete();
+    }
+  }
+
   /// Reads the named photos as base64. Missing files are left out.
   Future<Map<String, String>> exportBase64(Iterable<String> fileNames) async {
     final photos = <String, String>{};

@@ -15,6 +15,7 @@ class SessionExerciseList extends StatefulWidget {
     required this.expandedId,
     required this.onExpandedChanged,
     required this.buildPanel,
+    this.footer,
   });
 
   final List<SessionExerciseWithSets> exercises;
@@ -30,6 +31,9 @@ class SessionExerciseList extends StatefulWidget {
   /// The set panel of an exercise.
   final Widget Function(BuildContext context, SessionExerciseWithSets item)
   buildPanel;
+
+  /// Shown after the last row, or nothing when `null`.
+  final Widget? footer;
 
   @override
   State<SessionExerciseList> createState() => _SessionExerciseListState();
@@ -64,9 +68,12 @@ class _SessionExerciseListState extends State<SessionExerciseList> {
   @override
   Widget build(BuildContext context) {
     final exercises = widget.exercises;
+    final footer = widget.footer;
     return ListView.builder(
-      itemCount: exercises.length,
-      itemBuilder: (context, index) => _exerciseTile(context, exercises[index]),
+      itemCount: exercises.length + (footer == null ? 0 : 1),
+      itemBuilder: (context, index) => index < exercises.length
+          ? _exerciseTile(context, exercises[index])
+          : footer!,
     );
   }
 
@@ -86,7 +93,7 @@ class _SessionExerciseListState extends State<SessionExerciseList> {
         child: ExerciseThumbnail(item.exercise),
       ),
       title: Text(item.exercise.name),
-      subtitle: Text(exerciseTargetText(context, item.target)),
+      subtitle: _subtitle(context, item, expanded: expanded),
       trailing: expanded ? null : ExerciseProgressBadge(item),
       children: [
         if (description.isNotEmpty)
@@ -98,6 +105,20 @@ class _SessionExerciseListState extends State<SessionExerciseList> {
         if (expanded)
           KeyedSubtree(key: _panelKey, child: widget.buildPanel(context, item)),
       ],
+    );
+  }
+
+  /// The expanded row adds the sets of the last time under the target.
+  Widget _subtitle(
+    BuildContext context,
+    SessionExerciseWithSets item, {
+    required bool expanded,
+  }) {
+    final target = Text(exerciseTargetText(context, item.target));
+    if (!expanded) return target;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [target, LastPerformanceLine(item.target)],
     );
   }
 

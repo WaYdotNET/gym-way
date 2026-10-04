@@ -24,18 +24,25 @@ import 'features/workout/workout_place.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   await initializeDateFormatting('it_IT');
   Intl.defaultLocale = 'it_IT';
 
+  var freshInstall = false;
   final db = AppDatabase(
     driftDatabase(name: 'gym_way'),
-    onFirstCreate: _populate,
+    onFirstCreate: (db) {
+      freshInstall = true;
+      return _populate(db);
+    },
   );
   final documents = await getApplicationDocumentsDirectory();
   final photos = ExercisePhotoStore(
     Directory('${documents.path}/exercise_photos'),
   );
   final settings = await AppSettings.load(SharedPreferencesAsync());
+  // This query opens the database, so `onFirstCreate` has run before the
+  // value of `freshInstall` goes to AppScope.
   await fillMissingDescriptions(
     db,
     loadCatalog: () => rootBundle.loadString(catalogAsset),
@@ -52,6 +59,7 @@ Future<void> main() async {
       settings: settings,
       restTimer: RestTimer(effects),
       workoutPlace: WorkoutPlace(),
+      freshInstall: freshInstall,
       child: const GymWayApp(),
     ),
   );

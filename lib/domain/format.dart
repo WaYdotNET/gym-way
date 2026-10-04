@@ -61,3 +61,26 @@ double? parseWeight(String? text) {
   if (value == null || !value.isFinite) return null;
   return value;
 }
+
+/// Empty is valid: a set can be logged without a weight.
+bool isValidWeight(String? text) {
+  if (text == null || text.trim().isEmpty) return true;
+  final kg = parseWeight(text);
+  return kg != null && kg >= 0 && kg <= 500;
+}
+
+/// Formats a number for an input field, without grouping: `30`, `7,5`.
+String formatNumber(num value) => NumberFormat('0.##').format(value);
+
+/// One set in short form: `30×10`, `×10` without a weight, `10 min` for a
+/// timed set.
+String formatSetShort({double? weightKg, int? reps, int? durationSeconds}) {
+  if (durationSeconds != null) return _formatDuration(durationSeconds);
+  final weight = weightKg == null ? '' : formatNumber(weightKg);
+  return '$weight×${reps ?? _none}';
+}
+
+/// The local calendar day of [local] as a UTC midnight. Differences between
+/// such days are whole days, also across a daylight saving change.
+DateTime calendarDay(DateTime local) =>
+    DateTime.utc(local.year, local.month, local.day);

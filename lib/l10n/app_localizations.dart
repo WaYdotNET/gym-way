@@ -142,12 +142,6 @@ abstract class AppLocalizations {
   /// **'Backup gym-way'**
   String get backupShareSubject;
 
-  /// No description provided for @backupImportConfirm.
-  ///
-  /// In it, this message translates to:
-  /// **'L\'import sostituisce tutti i dati attuali. Continuare?'**
-  String get backupImportConfirm;
-
   /// No description provided for @backupImported.
   ///
   /// In it, this message translates to:
@@ -896,6 +890,66 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Come si esegue l\'esercizio'**
   String get exerciseDescriptionHint;
+
+  /// No description provided for @backupExportFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Esportazione fallita: {message}'**
+  String backupExportFailed(String message);
+
+  /// No description provided for @backupImportPreview.
+  ///
+  /// In it, this message translates to:
+  /// **'Backup del {date}: {backupCount, plural, =1{1 allenamento} other{{backupCount} allenamenti}}. Ora ne hai {currentCount}. Sostituire tutti i dati?'**
+  String backupImportPreview(String date, int backupCount, int currentCount);
+
+  /// Title of the release notes screen and of its settings entry.
+  ///
+  /// In it, this message translates to:
+  /// **'Novità'**
+  String get whatsNewTitle;
+
+  /// Title of the sheet that shows the notes of the installed version after an update.
+  ///
+  /// In it, this message translates to:
+  /// **'Novità della versione {version}'**
+  String whatsNewSheetTitle(String version);
+
+  /// Button that closes the release notes sheet.
+  ///
+  /// In it, this message translates to:
+  /// **'OK'**
+  String get whatsNewOk;
+
+  /// Snack bar when a logged set cannot be saved.
+  ///
+  /// In it, this message translates to:
+  /// **'Serie non salvata. Riprova.'**
+  String get workoutSetSaveFailed;
+
+  /// Snack bar after Termina allenamento on a workout without sets: the workout is deleted.
+  ///
+  /// In it, this message translates to:
+  /// **'Allenamento senza serie: non salvato'**
+  String get workoutFinishedEmpty;
+
+  /// Sets of the last finished session with this exercise, under the target line.
+  ///
+  /// In it, this message translates to:
+  /// **'Ultima volta ({date}): {sets}'**
+  String workoutLastTime(String date, String sets);
+
+  /// Home day card subtitle when the day was done before: exercise count and date of the last time.
+  ///
+  /// In it, this message translates to:
+  /// **'{count} esercizi · ultima: {date}'**
+  String workoutDayExerciseCountLast(int count, String date);
+
+  /// Label on the home day card of the day to do next.
+  ///
+  /// In it, this message translates to:
+  /// **'Prossimo'**
+  String get workoutNextDay;
 }
 
 class _AppLocalizationsDelegate

@@ -8,6 +8,49 @@ Each merge to `main` publishes the version in `pubspec.yaml` as a GitHub
 release with the APK. The release notes are the section of that version in
 this file.
 
+## [0.9.0] - 2026-10-04
+
+### Added
+
+- A splash screen with the gym-way logo when the app starts.
+- `Novità` in the settings shows this changelog. After an update, the app
+  shows the news of the new version one time.
+- The exercise card and the open row of the list show what you did last
+  time, for example `Ultima volta (lun 29 set): 30×10 · 30×10 · 32,5×8`.
+- The home screen shows the date of the last workout of each day, and the
+  label `Prossimo` on the day to do next.
+- When all exercises are complete, a `Termina allenamento` button shows at
+  the end of the workout.
+- Tap a logged set to change or delete it. The long press also works.
+- Android backs up the app data with its automatic backup. After a
+  reinstall, Android can restore the plans, the history, the photos and
+  the settings.
+
+### Changed
+
+- If you change the weight of a set, the next sets of that exercise in the
+  same workout start from the new weight.
+- In the cards view, when you complete an exercise, the next exercise to do
+  opens.
+- A workout that you forget to finish closes after 3 hours, at the time of
+  its last set. It then shows in the history and in the progress.
+- A workout without sets is not saved. `Termina allenamento` then goes
+  back to the home screen.
+- Before an import, the app shows the date of the backup and the number of
+  workouts in it and on the phone.
+- The app stays in portrait.
+- The APK is for 64-bit phones only (arm64), so it is about half the size.
+
+### Fixed
+
+- `Annulla` after a set also stops its rest.
+- If a set cannot be saved, the app shows an error and `Fatto` works again.
+- The progress chart shows each workout on its correct day.
+- `Modifica data` does not accept a future date.
+- A damaged backup file shows `Backup non valido`, and the data on the
+  phone stays the same.
+- An import deletes the photos that no exercise uses.
+
 ## [0.8.0] - 2026-10-04
 
 ### Added
