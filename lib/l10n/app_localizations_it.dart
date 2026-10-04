@@ -225,9 +225,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get workoutPlansTooltip => 'Schede';
 
   @override
-  String get workoutBackupTooltip => 'Backup';
-
-  @override
   String get workoutInProgress => 'Allenamento in corso';
 
   @override
@@ -304,6 +301,45 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get workoutSkip => 'Salta';
+
+  @override
+  String workoutRestTime(String rest) {
+    return 'Recupero $rest';
+  }
+
+  @override
+  String get workoutNoRest => 'Nessun recupero';
+
+  @override
+  String get workoutStartRest => 'Avvia';
+
+  @override
+  String get settingsTitle => 'Impostazioni';
+
+  @override
+  String get settingsTextSize => 'Dimensione testo';
+
+  @override
+  String get settingsTextSizeNormal => 'Normale';
+
+  @override
+  String get settingsTextSizeLarge => 'Grande';
+
+  @override
+  String get settingsTextSizeExtraLarge => 'Molto grande';
+
+  @override
+  String get settingsTextPreview =>
+      'Chest press · 4x10 · rec 1\' · scheda 30 kg';
+
+  @override
+  String get settingsWorkoutLayout => 'Vista allenamento';
+
+  @override
+  String get settingsLayoutCards => 'Schede';
+
+  @override
+  String get settingsLayoutList => 'Elenco';
 
   @override
   String get setWeightLabel => 'Peso (kg)';

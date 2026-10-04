@@ -10,8 +10,8 @@ import '../../domain/models.dart';
 import '../../l10n/l10n.dart';
 import 'session_exercise_parts.dart';
 
-/// Called after a set is saved, with the rest of the exercise.
-typedef SetLoggedCallback = void Function(int? restSeconds);
+/// Called after a set of this exercise is saved.
+typedef SetLoggedCallback = void Function(SessionExerciseWithSets exercise);
 
 /// Entry form for the next set, prefilled from the last session.
 ///
@@ -153,7 +153,7 @@ class _SetEntryFormState extends State<SetEntryForm> {
         weightKg: parseWeight(values['weight'] as String?),
       );
     }
-    widget.onLogged(_target.restSeconds);
+    widget.onLogged(widget.exercise);
   }
 }
 

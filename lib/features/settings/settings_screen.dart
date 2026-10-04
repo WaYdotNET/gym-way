@@ -1,0 +1,107 @@
+import 'package:flutter/material.dart';
+
+import '../../app_scope.dart';
+import '../../data/app_settings.dart';
+import '../../l10n/l10n.dart';
+import 'backup_screen.dart';
+
+/// Label of each value of [AppSettings.textScales].
+List<(double, String)> textScaleOptions(AppLocalizations l10n) => [
+  (AppSettings.textScales[0], l10n.settingsTextSizeNormal),
+  (AppSettings.textScales[1], l10n.settingsTextSizeLarge),
+  (AppSettings.textScales[2], l10n.settingsTextSizeExtraLarge),
+];
+
+/// Text size, workout layout and the backup screen.
+class SettingsScreen extends StatelessWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final settings = AppScope.of(context).settings;
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.settingsTitle)),
+      body: ListView(
+        children: [
+          _sectionTitle(context, l10n.settingsTextSize),
+          _textScaleChoice(context, settings),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Text(l10n.settingsTextPreview),
+          ),
+          _sectionTitle(context, l10n.settingsWorkoutLayout),
+          _layoutChoice(context, settings),
+          const Divider(height: 32),
+          ListTile(
+            leading: const Icon(Icons.save_alt),
+            title: Text(l10n.backupTitle),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const BackupScreen()),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _sectionTitle(BuildContext context, String title) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      child: Text(
+        title,
+        style: theme.textTheme.titleSmall?.copyWith(
+          color: theme.colorScheme.primary,
+        ),
+      ),
+    );
+  }
+
+  Widget _textScaleChoice(BuildContext context, AppSettings settings) {
+    final options = textScaleOptions(context.l10n);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: ValueListenableBuilder<double>(
+        valueListenable: settings.textScale,
+        builder: (context, scale, _) => SegmentedButton<double>(
+          showSelectedIcon: false,
+          segments: [
+            for (final (value, label) in options)
+              ButtonSegment(value: value, label: Text(label)),
+          ],
+          selected: {scale},
+          onSelectionChanged: (selected) =>
+              settings.setTextScale(selected.single),
+        ),
+      ),
+    );
+  }
+
+  Widget _layoutChoice(BuildContext context, AppSettings settings) {
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: ValueListenableBuilder<WorkoutLayout>(
+        valueListenable: settings.workoutLayout,
+        builder: (context, layout, _) => SegmentedButton<WorkoutLayout>(
+          segments: [
+            ButtonSegment(
+              value: WorkoutLayout.cards,
+              icon: const Icon(Icons.grid_view),
+              label: Text(l10n.settingsLayoutCards),
+            ),
+            ButtonSegment(
+              value: WorkoutLayout.list,
+              icon: const Icon(Icons.view_agenda),
+              label: Text(l10n.settingsLayoutList),
+            ),
+          ],
+          selected: {layout},
+          onSelectionChanged: (selected) =>
+              settings.setWorkoutLayout(selected.single),
+        ),
+      ),
+    );
+  }
+}

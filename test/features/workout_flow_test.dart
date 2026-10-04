@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:circular_countdown_timer/circular_countdown_timer.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -80,6 +81,46 @@ void main() {
     await settle(tester);
   }
 
+  Future<void> startGiorno1(WidgetTester tester, WorkoutLayout layout) async {
+    await tester.runAsync(() => settings.setWorkoutLayout(layout));
+    await tester.pumpWidget(buildApp());
+    await settle(tester);
+    await tester.tap(find.text('Inizia').first);
+    await settle(tester);
+  }
+
+  /// Unmounting cancels the drift stream subscriptions before tearDown
+  /// closes the database.
+  Future<void> unmount(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox());
+    await settle(tester);
+  }
+
+  /// A Pixel 7 screen: 1080 × 2400 pixels at 2.625 pixels per point.
+  void usePhoneScreen(WidgetTester tester) {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+  }
+
+  Future<void> expectCardsFitAtTextScale(
+    WidgetTester tester,
+    double scale,
+  ) async {
+    usePhoneScreen(tester);
+    await tester.runAsync(() => settings.setTextScale(scale));
+
+    await startGiorno1(tester, WorkoutLayout.cards);
+    expect(find.byType(GridView), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('Chest press'));
+    await settle(tester);
+
+    expect(find.text('1/9'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await unmount(tester);
+  }
+
   testWidgets('a logged set of Giorno 1 reaches history and progress', (
     tester,
   ) async {
@@ -152,5 +193,93 @@ void main() {
 
     await tester.pumpWidget(const SizedBox());
     await settle(tester);
+  });
+
+  testWidgets('the idle rest bar shows the rest time of the next exercise '
+      'and Avvia starts the countdown', (tester) async {
+    await startGiorno1(tester, WorkoutLayout.list);
+    expect(find.text("Recupero 1'"), findsOneWidget);
+    expect(find.byType(CircularCountDownTimer), findsNothing);
+
+    await tester.tap(find.text('Avvia'));
+    await tester.pump();
+
+    expect(find.byType(CircularCountDownTimer), findsOneWidget);
+    expect(find.text('Salta'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('a rest that runs to the end alerts and the bar goes back to '
+      'idle', (tester) async {
+    await startGiorno1(tester, WorkoutLayout.list);
+    await tester.tap(find.text('Avvia'));
+    await tester.pump();
+
+    await tester.pump(const Duration(seconds: 61));
+    await tester.pump();
+
+    expect(effects.calls, contains('alertRestFinished'));
+    expect(find.text("Recupero 1'"), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('a skipped rest does not alert', (tester) async {
+    await startGiorno1(tester, WorkoutLayout.list);
+    await tester.tap(find.text('Avvia'));
+    await tester.pump();
+
+    await tester.tap(find.text('Salta'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 61));
+
+    expect(effects.calls, isNot(contains('alertRestFinished')));
+    expect(find.text("Recupero 1'"), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('in the focus view the rest bar follows the shown exercise', (
+    tester,
+  ) async {
+    await startGiorno1(tester, WorkoutLayout.cards);
+
+    await tester.tap(find.text('Banca piana con manubri'));
+    await settle(tester);
+    expect(find.text('Recupero 1\'30"'), findsOneWidget);
+
+    await tester.drag(find.byType(PageView), const Offset(-600, 0));
+    await settle(tester);
+    expect(find.text("Recupero 1'"), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('the text size chosen in the settings applies to the whole app '
+      'and persists', (tester) async {
+    await tester.pumpWidget(buildApp());
+    await settle(tester);
+
+    await tester.tap(find.byIcon(Icons.settings));
+    await settle(tester);
+    await tester.tap(find.text('Molto grande'));
+    await settle(tester);
+
+    final textElement = tester.element(find.text('Dimensione testo'));
+    expect(MediaQuery.textScalerOf(textElement).scale(1), 1.4);
+    final reloaded = await tester.runAsync(
+      () => AppSettings.load(SharedPreferencesAsync()),
+    );
+    expect(reloaded!.textScale.value, 1.4);
+    await unmount(tester);
+  });
+
+  testWidgets('the cards fit a phone screen at the normal text size', (
+    tester,
+  ) async {
+    await expectCardsFitAtTextScale(tester, 1.0);
+  });
+
+  testWidgets('the cards fit a phone screen at the largest text size', (
+    tester,
+  ) async {
+    await expectCardsFitAtTextScale(tester, 1.4);
   });
 }
