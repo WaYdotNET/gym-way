@@ -107,4 +107,22 @@ void main() {
 
     expect((withPhoto.photoFile, cleared.photoFile), ('1.jpg', null));
   });
+
+  test('setExerciseDescription stores the trimmed text', () async {
+    final exercise = await plans.createExercise(name: 'Calf');
+
+    await plans.setExerciseDescription(exercise.id, '  Sali sulle punte.\n ');
+
+    final stored = await plans.createExercise(name: 'Calf');
+    expect(stored.description, 'Sali sulle punte.');
+  });
+
+  test('setExerciseDescription keeps a blank text as empty', () async {
+    final exercise = await plans.createExercise(name: 'Calf');
+
+    await plans.setExerciseDescription(exercise.id, '   ');
+
+    final stored = await plans.createExercise(name: 'Calf');
+    expect(stored.description, '');
+  });
 }

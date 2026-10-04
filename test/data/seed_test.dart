@@ -72,4 +72,19 @@ void main() {
 
     expect((target.targetSets, target.targetWeightKg), (null, 6.0));
   });
+
+  test('Chest press has an Italian description', () async {
+    final query = db.select(db.exercises)
+      ..where((e) => e.name.equals('Chest press'));
+
+    final exercise = await query.getSingle();
+
+    expect(exercise.description, contains('schienale'));
+  });
+
+  test('every seed exercise has a description', () async {
+    final query = db.select(db.exercises)..where((e) => e.description.isNull());
+
+    expect(await query.get(), isEmpty);
+  });
 }

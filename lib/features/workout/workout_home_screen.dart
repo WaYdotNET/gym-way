@@ -21,7 +21,19 @@ class WorkoutHomeScreen extends StatelessWidget {
     final scope = AppScope.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.appTitle),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset(
+              'assets/logo/logo-mark.png',
+              width: 32,
+              height: 32,
+              excludeFromSemantics: true,
+            ),
+            const SizedBox(width: 12),
+            Text(l10n.appTitle),
+          ],
+        ),
         actions: [
           IconButton(
             tooltip: l10n.exercisesTitle,

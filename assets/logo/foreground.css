@@ -1,0 +1,12 @@
+/*
+ * Android adaptive icon foreground: no background, and the mark shrinks to
+ * fit the 66/108 safe-zone circle (radius 313 px of 1024). The launcher
+ * crops everything outside that circle on some devices.
+ */
+#background {
+  display: none;
+}
+
+#mark-frame {
+  transform: translate(512px, 512px) scale(0.7) translate(-512px, -512px);
+}

@@ -20,6 +20,11 @@ class Exercises extends Table {
   /// File name of the user photo inside the app photo directory. A file name,
   /// not a path, because the directory changes between installs.
   TextColumn get photoFile => text().nullable()();
+
+  /// How to do the exercise. Null means "never set", so the app can fill it
+  /// from the catalog. An empty string is a description that the user
+  /// cleared, and the app keeps it empty.
+  TextColumn get description => text().nullable()();
 }
 
 class Plans extends Table {
@@ -116,13 +121,16 @@ class AppDatabase extends _$AppDatabase {
   final Future<void> Function(AppDatabase db)? onFirstCreate;
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) async {
       await m.createAll();
       await onFirstCreate?.call(this);
+    },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) await m.addColumn(exercises, exercises.description);
     },
     // SQLite ships with foreign keys off; the cascades need them on.
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),

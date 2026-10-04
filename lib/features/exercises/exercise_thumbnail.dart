@@ -4,19 +4,24 @@ import '../../app_scope.dart';
 import '../../data/catalog.dart';
 import '../../data/database.dart';
 
-/// Square exercise image: the user's photo, else the catalog image, else an
-/// icon.
+/// Exercise image: the user's photo, else the catalog image, else an icon.
 class ExerciseThumbnail extends StatelessWidget {
-  const ExerciseThumbnail(this.exercise, {super.key, this.size = 48});
+  /// A rounded square of [size].
+  const ExerciseThumbnail(this.exercise, {super.key, double this.size = 48});
+
+  /// Fills its parent, for example a card header.
+  const ExerciseThumbnail.fill(this.exercise, {super.key}) : size = null;
 
   final Exercise exercise;
-  final double size;
+  final double? size;
 
   @override
   Widget build(BuildContext context) {
+    final side = size;
+    if (side == null) return SizedBox.expand(child: _image(context));
     return ClipRRect(
-      borderRadius: BorderRadius.circular(size / 6),
-      child: SizedBox.square(dimension: size, child: _image(context)),
+      borderRadius: BorderRadius.circular(side / 6),
+      child: SizedBox.square(dimension: side, child: _image(context)),
     );
   }
 
@@ -49,7 +54,7 @@ class ExerciseThumbnail extends StatelessWidget {
       color: colors.surfaceContainerHighest,
       child: Icon(
         Icons.fitness_center,
-        size: size / 2,
+        size: (size ?? 96) / 2,
         color: colors.onSurfaceVariant,
       ),
     );

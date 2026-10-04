@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>gym-way</title>
+  <!-- tool/render_logo.sh restyles #background and #mark-frame with the CSS files in this folder. -->
+  <rect id="background" width="1024" height="1024" fill="#FF5722"/>
+  <g id="mark-frame">
+    <g id="mark" transform="translate(512 512) rotate(-35) translate(-12 0)" fill="#FFFFFF">
+      <rect x="-376" y="-38" width="640" height="76" rx="38"/>
+      <rect x="-346" y="-120" width="52" height="240" rx="24"/>
+      <rect x="-276" y="-185" width="96" height="370" rx="36"/>
+      <rect x="-4" y="-185" width="96" height="370" rx="36"/>
+      <rect x="110" y="-120" width="52" height="240" rx="24"/>
+      <path d="M246 -150 L400 0 L246 150 Z" stroke="#FFFFFF" stroke-width="30" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>

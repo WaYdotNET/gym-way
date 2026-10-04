@@ -404,4 +404,19 @@ class AppLocalizationsIt extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get workoutListView => 'Vista elenco';
+
+  @override
+  String get workoutCardsView => 'Vista schede';
+
+  @override
+  String get exerciseDescriptionEdit => 'Modifica descrizione';
+
+  @override
+  String get exerciseDescriptionAdd => 'Aggiungi una descrizione';
+
+  @override
+  String get exerciseDescriptionHint => 'Come si esegue l\'esercizio';
 }

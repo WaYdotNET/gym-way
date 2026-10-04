@@ -3,6 +3,7 @@
 // Run from the project root: dart run tool/fetch_exercise_catalog.dart
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
@@ -12,7 +13,7 @@ const _source =
     'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main';
 const _catalogFile = 'assets/exercise_catalog.json';
 const _imageDir = 'assets/exercises';
-const _maxSide = 240;
+const _maxSide = 320;
 const _jpegQuality = 70;
 const _concurrency = 8;
 
@@ -48,13 +49,14 @@ Future<void> _writeCatalog(List<Map<String, dynamic>> entries) async {
         'name': e['name'],
         'muscle': (e['primaryMuscles'] as List).first,
         'equipment': e['equipment'],
+        'description': (e['instructions'] as List).join('\n'),
       },
   ];
   await File(_catalogFile).writeAsString(jsonEncode(compact));
 }
 
-/// Downloads every thumbnail with [_concurrency] parallel workers and returns
-/// the ids that failed twice.
+/// Downloads the start and end images of every entry with [_concurrency]
+/// parallel workers and returns the ids that failed twice.
 Future<List<String>> _fetchImages(
   http.Client client,
   List<Map<String, dynamic>> entries,
@@ -64,7 +66,7 @@ Future<List<String>> _fetchImages(
   Future<void> worker() async {
     while (queue.moveNext()) {
       final entry = queue.current;
-      final ok = await _fetchImage(client, entry);
+      final ok = await _fetchEntryImages(client, entry);
       if (!ok) failed.add(entry['id'] as String);
     }
   }
@@ -73,16 +75,40 @@ Future<List<String>> _fetchImages(
   return failed;
 }
 
-Future<bool> _fetchImage(http.Client client, Map<String, dynamic> entry) async {
-  final url = '$_source/exercises/${(entry['images'] as List).first}';
+/// Fetches images[0] as `<id>.jpg` and images[1], when present, as
+/// `<id>_1.jpg`.
+Future<bool> _fetchEntryImages(
+  http.Client client,
+  Map<String, dynamic> entry,
+) async {
+  final id = entry['id'] as String;
+  final images = (entry['images'] as List).cast<String>();
+  final start = await _fetchImage(client, images.first, '$_imageDir/$id.jpg');
+  if (images.length < 2) return start;
+  final end = await _fetchImage(client, images[1], '$_imageDir/${id}_1.jpg');
+  return start && end;
+}
+
+Future<bool> _fetchImage(http.Client client, String image, String path) async {
+  final file = File(path);
+  if (await _hasCurrentSize(file)) return true;
   try {
-    final bytes = await _get(client, url);
-    await File('$_imageDir/${entry['id']}.jpg').writeAsBytes(_thumbnail(bytes));
+    final bytes = await _get(client, '$_source/exercises/$image');
+    await file.writeAsBytes(_thumbnail(bytes));
     return true;
   } on Exception catch (error) {
-    stderr.writeln('${entry['id']}: $error');
+    stderr.writeln('$image: $error');
     return false;
   }
+}
+
+/// True when [file] exists with a long side of [_maxSide]. A file made with
+/// another size is downloaded again.
+Future<bool> _hasCurrentSize(File file) async {
+  if (!await file.exists()) return false;
+  final image = img.decodeJpg(await file.readAsBytes());
+  if (image == null) return false;
+  return max(image.width, image.height) == _maxSide;
 }
 
 List<int> _thumbnail(List<int> bytes) {
