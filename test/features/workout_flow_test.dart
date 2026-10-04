@@ -14,7 +14,7 @@ import 'package:gym_way/data/plan_repository.dart';
 import 'package:gym_way/data/seed.dart';
 import 'package:gym_way/data/session_repository.dart';
 import 'package:gym_way/features/workout/session_effects.dart';
-import 'package:gym_way/features/workout/set_dock.dart';
+import 'package:gym_way/features/workout/set_panel.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -79,8 +79,17 @@ void main() {
     await settle(tester);
   }
 
-  Finder inDock(Finder finder) =>
-      find.descendant(of: find.byType(SetDock), matching: finder);
+  Finder inPanel(Finder finder) =>
+      find.descendant(of: find.byType(SetPanel), matching: finder);
+
+  Finder inAppBar(Finder finder) =>
+      find.descendant(of: find.byType(AppBar), matching: finder);
+
+  /// The set panel inside the card or row (a [container]) of [exercise].
+  Finder panelOf(Type container, String exercise) => find.descendant(
+    of: find.widgetWithText(container, exercise),
+    matching: find.byType(SetPanel),
+  );
 
   Future<void> startGiorno1(WidgetTester tester, WorkoutLayout layout) async {
     await tester.runAsync(() => settings.setWorkoutLayout(layout));
@@ -184,7 +193,7 @@ void main() {
 
     await tester.drag(find.byType(PageView), const Offset(-600, 0));
     await settle(tester);
-    expect(inDock(find.text('Shoulder press')), findsOneWidget);
+    expect(panelOf(Card, 'Shoulder press'), findsOneWidget);
     expect(find.text('2/9'), findsOneWidget);
 
     await tester.tap(find.byType(BackButton));
@@ -199,13 +208,13 @@ void main() {
   testWidgets('the panel shows the rest time of the current exercise and '
       'Fatto starts the countdown', (tester) async {
     await startGiorno1(tester, WorkoutLayout.list);
-    expect(inDock(find.text("Recupero 1'")), findsOneWidget);
+    expect(inPanel(find.text("Recupero 1'")), findsOneWidget);
     expect(find.byTooltip('Salta recupero'), findsNothing);
 
     await tapDone(tester);
 
     expect(find.byTooltip('Salta recupero'), findsOneWidget);
-    expect(inDock(find.text("Recupero 1'")), findsNothing);
+    expect(inPanel(find.text("Recupero 1'")), findsNothing);
     await unmount(tester);
   });
 
@@ -218,7 +227,7 @@ void main() {
     await tester.pump();
 
     expect(effects.calls, contains('alertRestFinished'));
-    expect(inDock(find.text("Recupero 1'")), findsOneWidget);
+    expect(inPanel(find.text("Recupero 1'")), findsOneWidget);
     await unmount(tester);
   });
 
@@ -233,7 +242,7 @@ void main() {
     await tester.pump(const Duration(seconds: 61));
 
     expect(effects.calls, isNot(contains('alertRestFinished')));
-    expect(inDock(find.text("Recupero 1'")), findsOneWidget);
+    expect(inPanel(find.text("Recupero 1'")), findsOneWidget);
     await unmount(tester);
   });
 
@@ -283,17 +292,13 @@ void main() {
     await expectCardsFitAtTextScale(tester, 1.4);
   });
 
-  /// `Fatto` is on screen and takes the tap, and the content area keeps
-  /// room for the exercises.
+  /// `Fatto` is on screen and takes the tap.
   void expectDoneReachable(WidgetTester tester) {
     final screen = Offset.zero & tester.view.physicalSize / 2.625;
     final done = tester.getRect(find.text('Fatto'));
     expect(screen.contains(done.topLeft), isTrue);
     expect(screen.contains(done.bottomRight), isTrue);
     expect(find.text('Fatto').hitTestable(), findsOneWidget);
-    final contentTop = tester.getRect(find.byType(AppBar)).bottom;
-    final dockTop = tester.getRect(find.byType(SetDock)).top;
-    expect(dockTop - contentTop, greaterThanOrEqualTo(250));
     expect(tester.takeException(), isNull);
   }
 
@@ -306,46 +311,163 @@ void main() {
     await startGiorno1(tester, layout);
   }
 
-  testWidgets('Fatto is reachable in the grid at the largest text size', (
-    tester,
-  ) async {
+  testWidgets('the grid shows no set panel', (tester) async {
     await startOnPhoneAtLargestText(tester, WorkoutLayout.cards);
 
     expect(find.byType(GridView), findsOneWidget);
-    expectDoneReachable(tester);
+    expect(find.byType(SetPanel), findsNothing);
+    expect(find.text('Fatto'), findsNothing);
     await unmount(tester);
   });
 
-  testWidgets('Fatto is reachable in the focus view at the largest text '
-      'size', (tester) async {
+  testWidgets('Fatto is inside the focus card and reachable at the largest '
+      'text size', (tester) async {
     await startOnPhoneAtLargestText(tester, WorkoutLayout.cards);
     await tester.tap(find.text('Chest press').first);
     await settle(tester);
 
     expect(find.text('1/9'), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(Card), matching: find.text('Fatto')),
+      findsOneWidget,
+    );
     expectDoneReachable(tester);
     await unmount(tester);
   });
 
-  testWidgets('Fatto is reachable in the list at the largest text size', (
+  testWidgets('the focus card shows the set count once', (tester) async {
+    await startGiorno1(tester, WorkoutLayout.cards);
+    await tester.tap(find.text('Chest press').first);
+    await settle(tester);
+    await tapDone(tester);
+
+    expect(find.textContaining('2/4'), findsOneWidget);
+    expect(inPanel(find.textContaining('Serie 2/4')), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('in the list Fatto is only in the expanded row', (tester) async {
+    await startOnPhoneAtLargestText(tester, WorkoutLayout.list);
+
+    final chestPressRow = find.widgetWithText(ExpansionTile, 'Chest press');
+    expect(
+      find.descendant(of: chestPressRow, matching: find.text('Fatto')),
+      findsOneWidget,
+    );
+    expectDoneReachable(tester);
+    await unmount(tester);
+  });
+
+  const lastExercise = 'Alzate laterali con macchina';
+
+  Future<void> expandLastRow(WidgetTester tester) async {
+    await tester.scrollUntilVisible(
+      find.text(lastExercise),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await settle(tester);
+    await tester.tap(find.text(lastExercise));
+    await settle(tester);
+  }
+
+  testWidgets('expanding a list row collapses the other and shows its Fatto '
+      'on screen', (tester) async {
+    await startOnPhoneAtLargestText(tester, WorkoutLayout.list);
+
+    await expandLastRow(tester);
+
+    final lastRow = find.widgetWithText(ExpansionTile, lastExercise);
+    expect(
+      find.descendant(of: lastRow, matching: find.text('Fatto')),
+      findsOneWidget,
+    );
+    expectDoneReachable(tester);
+    await unmount(tester);
+  });
+
+  testWidgets('a logged set keeps Fatto of the expanded row on screen', (
     tester,
   ) async {
     await startOnPhoneAtLargestText(tester, WorkoutLayout.list);
+    await expandLastRow(tester);
+    final reps = find.widgetWithText(TextField, 'Ripetizioni');
 
-    expect(find.byType(ExpansionTile), findsWidgets);
+    await tester.enterText(reps, '12');
+    await tapDone(tester);
+    await tester.enterText(reps, '12');
+    await tapDone(tester);
+
+    expect(find.text('2 · 6 kg × 12'), findsOneWidget);
     expectDoneReachable(tester);
     await unmount(tester);
   });
 
-  testWidgets('the panel stays within 190 points at the normal text size', (
-    tester,
-  ) async {
+  testWidgets('the snack bar of a logged set leaves Fatto free in the focus '
+      'card', (tester) async {
     usePhoneScreen(tester);
     await startGiorno1(tester, WorkoutLayout.cards);
+    await tester.tap(find.text('Chest press').first);
+    await settle(tester);
 
-    final screenHeight = tester.view.physicalSize.height / 2.625;
-    final dockTop = tester.getRect(find.byType(SetDock)).top;
-    expect(screenHeight - dockTop, lessThanOrEqualTo(190));
+    await tapDone(tester);
+
+    expect(find.text('Serie registrata'), findsOneWidget);
+    expectDoneReachable(tester);
+    await unmount(tester);
+  });
+
+  testWidgets('the set panel stays within 190 points at the normal text '
+      'size', (tester) async {
+    usePhoneScreen(tester);
+    await startGiorno1(tester, WorkoutLayout.cards);
+    await tester.tap(find.text('Chest press').first);
+    await settle(tester);
+
+    expect(
+      tester.getSize(find.byType(SetPanel)).height,
+      lessThanOrEqualTo(190),
+    );
+    await unmount(tester);
+  });
+
+  testWidgets('a running rest shows in the app bar on the grid', (
+    tester,
+  ) async {
+    await startGiorno1(tester, WorkoutLayout.cards);
+    await tester.tap(find.text('Chest press').first);
+    await settle(tester);
+    await tapDone(tester);
+    expect(inAppBar(find.byTooltip('Salta recupero')), findsNothing);
+
+    await tester.tap(find.byType(BackButton));
+    await settle(tester);
+
+    expect(find.byType(GridView), findsOneWidget);
+    expect(inAppBar(find.byTooltip('Salta recupero')), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('a tap on the app bar countdown skips the rest without an '
+      'alert', (tester) async {
+    await startGiorno1(tester, WorkoutLayout.cards);
+    await tester.tap(find.text('Chest press').first);
+    await settle(tester);
+    await tapDone(tester);
+    await tester.tap(find.byType(BackButton));
+    await settle(tester);
+
+    await tester.tap(inAppBar(find.byTooltip('Salta recupero')));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 61));
+
+    expect(find.byTooltip('Salta recupero'), findsNothing);
+    expect(effects.calls, isNot(contains('alertRestFinished')));
     await unmount(tester);
   });
 
@@ -367,7 +489,7 @@ void main() {
   ) async {
     await startGiorno1(tester, WorkoutLayout.list);
     await tapDone(tester);
-    expect(inDock(find.textContaining('Serie 2/4')), findsOneWidget);
+    expect(inPanel(find.textContaining('Serie 2/4')), findsOneWidget);
 
     await tester.longPress(find.text('1 · 30 kg × 10'));
     await settle(tester);
@@ -375,7 +497,7 @@ void main() {
     await settle(tester);
 
     expect(find.text('Avv.'), findsOneWidget);
-    expect(inDock(find.textContaining('Serie 1/4')), findsOneWidget);
+    expect(inPanel(find.textContaining('Serie 1/4')), findsOneWidget);
     await unmount(tester);
   });
 
@@ -391,33 +513,33 @@ void main() {
     await settle(tester);
 
     expect(find.text('1 · 30 kg × 10'), findsNothing);
-    expect(inDock(find.textContaining('Serie 1/4')), findsOneWidget);
+    expect(inPanel(find.textContaining('Serie 1/4')), findsOneWidget);
     await unmount(tester);
   });
 
-  testWidgets('the panel follows the focus page after a swipe', (tester) async {
+  testWidgets('each focus card has its own set panel', (tester) async {
     await startGiorno1(tester, WorkoutLayout.cards);
     await tester.tap(find.text('Banca piana con manubri'));
     await settle(tester);
-    expect(inDock(find.text('Banca piana con manubri')), findsOneWidget);
+    expect(panelOf(Card, 'Banca piana con manubri'), findsOneWidget);
 
     await tester.drag(find.byType(PageView), const Offset(-600, 0));
     await settle(tester);
 
-    expect(inDock(find.text('Push Down con Corda')), findsOneWidget);
+    expect(panelOf(Card, 'Push Down con Corda'), findsOneWidget);
     await unmount(tester);
   });
 
-  testWidgets('in the list the panel stays on a complete exercise until '
-      'another row expands', (tester) async {
+  testWidgets('in the list the row of a complete exercise stays expanded '
+      'until another row expands', (tester) async {
     await startGiorno1(tester, WorkoutLayout.list);
     await tapDone(tester);
     await tapDone(tester);
     await tapDone(tester);
     await tapDone(tester);
 
-    expect(inDock(find.text('Chest press')), findsOneWidget);
-    expect(inDock(find.textContaining('Serie 4/4')), findsOneWidget);
+    expect(panelOf(ExpansionTile, 'Chest press'), findsOneWidget);
+    expect(inPanel(find.textContaining('Serie 4/4')), findsOneWidget);
 
     await tester.pump(const Duration(seconds: 5));
     await settle(tester);
@@ -426,7 +548,8 @@ void main() {
     await tester.tap(find.text('Shoulder press'));
     await settle(tester);
 
-    expect(inDock(find.text('Shoulder press')), findsOneWidget);
+    expect(find.byType(SetPanel), findsOneWidget);
+    expect(panelOf(ExpansionTile, 'Shoulder press'), findsOneWidget);
     await unmount(tester);
   });
 }

@@ -15,11 +15,16 @@ class ExerciseFocusView extends StatefulWidget {
     required this.exercises,
     required this.initialIndex,
     required this.onPageChanged,
+    required this.buildPanel,
   });
 
   final List<SessionExerciseWithSets> exercises;
   final int initialIndex;
   final ValueChanged<int> onPageChanged;
+
+  /// The set panel of an exercise, the footer of its card.
+  final Widget Function(BuildContext context, SessionExerciseWithSets item)
+  buildPanel;
 
   @override
   State<ExerciseFocusView> createState() => _ExerciseFocusViewState();
@@ -27,8 +32,6 @@ class ExerciseFocusView extends StatefulWidget {
 
 class _ExerciseFocusViewState extends State<ExerciseFocusView> {
   late final _pages = PageController(initialPage: widget.initialIndex);
-
-  static const _pagePadding = 8.0;
 
   @override
   void dispose() {
@@ -48,7 +51,6 @@ class _ExerciseFocusViewState extends State<ExerciseFocusView> {
   }
 
   /// The card fills the page, so its height does not depend on the content.
-  /// Longer content scrolls inside the page.
   Widget _page(BuildContext context, int index) {
     final item = widget.exercises[index];
     return Column(
@@ -64,37 +66,44 @@ class _ExerciseFocusViewState extends State<ExerciseFocusView> {
           ),
         ),
         Expanded(
-          child: LayoutBuilder(
-            builder: (context, constraints) => SingleChildScrollView(
-              padding: const EdgeInsets.all(_pagePadding),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: constraints.maxHeight - 2 * _pagePadding,
-                ),
-                child: _card(context, item),
-              ),
-            ),
+          child: Padding(
+            padding: const EdgeInsets.all(8),
+            child: _card(context, item),
           ),
         ),
       ],
     );
   }
 
+  /// The content scrolls and the set panel stays at the bottom of the card,
+  /// so `Fatto` is always on screen.
   Widget _card(BuildContext context, SessionExerciseWithSets item) {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _ExerciseImages(item.exercise),
-          _header(context, item),
-          for (final set in item.sets) SetLogTile(set),
-          const SizedBox(height: 8),
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _ExerciseImages(item.exercise),
+                  _header(context, item),
+                  for (final set in item.sets) SetLogTile(set),
+                  const SizedBox(height: 8),
+                ],
+              ),
+            ),
+          ),
+          const Divider(height: 1),
+          widget.buildPanel(context, item),
         ],
       ),
     );
   }
 
+  /// The set count lives in the panel, so the header does not repeat it.
   Widget _header(BuildContext context, SessionExerciseWithSets item) {
     final textTheme = Theme.of(context).textTheme;
     return Padding(
@@ -102,17 +111,7 @@ class _ExerciseFocusViewState extends State<ExerciseFocusView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(item.exercise.name, style: textTheme.titleLarge),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(right: 12),
-                child: ExerciseProgressBadge(item),
-              ),
-            ],
-          ),
+          Text(item.exercise.name, style: textTheme.titleLarge),
           const SizedBox(height: 4),
           Text(exerciseTargetText(context, item.target)),
           ExerciseDescriptionRow(item.exercise),

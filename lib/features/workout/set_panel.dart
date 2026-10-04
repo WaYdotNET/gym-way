@@ -17,10 +17,10 @@ import 'session_exercise_parts.dart';
 /// Called after a set of this exercise is saved.
 typedef SetLoggedCallback = void Function(SessionExerciseWithSets exercise);
 
-/// The pinned bottom panel of the active workout: the current exercise, its
-/// rest, and the entry row for the next set. It never scrolls away.
-class SetDock extends StatelessWidget {
-  const SetDock({
+/// The footer of an exercise card: the exercise, its set count, its rest,
+/// and the entry row for the next set. The card puts it on its own surface.
+class SetPanel extends StatelessWidget {
+  const SetPanel({
     super.key,
     required this.exercise,
     required this.rest,
@@ -49,45 +49,41 @@ class SetDock extends StatelessWidget {
   }
 
   Widget _panel(BuildContext context) {
-    return Material(
-      color: Theme.of(context).colorScheme.surfaceContainer,
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // As tall as the countdown, so the panel keeps its height
-              // when a rest starts.
-              ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: Row(
-                  children: [
-                    Expanded(child: _SetProgress(exercise)),
-                    const SizedBox(width: 8),
-                    rest,
-                  ],
-                ),
-              ),
-              const SizedBox(height: 4),
-              // A new state, and a new suggestion, after each logged set.
-              _SetEntryRow(
-                key: ValueKey((exercise.target.id, exercise.sets.length)),
-                exercise: exercise,
-                onLogged: onLogged,
-              ),
-            ],
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // As tall as the countdown, so the panel keeps its height when a
+          // rest starts.
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Row(
+              children: [
+                Expanded(child: _SetProgress(exercise)),
+                const SizedBox(width: 8),
+                rest,
+              ],
+            ),
           ),
-        ),
+          const SizedBox(height: 4),
+          // A new state, and a new suggestion, after each logged set.
+          _SetEntryRow(
+            key: ValueKey((exercise.target.id, exercise.sets.length)),
+            panel: context,
+            exercise: exercise,
+            onLogged: onLogged,
+          ),
+        ],
       ),
     );
   }
 }
 
-/// `Chest press · Serie 2/4`: the next work set of the target. A complete
-/// exercise shows the done count and a check, and still accepts extra sets.
+/// `Serie 2/4`: the next work set of the target. A complete exercise shows
+/// the done count and a check, and still accepts extra sets. The card above
+/// already shows the exercise name.
 class _SetProgress extends StatelessWidget {
   const _SetProgress(this.item);
 
@@ -101,18 +97,10 @@ class _SetProgress extends StatelessWidget {
       children: [
         Flexible(
           child: Text(
-            item.exercise.name,
+            _setLabel(context),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.titleMedium,
-          ),
-        ),
-        Flexible(
-          child: Text(
-            ' · ${_setLabel(context)}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodyMedium,
           ),
         ),
         if (complete) ...[
@@ -138,10 +126,13 @@ class _SetProgress extends StatelessWidget {
 class _SetEntryRow extends StatefulWidget {
   const _SetEntryRow({
     super.key,
+    required this.panel,
     required this.exercise,
     required this.onLogged,
   });
 
+  /// The context of the whole set panel, to keep the snack bar off it.
+  final BuildContext panel;
   final SessionExerciseWithSets exercise;
   final SetLoggedCallback onLogged;
 
@@ -152,6 +143,9 @@ class _SetEntryRow extends StatefulWidget {
 class _SetEntryRowState extends State<_SetEntryRow> {
   final _formKey = GlobalKey<FormBuilderState>();
   bool _saving = false;
+
+  /// Height at the bottom of the content that a floating snack bar takes.
+  static const _snackBarZone = 96.0;
 
   SessionExercise get _target => widget.exercise.target;
 
@@ -252,6 +246,7 @@ class _SetEntryRowState extends State<_SetEntryRow> {
     final messenger = ScaffoldMessenger.of(context);
     final l10n = context.l10n;
     final sessions = AppScope.of(context).sessions;
+    final margin = _snackBarMargin();
     final setId = await _logSet(sessions, form.value);
     unawaited(HapticFeedback.mediumImpact());
     widget.onLogged(widget.exercise);
@@ -261,6 +256,7 @@ class _SetEntryRowState extends State<_SetEntryRow> {
         SnackBar(
           content: Text(l10n.workoutSetLogged),
           behavior: SnackBarBehavior.floating,
+          margin: margin,
           // A snack bar with an action persists by default.
           persist: false,
           action: SnackBarAction(
@@ -269,6 +265,22 @@ class _SetEntryRowState extends State<_SetEntryRow> {
           ),
         ),
       );
+  }
+
+  /// A panel at the bottom of the screen lifts the snack bar above it, so
+  /// the snack bar covers neither `Fatto` nor the rest countdown. `null`
+  /// keeps the default place.
+  EdgeInsets? _snackBarMargin() {
+    final panel = widget.panel.findRenderObject();
+    final body = Scaffold.maybeOf(context)?.context.findRenderObject();
+    if (panel is! RenderBox || body is! RenderBox) return null;
+    final panelTop = panel.localToGlobal(Offset.zero).dy;
+    final panelBottom = panelTop + panel.size.height;
+    final contentBottom =
+        body.localToGlobal(Offset(0, body.size.height)).dy -
+        MediaQuery.viewInsetsOf(context).bottom;
+    if (contentBottom - panelBottom > _snackBarZone) return null;
+    return EdgeInsets.fromLTRB(16, 0, 16, contentBottom - panelTop + 8);
   }
 
   Future<int> _logSet(SessionRepository sessions, Map<String, dynamic> values) {
