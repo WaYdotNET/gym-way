@@ -157,8 +157,9 @@ class SessionDetailScreen extends StatelessWidget {
       isDestructiveAction: true,
     );
     if (result != OkCancelResult.ok || !context.mounted) return;
-    final sessions = AppScope.of(context).sessions;
+    final scope = AppScope.of(context);
     Navigator.of(context).pop();
-    await sessions.deleteSession(sessionId);
+    await scope.sessions.deleteSession(sessionId);
+    scope.restTimer.clearSession(sessionId);
   }
 }

@@ -675,6 +675,12 @@ abstract class AppLocalizations {
   /// **'Cambia recupero'**
   String get workoutChangeRest;
 
+  /// Running rest outside the workout screen: time left and the exercise of the rest.
+  ///
+  /// In it, this message translates to:
+  /// **'Recupero {time} · {exercise}'**
+  String workoutRestLeft(String time, String exercise);
+
   /// No description provided for @settingsTitle.
   ///
   /// In it, this message translates to:

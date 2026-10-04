@@ -7,7 +7,8 @@ import '../../l10n/l10n.dart';
 import '../exercises/exercise_library_screen.dart';
 import '../plans/plans_screen.dart';
 import '../settings/settings_screen.dart';
-import 'active_session_screen.dart';
+import 'open_workout.dart';
+import 'rest_countdown.dart';
 
 enum _OpenSessionChoice { resume, closeAndStartNew }
 
@@ -112,16 +113,29 @@ class WorkoutHomeScreen extends StatelessWidget {
     );
   }
 
+  /// The whole card reopens the workout, not only `Riprendi`.
   Widget _openSessionCard(BuildContext context, WorkoutSession open) {
     final l10n = context.l10n;
     return Card(
-      child: ListTile(
-        title: Text(l10n.workoutInProgress),
-        subtitle: Text(open.dayLabel),
-        trailing: FilledButton(
-          onPressed: () => _openSession(context, open.id),
-          child: Text(l10n.workoutResume),
-        ),
+      clipBehavior: Clip.antiAlias,
+      child: RestCountdown(
+        builder: (context, rest, left) {
+          final line = restLine(context, open, rest, left);
+          return ListTile(
+            title: Text(l10n.workoutInProgress),
+            subtitle: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [Text(open.dayLabel), ?line],
+            ),
+            isThreeLine: line != null,
+            onTap: () => openWorkout(context, open.id),
+            trailing: FilledButton(
+              onPressed: () => openWorkout(context, open.id),
+              child: Text(l10n.workoutResume),
+            ),
+          );
+        },
       ),
     );
   }
@@ -165,18 +179,19 @@ class WorkoutHomeScreen extends StatelessWidget {
     PlanDay day,
     WorkoutSession? open,
   ) async {
-    final sessions = AppScope.of(context).sessions;
+    final scope = AppScope.of(context);
     if (open != null) {
       final choice = await _askOpenSessionChoice(context);
       if (choice == null || !context.mounted) return;
       if (choice == _OpenSessionChoice.resume) {
-        return _openSession(context, open.id);
+        return openWorkout(context, open.id);
       }
-      await sessions.finishSessionAtLastSet(open.id);
+      await scope.sessions.finishSessionAtLastSet(open.id);
+      scope.restTimer.clearSession(open.id);
     }
-    final sessionId = await sessions.startSession(day.id);
+    final sessionId = await scope.sessions.startSession(day.id);
     if (!context.mounted) return;
-    await _openSession(context, sessionId);
+    await openWorkout(context, sessionId);
   }
 
   Future<_OpenSessionChoice?> _askOpenSessionChoice(BuildContext context) {
@@ -193,9 +208,6 @@ class WorkoutHomeScreen extends StatelessWidget {
       ],
     );
   }
-
-  Future<void> _openSession(BuildContext context, int sessionId) =>
-      _push(context, ActiveSessionScreen(sessionId: sessionId));
 
   Future<void> _push(BuildContext context, Widget screen) =>
       Navigator.of(context)

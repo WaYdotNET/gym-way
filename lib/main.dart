@@ -18,7 +18,9 @@ import 'data/exercise_photo_store.dart';
 import 'data/plan_repository.dart';
 import 'data/seed.dart';
 import 'data/session_repository.dart';
+import 'features/workout/rest_timer.dart';
 import 'features/workout/session_effects.dart';
+import 'features/workout/workout_place.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -38,15 +40,18 @@ Future<void> main() async {
     db,
     loadCatalog: () => rootBundle.loadString(catalogAsset),
   );
+  const effects = DeviceSessionEffects();
   runApp(
     AppScope(
       db: db,
       plans: PlanRepository(db),
       sessions: SessionRepository(db),
       backup: BackupService(db, photos: photos),
-      effects: const DeviceSessionEffects(),
+      effects: effects,
       photos: photos,
       settings: settings,
+      restTimer: RestTimer(effects),
+      workoutPlace: WorkoutPlace(),
       child: const GymWayApp(),
     ),
   );

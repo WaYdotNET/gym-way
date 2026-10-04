@@ -265,6 +265,18 @@
   "@workoutChangeRest": {
     "description": "Tooltip and sheet title of the rest time in the set panel: a tap changes the rest of this session."
   },
+  "workoutRestLeft": "Recupero {time} · {exercise}",
+  "@workoutRestLeft": {
+    "description": "Running rest outside the workout screen: time left and the exercise of the rest.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "exercise": {
+        "type": "String"
+      }
+    }
+  },
   "settingsTitle": "Impostazioni",
   "settingsVersion": "Versione {version} (build {build})",
   "@settingsVersion": {
