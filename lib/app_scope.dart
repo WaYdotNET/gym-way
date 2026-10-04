@@ -6,7 +6,9 @@ import 'data/database.dart';
 import 'data/exercise_photo_store.dart';
 import 'data/plan_repository.dart';
 import 'data/session_repository.dart';
+import 'features/workout/rest_timer.dart';
 import 'features/workout/session_effects.dart';
+import 'features/workout/workout_place.dart';
 
 /// Hands the app-wide services to every widget below it.
 class AppScope extends InheritedWidget {
@@ -19,6 +21,8 @@ class AppScope extends InheritedWidget {
     required this.effects,
     required this.photos,
     required this.settings,
+    required this.restTimer,
+    required this.workoutPlace,
     required super.child,
   });
 
@@ -29,6 +33,8 @@ class AppScope extends InheritedWidget {
   final SessionEffects effects;
   final ExercisePhotoStore photos;
   final AppSettings settings;
+  final RestTimer restTimer;
+  final WorkoutPlace workoutPlace;
 
   static AppScope of(BuildContext context) {
     final scope = context.getInheritedWidgetOfExactType<AppScope>();

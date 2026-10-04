@@ -13,11 +13,14 @@ import '../history/session_detail_screen.dart';
 import '../plans/rest_picker.dart';
 import '../settings/settings_screen.dart';
 import 'exercise_focus_view.dart';
+import 'rest_countdown.dart';
+import 'rest_timer.dart';
 import 'session_effects.dart';
 import 'session_exercise_grid.dart';
 import 'session_exercise_list.dart';
 import 'session_exercise_parts.dart';
 import 'set_panel.dart';
+import 'workout_place.dart';
 
 enum _MenuAction { addExercise, textSize, finish }
 
@@ -31,30 +34,13 @@ class ActiveSessionScreen extends StatefulWidget {
   State<ActiveSessionScreen> createState() => _ActiveSessionScreenState();
 }
 
-class _ActiveSessionScreenState extends State<ActiveSessionScreen>
-    with SingleTickerProviderStateMixin {
+class _ActiveSessionScreenState extends State<ActiveSessionScreen> {
   late final SessionEffects _effects;
   late final AppSettings _settings;
+  late final RestTimer _restTimer;
+  late final WorkoutPlace _place;
   late final Stream<WorkoutSession?> _session;
   late final Stream<List<SessionExerciseWithSets>> _exercises;
-
-  /// Runs from 0 to 1 over the rest time. It is the one rest clock of the
-  /// screen, so the countdown keeps running while no card shows it.
-  late final AnimationController _rest = AnimationController(vsync: this)
-    ..addStatusListener(_onRestStatus);
-
-  /// The session exercise whose logged set started the rest; `null` while no
-  /// rest runs.
-  int? _restExerciseId;
-
-  /// The exercise shown in the focus view of the cards layout; `null` shows
-  /// the grid.
-  int? _focusIndex;
-
-  /// The expanded row of the list layout, once the user expands or collapses
-  /// a row or logs a set. Before that, the next exercise to do is expanded.
-  int? _listExpandedId;
-  bool _listExpansionChosen = false;
 
   @override
   void initState() {
@@ -62,14 +48,23 @@ class _ActiveSessionScreenState extends State<ActiveSessionScreen>
     final scope = AppScope.of(context);
     _effects = scope.effects;
     _settings = scope.settings;
+    _restTimer = scope.restTimer;
+    _place = scope.workoutPlace..openSession(widget.sessionId);
     _session = scope.sessions.watchSession(widget.sessionId);
     _exercises = scope.sessions.watchSessionExercises(widget.sessionId);
+    _showRestingExercise();
     _effects.keepScreenOn(true);
+  }
+
+  /// A reopened workout shows the exercise of the running rest.
+  void _showRestingExercise() {
+    final rest = _restTimer.rest;
+    if (rest == null || rest.sessionId != widget.sessionId) return;
+    _place.show(rest.sessionExerciseId);
   }
 
   @override
   void dispose() {
-    _rest.dispose();
     _effects.keepScreenOn(false);
     super.dispose();
   }
@@ -81,7 +76,7 @@ class _ActiveSessionScreenState extends State<ActiveSessionScreen>
       builder: (context, layout, _) => PopScope(
         canPop: !_isFocused(layout),
         onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) setState(() => _focusIndex = null);
+          if (!didPop) setState(() => _place.focusedId = null);
         },
         child: StreamBuilder<List<SessionExerciseWithSets>>(
           stream: _exercises,
@@ -93,7 +88,7 @@ class _ActiveSessionScreenState extends State<ActiveSessionScreen>
   }
 
   bool _isFocused(WorkoutLayout layout) =>
-      layout == WorkoutLayout.cards && _focusIndex != null;
+      layout == WorkoutLayout.cards && _place.focusedId != null;
 
   Widget _scaffold(
     BuildContext context,
@@ -107,7 +102,12 @@ class _ActiveSessionScreenState extends State<ActiveSessionScreen>
           builder: (context, session) => _title(context, session.data),
         ),
         actions: [
-          if (_showsRestInAppBar(layout, exercises)) _appBarCountdown(context),
+          RestCountdown(
+            builder: (context, rest, left) =>
+                _showsRestInAppBar(layout, exercises, rest)
+                ? _appBarCountdown(context, left)
+                : const SizedBox.shrink(),
+          ),
           _layoutToggle(context, layout),
           _menu(context),
         ],
@@ -166,8 +166,8 @@ class _ActiveSessionScreenState extends State<ActiveSessionScreen>
       tooltip: toCards ? l10n.workoutCardsView : l10n.workoutListView,
       onPressed: () {
         setState(() {
-          _focusIndex = null;
-          _listExpansionChosen = false;
+          _place.focusedId = null;
+          _place.expansionChosen = false;
         });
         _settings.setWorkoutLayout(
           toCards ? WorkoutLayout.cards : WorkoutLayout.list,
@@ -188,38 +188,54 @@ class _ActiveSessionScreenState extends State<ActiveSessionScreen>
         buildPanel: _panel,
       );
     }
-    final focusIndex = _focusIndex;
+    final focusIndex = _focusIndex(exercises);
     if (focusIndex == null) {
       return SessionExerciseGrid(
         exercises: exercises,
-        onOpen: (index) => setState(() => _focusIndex = index),
+        onOpen: (index) => _focus(exercises[index]),
       );
     }
     return ExerciseFocusView(
       exercises: exercises,
       initialIndex: focusIndex,
-      onPageChanged: (index) => setState(() => _focusIndex = index),
+      onPageChanged: (index) => _focus(exercises[index]),
       buildPanel: _panel,
     );
   }
 
+  /// The index of the focused exercise, or `null` to show the grid.
+  int? _focusIndex(List<SessionExerciseWithSets> exercises) {
+    final id = _place.focusedId;
+    if (id == null) return null;
+    final index = exercises.indexWhere((e) => e.target.id == id);
+    return index < 0 ? null : index;
+  }
+
+  void _focus(SessionExerciseWithSets exercise) =>
+      setState(() => _place.focusedId = exercise.target.id);
+
   int? _expandedListId(List<SessionExerciseWithSets> exercises) {
-    if (_listExpansionChosen) return _listExpandedId;
+    if (_place.expansionChosen) return _place.expandedId;
     final index = firstOpenExercise(exercises);
     return index < 0 ? null : exercises[index].target.id;
   }
 
   void _chooseListExpanded(int? id) {
     setState(() {
-      _listExpansionChosen = true;
-      _listExpandedId = id;
+      _place.expansionChosen = true;
+      _place.expandedId = id;
     });
   }
 
   Widget _panel(BuildContext context, SessionExerciseWithSets exercise) {
     return SetPanel(
       exercise: exercise,
-      rest: _restIndicator(context, exercise),
+      rest: RestCountdown(
+        builder: (context, rest, left) =>
+            rest?.sessionExerciseId == exercise.target.id
+            ? _panelCountdown(context, rest!, left)
+            : _restTime(context, exercise),
+      ),
       onLogged: _onSetLogged,
     );
   }
@@ -240,24 +256,21 @@ class _ActiveSessionScreenState extends State<ActiveSessionScreen>
     List<SessionExerciseWithSets> exercises,
   ) {
     if (layout == WorkoutLayout.list) return _expandedListId(exercises);
-    final focusIndex = _focusIndex;
-    if (focusIndex == null || focusIndex >= exercises.length) return null;
-    return exercises[focusIndex].target.id;
+    final focusIndex = _focusIndex(exercises);
+    return focusIndex == null ? null : exercises[focusIndex].target.id;
   }
 
   bool _showsRestInAppBar(
     WorkoutLayout layout,
     List<SessionExerciseWithSets>? exercises,
+    RestState? rest,
   ) {
-    final restId = _restExerciseId;
-    if (restId == null || exercises == null) return false;
-    return _shownPanelId(layout, exercises) != restId;
+    if (rest == null || exercises == null) return false;
+    return _shownPanelId(layout, exercises) != rest.sessionExerciseId;
   }
 
-  /// The countdown of the rest this exercise started, else its rest time,
-  /// which a tap changes for this session.
-  Widget _restIndicator(BuildContext context, SessionExerciseWithSets item) {
-    if (_restExerciseId == item.target.id) return _panelCountdown(context);
+  /// The rest time of the exercise, which a tap changes for this session.
+  Widget _restTime(BuildContext context, SessionExerciseWithSets item) {
     final seconds = item.target.restSeconds;
     return Tooltip(
       message: context.l10n.workoutChangeRest,
@@ -277,35 +290,33 @@ class _ActiveSessionScreenState extends State<ActiveSessionScreen>
   }
 
   /// A tap skips the rest.
-  Widget _panelCountdown(BuildContext context) {
+  Widget _panelCountdown(BuildContext context, RestState rest, Duration left) {
     final theme = Theme.of(context);
     final style = theme.textTheme.titleLarge?.copyWith(
       color: theme.colorScheme.primary,
       fontWeight: FontWeight.bold,
     );
+    final total = rest.totalSeconds * Duration.millisecondsPerSecond;
     return Tooltip(
       message: context.l10n.workoutSkipRest,
       child: InkWell(
         borderRadius: BorderRadius.circular(8),
-        onTap: _skipRest,
+        onTap: _restTimer.skip,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48),
-          child: AnimatedBuilder(
-            animation: _rest,
-            builder: (context, _) => Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox.square(
-                  dimension: 24,
-                  child: CircularProgressIndicator(
-                    value: 1 - _rest.value,
-                    strokeWidth: 3,
-                  ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox.square(
+                dimension: 24,
+                child: CircularProgressIndicator(
+                  value: total == 0 ? 0 : left.inMilliseconds / total,
+                  strokeWidth: 3,
                 ),
-                const SizedBox(width: 8),
-                Text(_restLeft(), style: style),
-              ],
-            ),
+              ),
+              const SizedBox(width: 8),
+              Text(formatCountdown(left), style: style),
+            ],
           ),
         ),
       ),
@@ -314,43 +325,25 @@ class _ActiveSessionScreenState extends State<ActiveSessionScreen>
 
   /// The countdown while no set panel of the resting exercise is on screen.
   /// A tap skips the rest.
-  Widget _appBarCountdown(BuildContext context) {
+  Widget _appBarCountdown(BuildContext context, Duration left) {
     return ActionChip(
       avatar: const Icon(Icons.timer_outlined),
-      label: AnimatedBuilder(
-        animation: _rest,
-        builder: (context, _) => Text(_restLeft()),
-      ),
+      label: Text(formatCountdown(left)),
       tooltip: context.l10n.workoutSkipRest,
-      onPressed: _skipRest,
+      onPressed: _restTimer.skip,
     );
-  }
-
-  String _restLeft() {
-    final seconds = _rest.duration?.inSeconds ?? 0;
-    return _formatCountdown((1 - _rest.value) * seconds);
   }
 
   /// A new set restarts the rest. Without a rest time, a running rest goes on.
   void _startRest(SessionExerciseWithSets exercise) {
     final seconds = exercise.target.restSeconds;
     if (seconds == null) return;
-    setState(() => _restExerciseId = exercise.target.id);
-    _rest
-      ..duration = Duration(seconds: seconds)
-      ..forward(from: 0);
-  }
-
-  /// `stop` does not complete the animation, so a skipped rest does not alert.
-  void _skipRest() {
-    _rest.stop();
-    setState(() => _restExerciseId = null);
-  }
-
-  void _onRestStatus(AnimationStatus status) {
-    if (status != AnimationStatus.completed || _restExerciseId == null) return;
-    setState(() => _restExerciseId = null);
-    _effects.alertRestFinished();
+    _restTimer.start(
+      sessionId: widget.sessionId,
+      sessionExerciseId: exercise.target.id,
+      exerciseName: exercise.exercise.name,
+      seconds: seconds,
+    );
   }
 
   Future<void> _pickTextScale() async {
@@ -381,6 +374,7 @@ class _ActiveSessionScreenState extends State<ActiveSessionScreen>
     );
     if (result != OkCancelResult.ok || !mounted) return;
     await AppScope.of(context).sessions.finishSession(widget.sessionId);
+    _restTimer.clearSession(widget.sessionId);
     if (!mounted) return;
     await Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
@@ -388,12 +382,4 @@ class _ActiveSessionScreenState extends State<ActiveSessionScreen>
       ),
     );
   }
-}
-
-/// `01:30`, rounded up so the countdown shows `00:00` only at the end.
-String _formatCountdown(double seconds) {
-  final whole = seconds.ceil();
-  final minutes = (whole ~/ 60).toString().padLeft(2, '0');
-  final rest = (whole % 60).toString().padLeft(2, '0');
-  return '$minutes:$rest';
 }

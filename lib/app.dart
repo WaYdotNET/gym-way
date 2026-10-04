@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 
 import 'app_scope.dart';
+import 'data/database.dart';
 import 'features/history/history_screen.dart';
 import 'features/progress/progress_screen.dart';
+import 'features/workout/open_workout.dart';
 import 'features/workout/workout_home_screen.dart';
 import 'l10n/l10n.dart';
 
@@ -55,6 +57,23 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _tab = 0;
+  late final Stream<WorkoutSession?> _open = AppScope.of(context).sessions
+      .watchOpenSession();
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: AppScope.of(context).restTimer.resync,
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -67,21 +86,33 @@ class _HomeShellState extends State<HomeShell> {
           ProgressScreen(),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: (index) => setState(() => _tab = index),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.fitness_center),
-            label: 'Allenamento',
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          StreamBuilder<WorkoutSession?>(
+            stream: _open,
+            builder: (context, open) => open.data == null
+                ? const SizedBox.shrink()
+                : OpenWorkoutBar(session: open.data!),
           ),
-          NavigationDestination(icon: Icon(Icons.history), label: 'Storico'),
-          NavigationDestination(
-            icon: Icon(Icons.show_chart),
-            label: 'Progressi',
-          ),
+          _navigationBar(),
         ],
       ),
+    );
+  }
+
+  Widget _navigationBar() {
+    return NavigationBar(
+      selectedIndex: _tab,
+      onDestinationSelected: (index) => setState(() => _tab = index),
+      destinations: const [
+        NavigationDestination(
+          icon: Icon(Icons.fitness_center),
+          label: 'Allenamento',
+        ),
+        NavigationDestination(icon: Icon(Icons.history), label: 'Storico'),
+        NavigationDestination(icon: Icon(Icons.show_chart), label: 'Progressi'),
+      ],
     );
   }
 }

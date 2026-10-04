@@ -340,6 +340,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get workoutChangeRest => 'Cambia recupero';
 
   @override
+  String workoutRestLeft(String time, String exercise) {
+    return 'Recupero $time · $exercise';
+  }
+
+  @override
   String get settingsTitle => 'Impostazioni';
 
   @override

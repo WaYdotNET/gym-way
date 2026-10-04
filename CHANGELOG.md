@@ -8,6 +8,29 @@ Each merge to `main` publishes the version in `pubspec.yaml` as a GitHub
 release with the APK. The release notes are the section of that version in
 this file.
 
+## [0.7.0] - 2026-10-04
+
+### Added
+
+- While a workout is open, a bar above the navigation bar shows the day on
+  every tab. If a rest runs, the bar also shows the time left and the
+  exercise. Tap the bar to go back to the workout.
+- The `Allenamento in corso` card on the home screen shows the running rest.
+
+### Changed
+
+- The rest goes on when you leave the workout, change tab or put the app in
+  the background. The alert comes once at the end of the rest, also when
+  you are not in the workout.
+- Tap anywhere on the `Allenamento in corso` card to go back to the workout.
+  Before, only `Riprendi` did this.
+- When you go back to the workout, the app shows the exercise of the
+  running rest. In the list view, the same row stays open.
+
+### Fixed
+
+- The rest timer stopped when you left the workout.
+
 ## [0.6.0] - 2026-10-04
 
 ### Added

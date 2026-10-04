@@ -12,7 +12,9 @@ import 'package:gym_way/data/exercise_photo_store.dart';
 import 'package:gym_way/data/plan_repository.dart';
 import 'package:gym_way/data/session_repository.dart';
 import 'package:gym_way/features/settings/settings_screen.dart';
+import 'package:gym_way/features/workout/rest_timer.dart';
 import 'package:gym_way/features/workout/session_effects.dart';
+import 'package:gym_way/features/workout/workout_place.dart';
 import 'package:gym_way/l10n/l10n.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -44,14 +46,17 @@ void main() {
 
   Widget buildSettings() {
     final photos = ExercisePhotoStore(Directory.systemTemp.createTempSync());
+    final effects = _NoEffects();
     return AppScope(
       db: db,
       plans: PlanRepository(db),
       sessions: SessionRepository(db),
       backup: BackupService(db, photos: photos),
-      effects: _NoEffects(),
+      effects: effects,
       photos: photos,
       settings: settings,
+      restTimer: RestTimer(effects),
+      workoutPlace: WorkoutPlace(),
       child: const MaterialApp(
         locale: Locale('it'),
         supportedLocales: AppLocalizations.supportedLocales,

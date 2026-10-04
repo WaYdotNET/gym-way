@@ -48,7 +48,8 @@ class BackupScreen extends StatelessWidget {
   }
 
   Future<void> _import(BuildContext context) async {
-    final backup = AppScope.of(context).backup;
+    final scope = AppScope.of(context);
+    final backup = scope.backup;
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final answer = await showOkCancelAlertDialog(
@@ -71,6 +72,8 @@ class BackupScreen extends StatelessWidget {
       );
       return;
     }
+    // The imported data replaces the session of a running rest.
+    scope.restTimer.skip();
     messenger.showSnackBar(SnackBar(content: Text(l10n.backupImported)));
   }
 }

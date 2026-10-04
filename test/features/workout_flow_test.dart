@@ -13,8 +13,11 @@ import 'package:gym_way/data/exercise_photo_store.dart';
 import 'package:gym_way/data/plan_repository.dart';
 import 'package:gym_way/data/seed.dart';
 import 'package:gym_way/data/session_repository.dart';
+import 'package:gym_way/features/workout/open_workout.dart';
+import 'package:gym_way/features/workout/rest_timer.dart';
 import 'package:gym_way/features/workout/session_effects.dart';
 import 'package:gym_way/features/workout/set_panel.dart';
+import 'package:gym_way/features/workout/workout_place.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -34,6 +37,7 @@ class RecordingEffects implements SessionEffects {
 void main() {
   late AppDatabase db;
   late RecordingEffects effects;
+  late RestTimer restTimer;
   late AppSettings settings;
 
   setUpAll(() async {
@@ -45,6 +49,7 @@ void main() {
   setUp(() async {
     db = AppDatabase(NativeDatabase.memory(), onFirstCreate: insertSeedPlan);
     effects = RecordingEffects();
+    restTimer = RestTimer(effects);
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
     settings = await AppSettings.load(SharedPreferencesAsync());
@@ -62,6 +67,8 @@ void main() {
       effects: effects,
       photos: photos,
       settings: settings,
+      restTimer: restTimer,
+      workoutPlace: WorkoutPlace(),
       child: const GymWayApp(),
     );
   }
@@ -100,8 +107,9 @@ void main() {
   }
 
   /// Unmounting cancels the drift stream subscriptions before tearDown
-  /// closes the database.
+  /// closes the database. A skipped rest leaves no pending timer.
   Future<void> unmount(WidgetTester tester) async {
+    restTimer.skip();
     await tester.pumpWidget(const SizedBox());
     await settle(tester);
   }
@@ -201,8 +209,7 @@ void main() {
     expect(find.byType(GridView), findsOneWidget);
     expect(find.text('1/4'), findsOneWidget);
 
-    await tester.pumpWidget(const SizedBox());
-    await settle(tester);
+    await unmount(tester);
   });
 
   testWidgets('the panel shows the rest time of the current exercise and '
@@ -548,6 +555,125 @@ void main() {
     await tester.ensureVisible(find.text('Shoulder press'));
     await settle(tester);
     await tester.tap(find.text('Shoulder press'));
+    await settle(tester);
+
+    expect(find.byType(SetPanel), findsOneWidget);
+    expect(panelOf(ExpansionTile, 'Shoulder press'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  Finder chestPressRest() => find.textContaining('· Chest press');
+
+  Finder inBar(Finder finder) =>
+      find.descendant(of: find.byType(OpenWorkoutBar), matching: finder);
+
+  /// Logs a set of Chest press in its focus card, which starts a rest of
+  /// 60 seconds, and goes back to the home screen.
+  Future<void> restOnChestPressAndLeave(WidgetTester tester) async {
+    await startGiorno1(tester, WorkoutLayout.cards);
+    await tester.tap(find.text('Chest press').first);
+    await settle(tester);
+    await tapDone(tester);
+    await tester.tap(find.byType(BackButton));
+    await settle(tester);
+    await tester.tap(find.byType(BackButton));
+    await settle(tester);
+  }
+
+  testWidgets('after leaving the workout the home card and the bar show the '
+      'running rest', (tester) async {
+    await restOnChestPressAndLeave(tester);
+
+    expect(find.text('Allenamento in corso'), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(Card), matching: chestPressRest()),
+      findsOneWidget,
+    );
+    expect(inBar(chestPressRest()), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('a tap on the home card reopens the focus card of the resting '
+      'exercise with the countdown still running', (tester) async {
+    await restOnChestPressAndLeave(tester);
+    await tester.pump(const Duration(seconds: 30));
+
+    await tester.tap(find.text('Allenamento in corso'));
+    await settle(tester);
+
+    expect(find.text('1/9'), findsOneWidget);
+    expect(panelOf(Card, 'Chest press'), findsOneWidget);
+    expect(inPanel(find.byTooltip('Salta recupero')), findsOneWidget);
+    expect(inPanel(find.textContaining('00:2')), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('the bar on the Storico tab reopens the workout', (tester) async {
+    await restOnChestPressAndLeave(tester);
+    await tester.tap(find.text('Storico'));
+    await settle(tester);
+    expect(inBar(chestPressRest()), findsOneWidget);
+
+    await tester.tap(find.byType(OpenWorkoutBar));
+    await settle(tester);
+
+    expect(panelOf(Card, 'Chest press'), findsOneWidget);
+    expect(inPanel(find.byTooltip('Salta recupero')), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('the rest alerts once while the user is on the home screen', (
+    tester,
+  ) async {
+    await restOnChestPressAndLeave(tester);
+
+    await tester.pump(const Duration(seconds: 61));
+    await tester.pump();
+
+    expect(effects.calls, [
+      'keepScreenOn(true)',
+      'keepScreenOn(false)',
+      'alertRestFinished',
+    ]);
+    expect(chestPressRest(), findsNothing);
+    expect(find.byType(OpenWorkoutBar), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('Termina allenamento removes the bar and stops the rest', (
+    tester,
+  ) async {
+    await startGiorno1(tester, WorkoutLayout.list);
+    await tapDone(tester);
+
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await settle(tester);
+    await tester.tap(find.text('Termina allenamento').last);
+    await settle(tester);
+    await tester.tap(find.text('OK'));
+    await settle(tester);
+    await tester.tap(find.byType(BackButton));
+    await settle(tester);
+    await tester.pump(const Duration(seconds: 61));
+
+    expect(find.byType(OpenWorkoutBar), findsNothing);
+    expect(find.text('Allenamento in corso'), findsNothing);
+    expect(effects.calls, isNot(contains('alertRestFinished')));
+    await unmount(tester);
+  });
+
+  testWidgets('a reopened workout in the list layout expands the same row', (
+    tester,
+  ) async {
+    await startGiorno1(tester, WorkoutLayout.list);
+    await tester.ensureVisible(find.text('Shoulder press'));
+    await settle(tester);
+    await tester.tap(find.text('Shoulder press'));
+    await settle(tester);
+    await tester.tap(find.byType(BackButton));
+    await settle(tester);
+
+    await tester.tap(find.text('Riprendi'));
     await settle(tester);
 
     expect(find.byType(SetPanel), findsOneWidget);

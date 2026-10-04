@@ -13,7 +13,9 @@ import 'package:gym_way/data/exercise_photo_store.dart';
 import 'package:gym_way/data/plan_repository.dart';
 import 'package:gym_way/data/seed.dart';
 import 'package:gym_way/data/session_repository.dart';
+import 'package:gym_way/features/workout/rest_timer.dart';
 import 'package:gym_way/features/workout/session_effects.dart';
+import 'package:gym_way/features/workout/workout_place.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -51,14 +53,17 @@ void main() {
 
   Widget buildApp() {
     final photos = ExercisePhotoStore(Directory.systemTemp.createTempSync());
+    final effects = _NoEffects();
     return AppScope(
       db: db,
       plans: PlanRepository(db),
       sessions: SessionRepository(db),
       backup: BackupService(db, photos: photos),
-      effects: _NoEffects(),
+      effects: effects,
       photos: photos,
       settings: settings,
+      restTimer: RestTimer(effects),
+      workoutPlace: WorkoutPlace(),
       child: const GymWayApp(),
     );
   }
