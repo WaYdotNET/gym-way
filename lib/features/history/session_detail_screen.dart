@@ -89,7 +89,9 @@ class SessionDetailScreen extends StatelessWidget {
       ListTile(
         leading: ExerciseThumbnail(item.exercise),
         title: Text(item.exercise.name),
-        subtitle: Text(context.l10n.historyTargetLine(target, formatRest(t.restSeconds))),
+        subtitle: Text(
+          context.l10n.historyTargetLine(target, formatRest(t.restSeconds)),
+        ),
       ),
       if (item.sets.isEmpty)
         Padding(
@@ -124,13 +126,10 @@ class SessionDetailScreen extends StatelessWidget {
     final reps = duration != null
         ? formatTarget(durationSeconds: duration)
         : '${set.reps ?? '—'}';
-    final number = set.isWarmup
-        ? context.l10n.historyWarmupSet(set.setNumber)
-        : '${set.setNumber}';
     return DataRow(
       onLongPress: () => showSetEditSheet(context, set),
       cells: [
-        DataCell(Text(number)),
+        DataCell(Text('${set.setNumber}')),
         DataCell(Text(formatWeight(set.weightKg))),
         DataCell(Text(reps)),
         DataCell(Text(formatRest(rest))),

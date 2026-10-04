@@ -67,7 +67,6 @@ void main() {
     )..where((t) => t.sessionId.equals(sessionId))).get();
     await sessions.logSet(
       sessionExerciseId: exercises.first.id,
-      isWarmup: false,
       reps: 10,
       weightKg: 32.5,
     );
@@ -80,7 +79,6 @@ void main() {
     final set = await target.select(target.setLogs).getSingle();
     expect(set.reps, 10);
     expect(set.weightKg, 32.5);
-    expect(set.isWarmup, isFalse);
   });
 
   test('import of an unknown schema version throws and keeps rows', () async {
@@ -114,5 +112,27 @@ void main() {
 
     await expectLater(result, throwsFormatException);
     expect(await _counts(source), before);
+  });
+
+  test('import of an old backup with isWarmup keeps the set', () async {
+    final sessions = SessionRepository(source, now: _fixedNow);
+    final day = await source.select(source.planDays).get();
+    final sessionId = await sessions.startSession(day.first.id);
+    final exercise = await (source.select(
+      source.sessionExercises,
+    )..where((t) => t.sessionId.equals(sessionId))).get();
+    await sessions.logSet(
+      sessionExerciseId: exercise.first.id,
+      reps: 10,
+      weightKg: 20,
+    );
+    final backup = jsonDecode(await sourceBackup().exportJson()) as Map;
+    final setRow = (backup['setLogs'] as List).single as Map;
+    setRow['isWarmup'] = true;
+
+    await targetBackup().importJson(jsonEncode(backup));
+
+    final set = await target.select(target.setLogs).getSingle();
+    expect((set.setNumber, set.weightKg, set.reps), (1, 20.0, 10));
   });
 }

@@ -9,8 +9,7 @@ import '../../domain/models.dart';
 import '../../l10n/l10n.dart';
 import '../exercises/exercise_library_screen.dart';
 import '../exercises/exercise_thumbnail.dart';
-
-const _restOptions = <int?>[null, 45, 60, 90, 120];
+import 'rest_picker.dart';
 
 Future<void> showExerciseTargetSheet(
   BuildContext context, {
@@ -40,6 +39,14 @@ class _ExerciseTargetFormState extends State<_ExerciseTargetForm> {
       ? 'reps'
       : 'duration';
 
+  /// A rest outside the presets, shown as its own chip once chosen.
+  late int? _customRest = _initialCustomRest();
+
+  int? _initialCustomRest() {
+    final rest = widget.existing?.target.restSeconds;
+    return rest == null || restPresets.contains(rest) ? null : rest;
+  }
+
   Map<String, dynamic> _initialValues() {
     final t = widget.existing?.target;
     final duration = t?.targetDurationSeconds;
@@ -57,10 +64,17 @@ class _ExerciseTargetFormState extends State<_ExerciseTargetForm> {
     };
   }
 
-  List<int?> _restValues() {
-    final current = widget.existing?.target.restSeconds;
-    if (_restOptions.contains(current)) return _restOptions;
-    return [..._restOptions, current];
+  List<int?> _restValues() => [
+    null,
+    ...restPresets,
+    if (_customRest != null) _customRest,
+  ];
+
+  Future<void> _pickCustomRest(FormFieldState<int?> field) async {
+    final seconds = await showCustomRestDialog(context, initial: field.value);
+    if (seconds == null || !mounted) return;
+    if (!restPresets.contains(seconds)) setState(() => _customRest = seconds);
+    field.didChange(seconds);
   }
 
   static FormFieldValidator<String> _optionalPositiveInt() =>
@@ -140,14 +154,7 @@ class _ExerciseTargetFormState extends State<_ExerciseTargetForm> {
                 ],
               ),
               ..._targetFields(),
-              FormBuilderChoiceChips<int?>(
-                name: 'rest',
-                decoration: InputDecoration(labelText: context.l10n.plansRest),
-                options: [
-                  for (final s in _restValues())
-                    FormBuilderChipOption(value: s, child: Text(formatRest(s))),
-                ],
-              ),
+              _restField(),
               FormBuilderTextField(
                 name: 'weight',
                 decoration: InputDecoration(
@@ -182,6 +189,31 @@ class _ExerciseTargetFormState extends State<_ExerciseTargetForm> {
       _numberField('sets', context.l10n.plansSets),
       _numberField('reps', context.l10n.plansReps),
     ];
+  }
+
+  Widget _restField() {
+    return FormBuilderField<int?>(
+      name: 'rest',
+      builder: (field) => InputDecorator(
+        decoration: InputDecoration(labelText: context.l10n.plansRest),
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final seconds in _restValues())
+              ChoiceChip(
+                label: Text(formatRest(seconds)),
+                selected: field.value == seconds,
+                onSelected: (_) => field.didChange(seconds),
+              ),
+            ActionChip(
+              label: Text(context.l10n.restCustom),
+              onPressed: () => _pickCustomRest(field),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _exerciseField() {

@@ -74,10 +74,23 @@ APK cannot update the installed app.
 
 The `Flutter` workflow in `.github/workflows/flutter.yml` runs the analyzer
 and the tests on every pull request and every push to `main`. After a green
-push to `main`, it builds the release APK and publishes it:
+push to `main`, it builds the release APK and publishes the GitHub release
+`v<version>`. The version comes from `version` in `pubspec.yaml`, and the
+release notes come from the section of that version in `CHANGELOG.md`.
 
-- as a prerelease tagged `mobile-<commit>` (the five newest stay),
-- on the rolling `mobile-latest` release, which always has the newest APK.
+To install the newest APK on the phone, open
+<https://github.com/WaYdotNET/gym-way/releases/latest> and download
+`gym-way-v<version>.apk`.
 
-To install the newest APK on the phone, open the `mobile-latest` release on
-GitHub and download `app-release.apk`.
+Each merge to `main` publishes a new version. Before you merge a pull request,
+do these steps:
+
+1. Increase `version` in `pubspec.yaml` (for example `0.6.0+1` to `0.7.0+1`).
+   CI sets the build number, so only the part before `+` matters.
+2. Add a `## [<version>] - YYYY-MM-DD` section to `CHANGELOG.md` with the
+   changes for the user.
+
+The `Check version and changelog` step fails the pull request if the tag
+`v<version>` already exists or if `CHANGELOG.md` has no section for the
+version. The app shows its version and build number at the bottom of the
+`Impostazioni` screen.

@@ -52,9 +52,8 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
     setState(() {
       _query = query;
       _muscle = muscle;
-      _exercises = AppScope.of(
-        context,
-      ).plans.watchExercises(query: query.trim(), muscle: muscle);
+      _exercises = AppScope.of(context).plans
+          .watchExercises(query: query.trim(), muscle: muscle);
     });
   }
 

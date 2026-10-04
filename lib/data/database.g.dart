@@ -2936,21 +2936,6 @@ class $SetLogsTable extends SetLogs with TableInfo<$SetLogsTable, SetLog> {
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _isWarmupMeta = const VerificationMeta(
-    'isWarmup',
-  );
-  @override
-  late final GeneratedColumn<bool> isWarmup = GeneratedColumn<bool>(
-    'is_warmup',
-    aliasedName,
-    false,
-    type: DriftSqlType.bool,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("is_warmup" IN (0, 1))',
-    ),
-    defaultValue: const Constant(false),
-  );
   static const VerificationMeta _repsMeta = const VerificationMeta('reps');
   @override
   late final GeneratedColumn<int> reps = GeneratedColumn<int>(
@@ -2998,7 +2983,6 @@ class $SetLogsTable extends SetLogs with TableInfo<$SetLogsTable, SetLog> {
     id,
     sessionExerciseId,
     setNumber,
-    isWarmup,
     reps,
     weightKg,
     durationSeconds,
@@ -3037,12 +3021,6 @@ class $SetLogsTable extends SetLogs with TableInfo<$SetLogsTable, SetLog> {
       );
     } else if (isInserting) {
       context.missing(_setNumberMeta);
-    }
-    if (data.containsKey('is_warmup')) {
-      context.handle(
-        _isWarmupMeta,
-        isWarmup.isAcceptableOrUnknown(data['is_warmup']!, _isWarmupMeta),
-      );
     }
     if (data.containsKey('reps')) {
       context.handle(
@@ -3097,10 +3075,6 @@ class $SetLogsTable extends SetLogs with TableInfo<$SetLogsTable, SetLog> {
         DriftSqlType.int,
         data['${effectivePrefix}set_number'],
       )!,
-      isWarmup: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}is_warmup'],
-      )!,
       reps: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}reps'],
@@ -3130,7 +3104,6 @@ class SetLog extends DataClass implements Insertable<SetLog> {
   final int id;
   final int sessionExerciseId;
   final int setNumber;
-  final bool isWarmup;
   final int? reps;
   final double? weightKg;
   final int? durationSeconds;
@@ -3139,7 +3112,6 @@ class SetLog extends DataClass implements Insertable<SetLog> {
     required this.id,
     required this.sessionExerciseId,
     required this.setNumber,
-    required this.isWarmup,
     this.reps,
     this.weightKg,
     this.durationSeconds,
@@ -3151,7 +3123,6 @@ class SetLog extends DataClass implements Insertable<SetLog> {
     map['id'] = Variable<int>(id);
     map['session_exercise_id'] = Variable<int>(sessionExerciseId);
     map['set_number'] = Variable<int>(setNumber);
-    map['is_warmup'] = Variable<bool>(isWarmup);
     if (!nullToAbsent || reps != null) {
       map['reps'] = Variable<int>(reps);
     }
@@ -3170,7 +3141,6 @@ class SetLog extends DataClass implements Insertable<SetLog> {
       id: Value(id),
       sessionExerciseId: Value(sessionExerciseId),
       setNumber: Value(setNumber),
-      isWarmup: Value(isWarmup),
       reps: reps == null && nullToAbsent ? const Value.absent() : Value(reps),
       weightKg: weightKg == null && nullToAbsent
           ? const Value.absent()
@@ -3191,7 +3161,6 @@ class SetLog extends DataClass implements Insertable<SetLog> {
       id: serializer.fromJson<int>(json['id']),
       sessionExerciseId: serializer.fromJson<int>(json['sessionExerciseId']),
       setNumber: serializer.fromJson<int>(json['setNumber']),
-      isWarmup: serializer.fromJson<bool>(json['isWarmup']),
       reps: serializer.fromJson<int?>(json['reps']),
       weightKg: serializer.fromJson<double?>(json['weightKg']),
       durationSeconds: serializer.fromJson<int?>(json['durationSeconds']),
@@ -3205,7 +3174,6 @@ class SetLog extends DataClass implements Insertable<SetLog> {
       'id': serializer.toJson<int>(id),
       'sessionExerciseId': serializer.toJson<int>(sessionExerciseId),
       'setNumber': serializer.toJson<int>(setNumber),
-      'isWarmup': serializer.toJson<bool>(isWarmup),
       'reps': serializer.toJson<int?>(reps),
       'weightKg': serializer.toJson<double?>(weightKg),
       'durationSeconds': serializer.toJson<int?>(durationSeconds),
@@ -3217,7 +3185,6 @@ class SetLog extends DataClass implements Insertable<SetLog> {
     int? id,
     int? sessionExerciseId,
     int? setNumber,
-    bool? isWarmup,
     Value<int?> reps = const Value.absent(),
     Value<double?> weightKg = const Value.absent(),
     Value<int?> durationSeconds = const Value.absent(),
@@ -3226,7 +3193,6 @@ class SetLog extends DataClass implements Insertable<SetLog> {
     id: id ?? this.id,
     sessionExerciseId: sessionExerciseId ?? this.sessionExerciseId,
     setNumber: setNumber ?? this.setNumber,
-    isWarmup: isWarmup ?? this.isWarmup,
     reps: reps.present ? reps.value : this.reps,
     weightKg: weightKg.present ? weightKg.value : this.weightKg,
     durationSeconds: durationSeconds.present
@@ -3241,7 +3207,6 @@ class SetLog extends DataClass implements Insertable<SetLog> {
           ? data.sessionExerciseId.value
           : this.sessionExerciseId,
       setNumber: data.setNumber.present ? data.setNumber.value : this.setNumber,
-      isWarmup: data.isWarmup.present ? data.isWarmup.value : this.isWarmup,
       reps: data.reps.present ? data.reps.value : this.reps,
       weightKg: data.weightKg.present ? data.weightKg.value : this.weightKg,
       durationSeconds: data.durationSeconds.present
@@ -3259,7 +3224,6 @@ class SetLog extends DataClass implements Insertable<SetLog> {
           ..write('id: $id, ')
           ..write('sessionExerciseId: $sessionExerciseId, ')
           ..write('setNumber: $setNumber, ')
-          ..write('isWarmup: $isWarmup, ')
           ..write('reps: $reps, ')
           ..write('weightKg: $weightKg, ')
           ..write('durationSeconds: $durationSeconds, ')
@@ -3273,7 +3237,6 @@ class SetLog extends DataClass implements Insertable<SetLog> {
     id,
     sessionExerciseId,
     setNumber,
-    isWarmup,
     reps,
     weightKg,
     durationSeconds,
@@ -3286,7 +3249,6 @@ class SetLog extends DataClass implements Insertable<SetLog> {
           other.id == this.id &&
           other.sessionExerciseId == this.sessionExerciseId &&
           other.setNumber == this.setNumber &&
-          other.isWarmup == this.isWarmup &&
           other.reps == this.reps &&
           other.weightKg == this.weightKg &&
           other.durationSeconds == this.durationSeconds &&
@@ -3297,7 +3259,6 @@ class SetLogsCompanion extends UpdateCompanion<SetLog> {
   final Value<int> id;
   final Value<int> sessionExerciseId;
   final Value<int> setNumber;
-  final Value<bool> isWarmup;
   final Value<int?> reps;
   final Value<double?> weightKg;
   final Value<int?> durationSeconds;
@@ -3306,7 +3267,6 @@ class SetLogsCompanion extends UpdateCompanion<SetLog> {
     this.id = const Value.absent(),
     this.sessionExerciseId = const Value.absent(),
     this.setNumber = const Value.absent(),
-    this.isWarmup = const Value.absent(),
     this.reps = const Value.absent(),
     this.weightKg = const Value.absent(),
     this.durationSeconds = const Value.absent(),
@@ -3316,7 +3276,6 @@ class SetLogsCompanion extends UpdateCompanion<SetLog> {
     this.id = const Value.absent(),
     required int sessionExerciseId,
     required int setNumber,
-    this.isWarmup = const Value.absent(),
     this.reps = const Value.absent(),
     this.weightKg = const Value.absent(),
     this.durationSeconds = const Value.absent(),
@@ -3328,7 +3287,6 @@ class SetLogsCompanion extends UpdateCompanion<SetLog> {
     Expression<int>? id,
     Expression<int>? sessionExerciseId,
     Expression<int>? setNumber,
-    Expression<bool>? isWarmup,
     Expression<int>? reps,
     Expression<double>? weightKg,
     Expression<int>? durationSeconds,
@@ -3338,7 +3296,6 @@ class SetLogsCompanion extends UpdateCompanion<SetLog> {
       if (id != null) 'id': id,
       if (sessionExerciseId != null) 'session_exercise_id': sessionExerciseId,
       if (setNumber != null) 'set_number': setNumber,
-      if (isWarmup != null) 'is_warmup': isWarmup,
       if (reps != null) 'reps': reps,
       if (weightKg != null) 'weight_kg': weightKg,
       if (durationSeconds != null) 'duration_seconds': durationSeconds,
@@ -3350,7 +3307,6 @@ class SetLogsCompanion extends UpdateCompanion<SetLog> {
     Value<int>? id,
     Value<int>? sessionExerciseId,
     Value<int>? setNumber,
-    Value<bool>? isWarmup,
     Value<int?>? reps,
     Value<double?>? weightKg,
     Value<int?>? durationSeconds,
@@ -3360,7 +3316,6 @@ class SetLogsCompanion extends UpdateCompanion<SetLog> {
       id: id ?? this.id,
       sessionExerciseId: sessionExerciseId ?? this.sessionExerciseId,
       setNumber: setNumber ?? this.setNumber,
-      isWarmup: isWarmup ?? this.isWarmup,
       reps: reps ?? this.reps,
       weightKg: weightKg ?? this.weightKg,
       durationSeconds: durationSeconds ?? this.durationSeconds,
@@ -3379,9 +3334,6 @@ class SetLogsCompanion extends UpdateCompanion<SetLog> {
     }
     if (setNumber.present) {
       map['set_number'] = Variable<int>(setNumber.value);
-    }
-    if (isWarmup.present) {
-      map['is_warmup'] = Variable<bool>(isWarmup.value);
     }
     if (reps.present) {
       map['reps'] = Variable<int>(reps.value);
@@ -3404,7 +3356,6 @@ class SetLogsCompanion extends UpdateCompanion<SetLog> {
           ..write('id: $id, ')
           ..write('sessionExerciseId: $sessionExerciseId, ')
           ..write('setNumber: $setNumber, ')
-          ..write('isWarmup: $isWarmup, ')
           ..write('reps: $reps, ')
           ..write('weightKg: $weightKg, ')
           ..write('durationSeconds: $durationSeconds, ')
@@ -6271,7 +6222,6 @@ typedef $$SetLogsTableCreateCompanionBuilder = SetLogsCompanion Function({
   Value<int> id,
   required int sessionExerciseId,
   required int setNumber,
-  Value<bool> isWarmup,
   Value<int?> reps,
   Value<double?> weightKg,
   Value<int?> durationSeconds,
@@ -6281,7 +6231,6 @@ typedef $$SetLogsTableUpdateCompanionBuilder = SetLogsCompanion Function({
   Value<int> id,
   Value<int> sessionExerciseId,
   Value<int> setNumber,
-  Value<bool> isWarmup,
   Value<int?> reps,
   Value<double?> weightKg,
   Value<int?> durationSeconds,
@@ -6327,11 +6276,6 @@ class $$SetLogsTableFilterComposer
 
   ColumnFilters<int> get setNumber => $composableBuilder(
     column: $table.setNumber,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<bool> get isWarmup => $composableBuilder(
-    column: $table.isWarmup,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6398,11 +6342,6 @@ class $$SetLogsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<bool> get isWarmup => $composableBuilder(
-    column: $table.isWarmup,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<int> get reps => $composableBuilder(
     column: $table.reps,
     builder: (column) => ColumnOrderings(column),
@@ -6461,9 +6400,6 @@ class $$SetLogsTableAnnotationComposer
 
   GeneratedColumn<int> get setNumber =>
       $composableBuilder(column: $table.setNumber, builder: (column) => column);
-
-  GeneratedColumn<bool> get isWarmup =>
-      $composableBuilder(column: $table.isWarmup, builder: (column) => column);
 
   GeneratedColumn<int> get reps =>
       $composableBuilder(column: $table.reps, builder: (column) => column);
@@ -6536,7 +6472,6 @@ class $$SetLogsTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<int> sessionExerciseId = const Value.absent(),
                 Value<int> setNumber = const Value.absent(),
-                Value<bool> isWarmup = const Value.absent(),
                 Value<int?> reps = const Value.absent(),
                 Value<double?> weightKg = const Value.absent(),
                 Value<int?> durationSeconds = const Value.absent(),
@@ -6545,7 +6480,6 @@ class $$SetLogsTableTableManager
                 id: id,
                 sessionExerciseId: sessionExerciseId,
                 setNumber: setNumber,
-                isWarmup: isWarmup,
                 reps: reps,
                 weightKg: weightKg,
                 durationSeconds: durationSeconds,
@@ -6556,7 +6490,6 @@ class $$SetLogsTableTableManager
                 Value<int> id = const Value.absent(),
                 required int sessionExerciseId,
                 required int setNumber,
-                Value<bool> isWarmup = const Value.absent(),
                 Value<int?> reps = const Value.absent(),
                 Value<double?> weightKg = const Value.absent(),
                 Value<int?> durationSeconds = const Value.absent(),
@@ -6565,7 +6498,6 @@ class $$SetLogsTableTableManager
                 id: id,
                 sessionExerciseId: sessionExerciseId,
                 setNumber: setNumber,
-                isWarmup: isWarmup,
                 reps: reps,
                 weightKg: weightKg,
                 durationSeconds: durationSeconds,

@@ -8,10 +8,9 @@ import '../../data/database.dart';
 import '../../domain/format.dart';
 import '../../l10n/l10n.dart';
 
-enum _SetAction { edit, toggleWarmup, delete }
+enum _SetAction { edit, delete }
 
-/// Lets the user edit, mark as warm-up, or delete one logged set. The set
-/// panel logs work sets, so the warm-up mark lives here.
+/// Lets the user edit or delete one logged set.
 Future<void> showSetEditSheet(BuildContext context, SetLog set) async {
   final l10n = context.l10n;
   final action = await showModalActionSheet<_SetAction>(
@@ -22,12 +21,6 @@ Future<void> showSetEditSheet(BuildContext context, SetLog set) async {
         key: _SetAction.edit,
         icon: Icons.edit,
       ),
-      if (set.durationSeconds == null)
-        SheetAction(
-          label: set.isWarmup ? l10n.setMarkWork : l10n.setMarkWarmup,
-          key: _SetAction.toggleWarmup,
-          icon: Icons.local_fire_department,
-        ),
       SheetAction(
         label: l10n.setDeleteAction,
         key: _SetAction.delete,
@@ -40,9 +33,6 @@ Future<void> showSetEditSheet(BuildContext context, SetLog set) async {
   switch (action) {
     case _SetAction.edit:
       await _editSet(context, set);
-    case _SetAction.toggleWarmup:
-      await AppScope.of(context).sessions
-          .updateSet(set.copyWith(isWarmup: !set.isWarmup));
     case _SetAction.delete:
       await _deleteSet(context, set);
   }

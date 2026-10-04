@@ -47,14 +47,6 @@
   "historyColumnWeight": "Peso",
   "historyColumnReps": "Rip.",
   "historyColumnRest": "Recupero",
-  "historyWarmupSet": "{number} Avv.",
-  "@historyWarmupSet": {
-    "placeholders": {
-      "number": {
-        "type": "int"
-      }
-    }
-  },
   "historyTargetLine": "{target} · rec {rest}",
   "@historyTargetLine": {
     "placeholders": {
@@ -115,6 +107,18 @@
   },
   "plansDayDialogTitle": "Giorno",
   "plansDayFocus": "Gruppi muscolari",
+  "plansDayOptions": "Opzioni giorno",
+  "plansRenameDay": "Rinomina",
+  "plansRenameDayTooltip": "Rinomina giorno",
+  "plansDeleteDay": "Elimina",
+  "restCustom": "Personalizzato…",
+  "restCustomTitle": "Recupero personalizzato",
+  "restCustomHint": "Secondi (90) o minuti (1:30)",
+  "restInvalid": "Da 5\" a 15'",
+  "@restInvalid": {
+    "description": "Validator of the custom rest dialog: the allowed range."
+  },
+  "restNone": "Nessun recupero",
   "plansAddExercise": "Aggiungi esercizio",
   "plansDeleteExerciseTitle": "Eliminare l'esercizio?",
   "plansDeleteExerciseMessage": "L'esercizio verrà tolto da questo giorno.",
@@ -195,7 +199,6 @@
       }
     }
   },
-  "workoutWarmupShort": "Avv.",
   "workoutSetWeightRow": "{number} · {weight} × {reps}",
   "@workoutSetWeightRow": {
     "placeholders": {
@@ -258,7 +261,23 @@
       }
     }
   },
+  "workoutChangeRest": "Cambia recupero",
+  "@workoutChangeRest": {
+    "description": "Tooltip and sheet title of the rest time in the set panel: a tap changes the rest of this session."
+  },
   "settingsTitle": "Impostazioni",
+  "settingsVersion": "Versione {version} (build {build})",
+  "@settingsVersion": {
+    "description": "App version line at the bottom of the settings screen.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "build": {
+        "type": "String"
+      }
+    }
+  },
   "settingsTextSize": "Dimensione testo",
   "settingsTextSizeNormal": "Normale",
   "settingsTextSizeLarge": "Grande",
@@ -278,8 +297,6 @@
   "setEditAction": "Modifica",
   "setDeleteAction": "Elimina",
   "setDeleteConfirm": "Eliminare questa serie?",
-  "setMarkWarmup": "Segna come avvicinamento",
-  "setMarkWork": "Segna come serie di lavoro",
   "exercisesTitle": "Esercizi",
   "exercisesSearchHint": "Cerca esercizio",
   "exercisesEmpty": "Nessun esercizio trovato",

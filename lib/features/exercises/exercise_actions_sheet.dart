@@ -55,7 +55,10 @@ Future<void> showExerciseActionsSheet(
           key: _ExerciseAction.removePhoto,
           isDestructiveAction: true,
         ),
-      SheetAction(label: l10n.exercisesMuscleGroup, key: _ExerciseAction.muscle),
+      SheetAction(
+        label: l10n.exercisesMuscleGroup,
+        key: _ExerciseAction.muscle,
+      ),
     ],
   );
   if (action == null || !context.mounted) return;
@@ -105,7 +108,6 @@ Future<void> _replacePhoto(
 Future<void> _changeMuscle(BuildContext context, Exercise exercise) async {
   final muscle = await showMuscleSheet(context);
   if (muscle == null || !context.mounted) return;
-  await AppScope.of(
-    context,
-  ).plans.setExerciseMuscle(exercise.id, muscle == noMuscle ? null : muscle);
+  await AppScope.of(context).plans
+      .setExerciseMuscle(exercise.id, muscle == noMuscle ? null : muscle);
 }

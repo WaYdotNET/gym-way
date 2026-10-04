@@ -5,6 +5,7 @@ import '../../app_scope.dart';
 import '../../data/database.dart';
 import '../../domain/models.dart';
 import '../../l10n/l10n.dart';
+import 'day_dialog.dart';
 import 'day_edit_screen.dart';
 
 class PlanDetailScreen extends StatelessWidget {
@@ -66,7 +67,6 @@ class PlanDetailScreen extends StatelessWidget {
 
   Widget _dayTile(BuildContext context, PlanDay day) {
     final plans = AppScope.of(context).plans;
-    final title = day.focus.isEmpty ? day.name : '${day.name} — ${day.focus}';
     return Dismissible(
       key: ValueKey(day.id),
       direction: DismissDirection.endToStart,
@@ -78,19 +78,48 @@ class PlanDetailScreen extends StatelessWidget {
       child: StreamBuilder<List<PlanExerciseWithName>>(
         stream: plans.watchDayExercises(day.id),
         builder: (context, snapshot) => ListTile(
-          title: Text(title),
+          title: Text(dayTitle(day)),
           subtitle: Text(
             context.l10n.plansExerciseCount(snapshot.data?.length ?? 0),
           ),
+          trailing: _dayMenu(context, day),
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
-              builder: (_) => DayEditScreen(dayId: day.id, title: title),
+              builder: (_) => DayEditScreen(dayId: day.id),
             ),
           ),
-          onLongPress: () => _editDay(context, day),
+          onLongPress: () => renameDay(context, day),
         ),
       ),
     );
+  }
+
+  Widget _dayMenu(BuildContext context, PlanDay day) {
+    final l10n = context.l10n;
+    return PopupMenuButton<_DayAction>(
+      icon: const Icon(Icons.more_vert),
+      tooltip: l10n.plansDayOptions,
+      onSelected: (action) => switch (action) {
+        _DayAction.rename => renameDay(context, day),
+        _DayAction.delete => _deleteDay(context, day),
+      },
+      itemBuilder: (_) => [
+        PopupMenuItem(
+          value: _DayAction.rename,
+          child: Text(l10n.plansRenameDay),
+        ),
+        PopupMenuItem(
+          value: _DayAction.delete,
+          child: Text(l10n.plansDeleteDay),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _deleteDay(BuildContext context, PlanDay day) async {
+    final plans = AppScope.of(context).plans;
+    if (!await _confirmDeleteDay(context)) return;
+    await plans.deleteDay(day.id);
   }
 
   Future<bool> _confirmDeleteDay(BuildContext context) async {
@@ -131,45 +160,16 @@ class PlanDetailScreen extends StatelessWidget {
     final plans = AppScope.of(context).plans;
     final days = await plans.watchDays(planId).first;
     if (!context.mounted) return;
-    final values = await _dayDialog(
+    final values = await showDayDialog(
       context,
       name: context.l10n.plansDefaultDayName(days.length + 1),
     );
     if (values == null) return;
-    await plans.addDay(planId, name: values[0].trim(), focus: values[1].trim());
-  }
-
-  Future<void> _editDay(BuildContext context, PlanDay day) async {
-    final plans = AppScope.of(context).plans;
-    final values = await _dayDialog(context, name: day.name, focus: day.focus);
-    if (values == null) return;
-    await plans.updateDay(
-      day.copyWith(name: values[0].trim(), focus: values[1].trim()),
-    );
-  }
-
-  Future<List<String>?> _dayDialog(
-    BuildContext context, {
-    required String name,
-    String focus = '',
-  }) {
-    return showTextInputDialog(
-      context: context,
-      title: context.l10n.plansDayDialogTitle,
-      textFields: [
-        DialogTextField(
-          hintText: context.l10n.plansName,
-          initialText: name,
-          validator: (v) => _required(context, v),
-        ),
-        DialogTextField(
-          hintText: context.l10n.plansDayFocus,
-          initialText: focus,
-        ),
-      ],
-    );
+    await plans.addDay(planId, name: values[0], focus: values[1]);
   }
 
   static String? _required(BuildContext context, String? value) =>
       (value ?? '').trim().isEmpty ? context.l10n.plansRequired : null;
 }
+
+enum _DayAction { rename, delete }

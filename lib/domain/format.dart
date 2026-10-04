@@ -13,6 +13,27 @@ String formatRest(int? s) {
   return "$minutes'${seconds.toString().padLeft(2, '0')}\"";
 }
 
+/// The shortest and the longest rest that a user can type.
+const minRestSeconds = 5;
+const maxRestSeconds = 900;
+
+/// Optional minutes with `:` or `'`, then optional seconds with an optional
+/// `"`: `90`, `1:30`, `2'`, `1'30"`, `45"`.
+final _restPattern = RegExp(r'''^(?:(\d{1,2})[:'])?(\d{1,3})?"?$''');
+
+/// Parses a user-typed rest into seconds. Returns null when the text has no
+/// rest, or when the rest is outside [minRestSeconds]–[maxRestSeconds].
+int? parseRest(String text) {
+  final match = _restPattern.firstMatch(text.replaceAll(' ', ''));
+  if (match == null || (match[1] == null && match[2] == null)) return null;
+  final minutes = int.parse(match[1] ?? '0');
+  final seconds = int.parse(match[2] ?? '0');
+  if (match[1] != null && seconds >= 60) return null;
+  final total = minutes * 60 + seconds;
+  if (total < minRestSeconds || total > maxRestSeconds) return null;
+  return total;
+}
+
 /// Formats a target as `4x10`, `10 min`, or `—` when nothing is set.
 String formatTarget({int? sets, int? reps, int? durationSeconds}) {
   if (durationSeconds != null) return _formatDuration(durationSeconds);

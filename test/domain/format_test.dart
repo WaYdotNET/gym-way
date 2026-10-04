@@ -64,4 +64,54 @@ void main() {
       expect(parseWeight('abc'), isNull);
     });
   });
+
+  group('parseRest', () {
+    test('a plain number is seconds', () {
+      expect(parseRest('90'), 90);
+    });
+
+    test('minutes and seconds with a colon', () {
+      expect(parseRest('1:30'), 90);
+    });
+
+    test('whole minutes with the minute mark', () {
+      expect(parseRest("2'"), 120);
+    });
+
+    test('minutes and seconds with both marks', () {
+      expect(parseRest('1\'30"'), 90);
+    });
+
+    test('seconds with the second mark', () {
+      expect(parseRest('45"'), 45);
+    });
+
+    test('empty text is null', () {
+      expect(parseRest(''), isNull);
+    });
+
+    test('non-numeric text is null', () {
+      expect(parseRest('abc'), isNull);
+    });
+
+    test('zero is below the range', () {
+      expect(parseRest('0'), isNull);
+    });
+
+    test('1000 seconds is above the range', () {
+      expect(parseRest('1000'), isNull);
+    });
+
+    test('5 seconds is the lower limit', () {
+      expect(parseRest('5'), 5);
+    });
+
+    test('15 minutes is the upper limit', () {
+      expect(parseRest('15:00'), 900);
+    });
+
+    test('seconds after a colon stay under 60', () {
+      expect(parseRest('1:75'), isNull);
+    });
+  });
 }

@@ -243,12 +243,6 @@ abstract class AppLocalizations {
   /// **'Recupero'**
   String get historyColumnRest;
 
-  /// No description provided for @historyWarmupSet.
-  ///
-  /// In it, this message translates to:
-  /// **'{number} Avv.'**
-  String historyWarmupSet(int number);
-
   /// No description provided for @historyTargetLine.
   ///
   /// In it, this message translates to:
@@ -386,6 +380,60 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Gruppi muscolari'**
   String get plansDayFocus;
+
+  /// No description provided for @plansDayOptions.
+  ///
+  /// In it, this message translates to:
+  /// **'Opzioni giorno'**
+  String get plansDayOptions;
+
+  /// No description provided for @plansRenameDay.
+  ///
+  /// In it, this message translates to:
+  /// **'Rinomina'**
+  String get plansRenameDay;
+
+  /// No description provided for @plansRenameDayTooltip.
+  ///
+  /// In it, this message translates to:
+  /// **'Rinomina giorno'**
+  String get plansRenameDayTooltip;
+
+  /// No description provided for @plansDeleteDay.
+  ///
+  /// In it, this message translates to:
+  /// **'Elimina'**
+  String get plansDeleteDay;
+
+  /// No description provided for @restCustom.
+  ///
+  /// In it, this message translates to:
+  /// **'Personalizzato…'**
+  String get restCustom;
+
+  /// No description provided for @restCustomTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Recupero personalizzato'**
+  String get restCustomTitle;
+
+  /// No description provided for @restCustomHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Secondi (90) o minuti (1:30)'**
+  String get restCustomHint;
+
+  /// Validator of the custom rest dialog: the allowed range.
+  ///
+  /// In it, this message translates to:
+  /// **'Da 5\" a 15\''**
+  String get restInvalid;
+
+  /// No description provided for @restNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun recupero'**
+  String get restNone;
 
   /// No description provided for @plansAddExercise.
   ///
@@ -567,12 +615,6 @@ abstract class AppLocalizations {
   /// **'{target} · rec {rest} · scheda {weight}'**
   String workoutTargetLine(String target, String rest, String weight);
 
-  /// No description provided for @workoutWarmupShort.
-  ///
-  /// In it, this message translates to:
-  /// **'Avv.'**
-  String get workoutWarmupShort;
-
   /// No description provided for @workoutSetWeightRow.
   ///
   /// In it, this message translates to:
@@ -627,11 +669,23 @@ abstract class AppLocalizations {
   /// **'Recupero {rest}'**
   String workoutRestTime(String rest);
 
+  /// Tooltip and sheet title of the rest time in the set panel: a tap changes the rest of this session.
+  ///
+  /// In it, this message translates to:
+  /// **'Cambia recupero'**
+  String get workoutChangeRest;
+
   /// No description provided for @settingsTitle.
   ///
   /// In it, this message translates to:
   /// **'Impostazioni'**
   String get settingsTitle;
+
+  /// App version line at the bottom of the settings screen.
+  ///
+  /// In it, this message translates to:
+  /// **'Versione {version} (build {build})'**
+  String settingsVersion(String version, String build);
 
   /// No description provided for @settingsTextSize.
   ///
@@ -728,18 +782,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Eliminare questa serie?'**
   String get setDeleteConfirm;
-
-  /// No description provided for @setMarkWarmup.
-  ///
-  /// In it, this message translates to:
-  /// **'Segna come avvicinamento'**
-  String get setMarkWarmup;
-
-  /// No description provided for @setMarkWork.
-  ///
-  /// In it, this message translates to:
-  /// **'Segna come serie di lavoro'**
-  String get setMarkWork;
 
   /// No description provided for @exercisesTitle.
   ///

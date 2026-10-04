@@ -10,6 +10,7 @@ import '../../domain/models.dart';
 import '../../l10n/l10n.dart';
 import '../exercises/exercise_library_screen.dart';
 import '../history/session_detail_screen.dart';
+import '../plans/rest_picker.dart';
 import '../settings/settings_screen.dart';
 import 'exercise_focus_view.dart';
 import 'session_effects.dart';
@@ -253,15 +254,26 @@ class _ActiveSessionScreenState extends State<ActiveSessionScreen>
     return _shownPanelId(layout, exercises) != restId;
   }
 
-  /// The countdown of the rest this exercise started, else its rest time.
+  /// The countdown of the rest this exercise started, else its rest time,
+  /// which a tap changes for this session.
   Widget _restIndicator(BuildContext context, SessionExerciseWithSets item) {
     if (_restExerciseId == item.target.id) return _panelCountdown(context);
     final seconds = item.target.restSeconds;
-    if (seconds == null) return const SizedBox.shrink();
-    return Text(
-      context.l10n.workoutRestTime(formatRest(seconds)),
-      style: Theme.of(context).textTheme.bodyMedium,
+    return Tooltip(
+      message: context.l10n.workoutChangeRest,
+      child: TextButton(
+        style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+        onPressed: () => _changeRest(item.target),
+        child: Text(context.l10n.workoutRestTime(formatRest(seconds))),
+      ),
     );
+  }
+
+  Future<void> _changeRest(SessionExercise target) async {
+    final sessions = AppScope.of(context).sessions;
+    final choice = await showRestSheet(context, current: target.restSeconds);
+    if (choice == null) return;
+    await sessions.updateRestSeconds(target.id, choice.seconds);
   }
 
   /// A tap skips the rest.
