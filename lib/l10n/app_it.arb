@@ -437,5 +437,26 @@
   "workoutNextDay": "Prossimo",
   "@workoutNextDay": {
     "description": "Label on the home day card of the day to do next."
+  },
+  "restAlarmChannel": "Fine recupero",
+  "@restAlarmChannel": {
+    "description": "Name of the Android notification channel of the rest-end alarm, shown in the system notification settings."
+  },
+  "restAlarmTitle": "Recupero finito",
+  "@restAlarmTitle": {
+    "description": "Title of the notification at the end of a rest."
+  },
+  "restAlarmBody": "{exercise} · serie successiva",
+  "@restAlarmBody": {
+    "description": "Body of the notification at the end of a rest.",
+    "placeholders": {
+      "exercise": {
+        "type": "String"
+      }
+    }
+  },
+  "restAlarmNotificationsOff": "Attiva le notifiche di gym-way per l'avviso di fine recupero",
+  "@restAlarmNotificationsOff": {
+    "description": "Snack bar when the notifications are off, so the rest-end alarm cannot show."
   }
 }

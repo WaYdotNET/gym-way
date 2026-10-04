@@ -950,6 +950,30 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Prossimo'**
   String get workoutNextDay;
+
+  /// Name of the Android notification channel of the rest-end alarm, shown in the system notification settings.
+  ///
+  /// In it, this message translates to:
+  /// **'Fine recupero'**
+  String get restAlarmChannel;
+
+  /// Title of the notification at the end of a rest.
+  ///
+  /// In it, this message translates to:
+  /// **'Recupero finito'**
+  String get restAlarmTitle;
+
+  /// Body of the notification at the end of a rest.
+  ///
+  /// In it, this message translates to:
+  /// **'{exercise} · serie successiva'**
+  String restAlarmBody(String exercise);
+
+  /// Snack bar when the notifications are off, so the rest-end alarm cannot show.
+  ///
+  /// In it, this message translates to:
+  /// **'Attiva le notifiche di gym-way per l\'avviso di fine recupero'**
+  String get restAlarmNotificationsOff;
 }
 
 class _AppLocalizationsDelegate

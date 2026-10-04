@@ -23,12 +23,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
+import 'workout/recording_rest_alarm.dart';
+
 class _NoEffects implements SessionEffects {
   @override
   Future<void> keepScreenOn(bool on) async {}
-
-  @override
-  Future<void> alertRestFinished() async {}
 }
 
 const _dayOne = 'Giorno 1 — Petto, Spalle, Tricipiti';
@@ -71,7 +70,7 @@ void main() {
       effects: effects,
       photos: photos,
       settings: settings,
-      restTimer: RestTimer(effects),
+      restTimer: RestTimer(RecordingRestAlarm()),
       workoutPlace: WorkoutPlace(),
       child: const GymWayApp(),
     );

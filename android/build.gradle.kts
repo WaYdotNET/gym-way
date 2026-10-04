@@ -15,17 +15,6 @@ subprojects {
     val newSubprojectBuildDir: Directory = newBuildDir.dir(project.name)
     project.layout.buildDirectory.value(newSubprojectBuildDir)
 }
-// flutter_ringtone_player 4.0.0 compiles against android-33, but its
-// androidx dependencies need compileSdk 34 or later.
-subprojects {
-    afterEvaluate {
-        if (name == "flutter_ringtone_player") {
-            extensions.configure<com.android.build.gradle.LibraryExtension> {
-                compileSdk = 36
-            }
-        }
-    }
-}
 subprojects {
     project.evaluationDependsOn(":app")
 }

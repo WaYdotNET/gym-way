@@ -8,6 +8,22 @@ Each merge to `main` publishes the version in `pubspec.yaml` as a GitHub
 release with the APK. The release notes are the section of that version in
 this file.
 
+## [0.10.0] - 2026-10-04
+
+### Fixed
+
+- At the end of a rest, the phone did not vibrate or play a sound, and the
+  screen stayed off. Now an alarm notification `Recupero finito` rings and
+  vibrates at the end of each rest. It also turns the screen on when the
+  phone is locked. It uses the alarm volume, so the silent mode does not
+  mute it. The notification goes away after 30 seconds or at the next set.
+
+### Added
+
+- The app asks for the permission to show notifications at the first rest.
+  If the notifications are off, the app tells you to turn them on, because
+  without them the end of the rest has no alert.
+
 ## [0.9.0] - 2026-10-04
 
 ### Added

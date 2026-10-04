@@ -28,14 +28,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
+import 'workout/recording_rest_alarm.dart';
+
 class RecordingEffects implements SessionEffects {
   final calls = <String>[];
 
   @override
   Future<void> keepScreenOn(bool on) async => calls.add('keepScreenOn($on)');
-
-  @override
-  Future<void> alertRestFinished() async => calls.add('alertRestFinished');
 }
 
 /// A repository whose first `logSet` fails, like a full disk.
@@ -67,6 +66,7 @@ class FailingOnceSessionRepository extends SessionRepository {
 void main() {
   late AppDatabase db;
   late RecordingEffects effects;
+  late RecordingRestAlarm alarm;
   late RestTimer restTimer;
   late AppSettings settings;
 
@@ -86,7 +86,8 @@ void main() {
   setUp(() async {
     db = AppDatabase(NativeDatabase.memory(), onFirstCreate: insertSeedPlan);
     effects = RecordingEffects();
-    restTimer = RestTimer(effects);
+    alarm = RecordingRestAlarm();
+    restTimer = RestTimer(alarm);
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
     settings = await AppSettings.load(SharedPreferencesAsync());
@@ -262,20 +263,34 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('a rest that runs to the end alerts and the panel shows the '
-      'rest time again', (tester) async {
+  testWidgets('Fatto schedules the rest alarm of the exercise', (tester) async {
+    await startGiorno1(tester, WorkoutLayout.list);
+
+    await tapDone(tester);
+
+    expect(alarm.scheduled?.at, restTimer.rest?.endsAt);
+    expect(alarm.scheduled?.text, (
+      channel: 'Fine recupero',
+      title: 'Recupero finito',
+      body: 'Chest press · serie successiva',
+    ));
+    await unmount(tester);
+  });
+
+  testWidgets('a rest that runs to the end keeps its alarm and the panel '
+      'shows the rest time again', (tester) async {
     await startGiorno1(tester, WorkoutLayout.list);
     await tapDone(tester);
 
     await tester.pump(const Duration(seconds: 61));
     await tester.pump();
 
-    expect(effects.calls, contains('alertRestFinished'));
+    expect(alarm.calls, ['schedule']);
     expect(inPanel(find.text("Recupero 1'")), findsOneWidget);
     await unmount(tester);
   });
 
-  testWidgets('a tap on the countdown skips the rest without an alert', (
+  testWidgets('a tap on the countdown skips the rest and removes its alarm', (
     tester,
   ) async {
     await startGiorno1(tester, WorkoutLayout.list);
@@ -283,9 +298,8 @@ void main() {
 
     await tester.tap(find.byTooltip('Salta recupero'));
     await tester.pump();
-    await tester.pump(const Duration(seconds: 61));
 
-    expect(effects.calls, isNot(contains('alertRestFinished')));
+    expect(alarm.calls, ['schedule', 'cancel']);
     expect(inPanel(find.text("Recupero 1'")), findsOneWidget);
     await unmount(tester);
   });
@@ -301,11 +315,9 @@ void main() {
     expect(inPanel(find.text("Recupero 2'")), findsOneWidget);
 
     await tapDone(tester);
-    await tester.pump(const Duration(seconds: 61));
-    expect(effects.calls, isNot(contains('alertRestFinished')));
-    await tester.pump(const Duration(seconds: 60));
-    await tester.pump();
-    expect(effects.calls, contains('alertRestFinished'));
+
+    expect(restTimer.rest?.totalSeconds, 120);
+    expect(alarm.scheduled?.at, restTimer.rest?.endsAt);
     await unmount(tester);
   });
 
@@ -516,8 +528,8 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('a tap on the app bar countdown skips the rest without an '
-      'alert', (tester) async {
+  testWidgets('a tap on the app bar countdown skips the rest and removes '
+      'its alarm', (tester) async {
     await startGiorno1(tester, WorkoutLayout.cards);
     await tester.tap(find.text('Chest press').first);
     await settle(tester);
@@ -527,10 +539,9 @@ void main() {
 
     await tester.tap(inAppBar(find.byTooltip('Salta recupero')));
     await tester.pump();
-    await tester.pump(const Duration(seconds: 61));
 
     expect(find.byTooltip('Salta recupero'), findsNothing);
-    expect(effects.calls, isNot(contains('alertRestFinished')));
+    expect(alarm.calls, ['schedule', 'cancel']);
     await unmount(tester);
   });
 
@@ -659,7 +670,7 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('the rest alerts once while the user is on the home screen', (
+  testWidgets('a rest that ends on the home screen keeps its alarm', (
     tester,
   ) async {
     await restOnChestPressAndLeave(tester);
@@ -667,11 +678,7 @@ void main() {
     await tester.pump(const Duration(seconds: 61));
     await tester.pump();
 
-    expect(effects.calls, [
-      'keepScreenOn(true)',
-      'keepScreenOn(false)',
-      'alertRestFinished',
-    ]);
+    expect(alarm.calls, ['schedule']);
     expect(chestPressRest(), findsNothing);
     expect(find.byType(OpenWorkoutBar), findsOneWidget);
     await unmount(tester);
@@ -691,11 +698,10 @@ void main() {
     await settle(tester);
     await tester.tap(find.byType(BackButton));
     await settle(tester);
-    await tester.pump(const Duration(seconds: 61));
 
     expect(find.byType(OpenWorkoutBar), findsNothing);
     expect(find.text('Allenamento in corso'), findsNothing);
-    expect(effects.calls, isNot(contains('alertRestFinished')));
+    expect(alarm.calls, ['schedule', 'cancel']);
     await unmount(tester);
   });
 
@@ -806,6 +812,30 @@ void main() {
 
     expect(find.byTooltip('Salta recupero'), findsNothing);
     expect(inPanel(find.text("Recupero 1'")), findsOneWidget);
+    expect(alarm.calls, ['schedule', 'cancel']);
+    await unmount(tester);
+  });
+
+  testWidgets('a refused notification permission shows a warning at the '
+      'first rest only', (tester) async {
+    alarm = RecordingRestAlarm(permitted: false);
+    restTimer = RestTimer(alarm);
+    const warning =
+        "Attiva le notifiche di gym-way per l'avviso di fine recupero";
+    await startGiorno1(tester, WorkoutLayout.list);
+
+    await tapDone(tester);
+    await tester.pump(const Duration(seconds: 5));
+    await settle(tester);
+    expect(find.text(warning), findsOneWidget);
+    await tester.pump(const Duration(seconds: 10));
+    await settle(tester);
+    await tapDone(tester);
+    await tester.pump(const Duration(seconds: 5));
+    await settle(tester);
+
+    expect(find.text(warning), findsNothing);
+    expect(alarm.permissionRequests, 1);
     await unmount(tester);
   });
 
