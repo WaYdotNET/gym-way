@@ -1,0 +1,435 @@
+{
+  "schema_version": "ai-attribution/1.2.0",
+  "base_commit_sha": "8f3f1cbb65c4c1bfbddca38aba8b8495df008e79",
+  "sessions": {
+    "01a101ee-103d-7238-b87f-ec4a890f07df": {
+      "agent": {
+        "tool": "omp",
+        "model": "anthropic/claude-opus-5-5"
+      },
+      "human_author": "Carlo Bertini \u003cwaydotnet@gmail.com\u003e"
+    },
+    "01a105c9-e5eb-74b1-9b54-e5c9dcb01816": {
+      "agent": {
+        "tool": "omp",
+        "model": "anthropic/claude-opus-5-5"
+      },
+      "human_author": "Carlo Bertini \u003cwaydotnet@gmail.com\u003e"
+    },
+    "01a105c9-e5f1-7681-a016-012f616a0897": {
+      "agent": {
+        "tool": "omp",
+        "model": "anthropic/claude-opus-5-5"
+      },
+      "human_author": "Carlo Bertini \u003cwaydotnet@gmail.com\u003e"
+    },
+    "01a105c9-e5f5-7737-bbd7-b569e63722c2": {
+      "agent": {
+        "tool": "omp",
+        "model": "anthropic/claude-opus-5-5"
+      },
+      "human_author": "Carlo Bertini \u003cwaydotnet@gmail.com\u003e"
+    }
+  },
+  "files": {
+    ".github/workflows/flutter.yml": {
+      "01a101ee-103d-7238-b87f-ec4a890f07df::19fb99e790e4": [
+        104,
+        149
+      ],
+      "01a101ee-103d-7238-b87f-ec4a890f07df::2fbeb8573027": [
+        "64-82"
+      ]
+    },
+    "README.md": {
+      "01a101ee-103d-7238-b87f-ec4a890f07df::19fb99e790e4": [
+        "56-71"
+      ],
+      "01a105c9-e5f1-7681-a016-012f616a0897::b32b62aad51b": [
+        "1-2",
+        "24-38"
+      ]
+    },
+    "android/app/build.gradle.kts": {
+      "01a101ee-103d-7238-b87f-ec4a890f07df::d64efaa7c1ed": [
+        "1-2",
+        "9-17",
+        "42-51",
+        "55-57"
+      ]
+    },
+    "assets/logo/foreground.css": {
+      "01a105c9-e5f1-7681-a016-012f616a0897::0906edcf2843": [
+        "1-10",
+        12
+      ],
+      "01a105c9-e5f1-7681-a016-012f616a0897::2b2ac753c81b": [
+        11
+      ]
+    },
+    "assets/logo/gym-way.svg": {
+      "01a105c9-e5f1-7681-a016-012f616a0897::aeba47a6410c": [
+        "1-2",
+        4,
+        "14-15"
+      ],
+      "01a105c9-e5f1-7681-a016-012f616a0897::df1978076a1a": [
+        3,
+        "5-13"
+      ]
+    },
+    "assets/logo/rounded.css": {
+      "01a105c9-e5f1-7681-a016-012f616a0897::e3d43ec0f972": [
+        "1-4"
+      ]
+    },
+    "flutter_launcher_icons.yaml": {
+      "01a105c9-e5f1-7681-a016-012f616a0897::1844a3cbb41e": [
+        "1-12"
+      ]
+    },
+    "lib/app_scope.dart": {
+      "01a101ee-103d-7238-b87f-ec4a890f07df::f75d319cffda": [
+        3,
+        21,
+        31
+      ]
+    },
+    "lib/data/app_settings.dart": {
+      "01a101ee-103d-7238-b87f-ec4a890f07df::7f356b205d72": [
+        "1-26",
+        "29-36"
+      ]
+    },
+    "lib/data/database.dart": {
+      "01a101ee-103d-7238-b87f-ec4a890f07df::f7c7692cfe8c": [
+        "23-27",
+        124,
+        "131-133"
+      ]
+    },
+    "lib/data/plan_repository.dart": {
+      "01a105c9-e5eb-74b1-9b54-e5c9dcb01816::6ef0373d362a": [
+        "80-88"
+      ]
+    },
+    "lib/data/seed.dart": {
+      "01a105c9-e5eb-74b1-9b54-e5c9dcb01816::3346c087f47d": [
+        318
+      ]
+    },
+    "lib/features/exercises/description_editor.dart": {
+      "01a105c9-e5f5-7737-bbd7-b569e63722c2::586a7bd42a49": [
+        "1-67"
+      ]
+    },
+    "lib/features/exercises/exercise_actions_sheet.dart": {
+      "01a105c9-e5f5-7737-bbd7-b569e63722c2::9bb94034fbef": [
+        8,
+        11,
+        33,
+        "43-46",
+        63
+      ]
+    },
+    "lib/features/exercises/exercise_thumbnail.dart": {
+      "01a105c9-e5f5-7737-bbd7-b569e63722c2::3d567196fb51": [
+        10
+      ],
+      "01a105c9-e5f5-7737-bbd7-b569e63722c2::9d6f18a46c39": [
+        7,
+        9,
+        "11-13",
+        16,
+        "20-21",
+        "23-24",
+        57
+      ]
+    },
+    "lib/features/workout/active_session_screen.dart": {
+      "01a105c9-e5f5-7737-bbd7-b569e63722c2::87a5638d32d7": [
+        7,
+        13,
+        "15-16",
+        33,
+        "38-41",
+        48,
+        "62-77",
+        84,
+        88,
+        "133-144",
+        "148-168"
+      ]
+    },
+    "lib/features/workout/exercise_focus_view.dart": {
+      "01a105c9-e5f5-7737-bbd7-b569e63722c2::b5a81198d0a2": [
+        "1-157"
+      ]
+    },
+    "lib/features/workout/session_exercise_grid.dart": {
+      "01a101ee-103d-7238-b87f-ec4a890f07df::05df3b0049e2": [
+        "29-30"
+      ],
+      "01a105c9-e5f5-7737-bbd7-b569e63722c2::00cefb026066": [
+        "1-28",
+        "31-98"
+      ]
+    },
+    "lib/features/workout/session_exercise_list.dart": {
+      "01a105c9-e5f5-7737-bbd7-b569e63722c2::87bd2d75ccd6": [
+        "1-63"
+      ]
+    },
+    "lib/features/workout/session_exercise_parts.dart": {
+      "01a105c9-e5f5-7737-bbd7-b569e63722c2::019ba123f450": [
+        "1-90"
+      ]
+    },
+    "lib/features/workout/set_entry_form.dart": {
+      "01a105c9-e5f5-7737-bbd7-b569e63722c2::eedaf64e0014": [
+        "1-165"
+      ]
+    },
+    "lib/features/workout/workout_home_screen.dart": {
+      "01a105c9-e5f1-7681-a016-012f616a0897::9f32eaa99987": [
+        "24-36"
+      ]
+    },
+    "lib/main.dart": {
+      "01a101ee-103d-7238-b87f-ec4a890f07df::f75d319cffda": [
+        9,
+        13,
+        "36-40",
+        49
+      ]
+    },
+    "pubspec.yaml": {
+      "01a101ee-103d-7238-b87f-ec4a890f07df::f90af402ce39": [
+        48
+      ]
+    },
+    "test/features/workout_flow_test.dart": {
+      "01a105c9-e5f5-7737-bbd7-b569e63722c2::8f00d55526b8": [
+        9,
+        "19-21",
+        36,
+        44,
+        "47-49",
+        63,
+        "76-82",
+        96,
+        "121-152"
+      ],
+      "01a105c9-e5f5-7737-bbd7-b569e63722c2::db4239060e56": [
+        86
+      ]
+    },
+    "tool/fetch_exercise_catalog.dart": {
+      "01a105c9-e5eb-74b1-9b54-e5c9dcb01816::220b5476ca3a": [
+        6,
+        16,
+        52,
+        "58-59",
+        69,
+        "78-94",
+        "96-97",
+        100,
+        "103-111"
+      ]
+    },
+    "tool/render_logo.sh": {
+      "01a105c9-e5f1-7681-a016-012f616a0897::0082fcacd2b6": [
+        "16-20"
+      ],
+      "01a105c9-e5f1-7681-a016-012f616a0897::bb54d66a84a7": [
+        "1-15"
+      ]
+    }
+  },
+  "deletions": {
+    ".github/workflows/flutter.yml": {
+      "01a101ee-103d-7238-b87f-ec4a890f07df::19fb99e790e4": {
+        "total": 2
+      }
+    },
+    "README.md": {
+      "01a101ee-103d-7238-b87f-ec4a890f07df::19fb99e790e4": {
+        "total": 2
+      }
+    },
+    "android/app/build.gradle.kts": {
+      "01a101ee-103d-7238-b87f-ec4a890f07df::d64efaa7c1ed": {
+        "total": 3
+      }
+    },
+    "assets/logo/foreground.css": {
+      "01a105c9-e5f1-7681-a016-012f616a0897::2b2ac753c81b": {
+        "total": 1
+      }
+    },
+    "assets/logo/gym-way.svg": {
+      "01a105c9-e5f1-7681-a016-012f616a0897::12126d3a17e6": {
+        "total": 7
+      },
+      "01a105c9-e5f1-7681-a016-012f616a0897::557b755f7e18": {
+        "total": 7
+      },
+      "01a105c9-e5f1-7681-a016-012f616a0897::df1978076a1a": {
+        "total": 5
+      }
+    },
+    "lib/data/database.dart": {
+      "01a101ee-103d-7238-b87f-ec4a890f07df::f7c7692cfe8c": {
+        "total": 1
+      }
+    },
+    "lib/features/exercises/exercise_actions_sheet.dart": {
+      "01a105c9-e5f5-7737-bbd7-b569e63722c2::9bb94034fbef": {
+        "total": 2
+      }
+    },
+    "lib/features/exercises/exercise_thumbnail.dart": {
+      "01a105c9-e5f5-7737-bbd7-b569e63722c2::3d567196fb51": {
+        "total": 2
+      },
+      "01a105c9-e5f5-7737-bbd7-b569e63722c2::9d6f18a46c39": {
+        "total": 7
+      }
+    },
+    "lib/features/workout/active_session_screen.dart": {
+      "01a105c9-e5f5-7737-bbd7-b569e63722c2::87a5638d32d7": {
+        "total": 247
+      }
+    },
+    "lib/features/workout/session_exercise_grid.dart": {
+      "01a101ee-103d-7238-b87f-ec4a890f07df::05df3b0049e2": {
+        "total": 1
+      }
+    },
+    "lib/features/workout/workout_home_screen.dart": {
+      "01a105c9-e5f1-7681-a016-012f616a0897::9f32eaa99987": {
+        "total": 1
+      }
+    },
+    "test/features/workout_flow_test.dart": {
+      "01a105c9-e5f5-7737-bbd7-b569e63722c2::8f00d55526b8": {
+        "total": 3
+      },
+      "01a105c9-e5f5-7737-bbd7-b569e63722c2::db4239060e56": {
+        "total": 1
+      }
+    },
+    "tool/fetch_exercise_catalog.dart": {
+      "01a105c9-e5eb-74b1-9b54-e5c9dcb01816::220b5476ca3a": {
+        "total": 9
+      }
+    }
+  },
+  "turns": {
+    "01a101ee-103d-7238-b87f-ec4a890f07df::05df3b0049e2": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a101ee-103d-7238-b87f-ec4a890f07df::19fb99e790e4": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a101ee-103d-7238-b87f-ec4a890f07df::2fbeb8573027": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a101ee-103d-7238-b87f-ec4a890f07df::7f356b205d72": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a101ee-103d-7238-b87f-ec4a890f07df::d64efaa7c1ed": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a101ee-103d-7238-b87f-ec4a890f07df::f75d319cffda": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a101ee-103d-7238-b87f-ec4a890f07df::f7c7692cfe8c": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a101ee-103d-7238-b87f-ec4a890f07df::f90af402ce39": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a105c9-e5eb-74b1-9b54-e5c9dcb01816::220b5476ca3a": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a105c9-e5eb-74b1-9b54-e5c9dcb01816::3346c087f47d": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a105c9-e5eb-74b1-9b54-e5c9dcb01816::6ef0373d362a": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a105c9-e5f1-7681-a016-012f616a0897::0082fcacd2b6": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a105c9-e5f1-7681-a016-012f616a0897::0906edcf2843": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a105c9-e5f1-7681-a016-012f616a0897::12126d3a17e6": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a105c9-e5f1-7681-a016-012f616a0897::1844a3cbb41e": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a105c9-e5f1-7681-a016-012f616a0897::2b2ac753c81b": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a105c9-e5f1-7681-a016-012f616a0897::557b755f7e18": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a105c9-e5f1-7681-a016-012f616a0897::9f32eaa99987": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a105c9-e5f1-7681-a016-012f616a0897::aeba47a6410c": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a105c9-e5f1-7681-a016-012f616a0897::b32b62aad51b": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a105c9-e5f1-7681-a016-012f616a0897::bb54d66a84a7": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a105c9-e5f1-7681-a016-012f616a0897::df1978076a1a": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a105c9-e5f1-7681-a016-012f616a0897::e3d43ec0f972": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a105c9-e5f5-7737-bbd7-b569e63722c2::00cefb026066": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a105c9-e5f5-7737-bbd7-b569e63722c2::019ba123f450": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a105c9-e5f5-7737-bbd7-b569e63722c2::3d567196fb51": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a105c9-e5f5-7737-bbd7-b569e63722c2::586a7bd42a49": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a105c9-e5f5-7737-bbd7-b569e63722c2::87a5638d32d7": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a105c9-e5f5-7737-bbd7-b569e63722c2::87bd2d75ccd6": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a105c9-e5f5-7737-bbd7-b569e63722c2::8f00d55526b8": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a105c9-e5f5-7737-bbd7-b569e63722c2::9bb94034fbef": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a105c9-e5f5-7737-bbd7-b569e63722c2::9d6f18a46c39": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a105c9-e5f5-7737-bbd7-b569e63722c2::b5a81198d0a2": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a105c9-e5f5-7737-bbd7-b569e63722c2::db4239060e56": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a105c9-e5f5-7737-bbd7-b569e63722c2::eedaf64e0014": {
+      "model": "anthropic/claude-opus-5-5"
+    }
+  }
+}
