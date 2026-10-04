@@ -125,4 +125,27 @@ void main() {
     final stored = await plans.createExercise(name: 'Calf');
     expect(stored.description, '');
   });
+
+  group('watchDay', () {
+    Future<PlanDay> firstDay() async {
+      final plan = await plans.watchActivePlan().first;
+      return (await plans.watchDays(plan!.id).first).first;
+    }
+
+    test('emits the renamed day', () async {
+      final day = await firstDay();
+
+      await plans.updateDay(day.copyWith(name: 'Lunedì'));
+
+      expect((await plans.watchDay(day.id).first)?.name, 'Lunedì');
+    });
+
+    test('emits null once the day is deleted', () async {
+      final day = await firstDay();
+
+      await plans.deleteDay(day.id);
+
+      expect(await plans.watchDay(day.id).first, isNull);
+    });
+  });
 }

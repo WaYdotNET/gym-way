@@ -7,8 +7,7 @@ import '../../domain/models.dart';
 import '../../l10n/l10n.dart';
 import 'set_edit_sheet.dart';
 
-int workSetCount(SessionExerciseWithSets item) =>
-    item.sets.where((set) => !set.isWarmup).length;
+int workSetCount(SessionExerciseWithSets item) => item.sets.length;
 
 /// Without a target set count, one work set completes the exercise.
 bool isExerciseComplete(SessionExerciseWithSets item) {
@@ -81,7 +80,6 @@ class SetLogTile extends StatelessWidget {
         : l10n.workoutSetDurationRow(set.setNumber, duration ~/ 60);
     return ListTile(
       dense: true,
-      leading: set.isWarmup ? Text(l10n.workoutWarmupShort) : null,
       title: Text(text),
       trailing: Text(DateFormat('HH:mm').format(set.completedAt)),
       onLongPress: () => showSetEditSheet(context, set),

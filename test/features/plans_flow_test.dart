@@ -1,0 +1,151 @@
+import 'dart:io';
+
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gym_way/app.dart';
+import 'package:gym_way/app_scope.dart';
+import 'package:gym_way/data/app_settings.dart';
+import 'package:gym_way/data/backup_service.dart';
+import 'package:gym_way/data/database.dart';
+import 'package:gym_way/data/exercise_photo_store.dart';
+import 'package:gym_way/data/plan_repository.dart';
+import 'package:gym_way/data/seed.dart';
+import 'package:gym_way/data/session_repository.dart';
+import 'package:gym_way/features/workout/session_effects.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+
+class _NoEffects implements SessionEffects {
+  @override
+  Future<void> keepScreenOn(bool on) async {}
+
+  @override
+  Future<void> alertRestFinished() async {}
+}
+
+const _dayOne = 'Giorno 1 — Petto, Spalle, Tricipiti';
+
+void main() {
+  late AppDatabase db;
+  late AppSettings settings;
+
+  setUpAll(() async {
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+    await initializeDateFormatting('it_IT');
+    Intl.defaultLocale = 'it_IT';
+  });
+
+  setUp(() async {
+    db = AppDatabase(NativeDatabase.memory(), onFirstCreate: insertSeedPlan);
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+    settings = await AppSettings.load(SharedPreferencesAsync());
+  });
+
+  tearDown(() => db.close());
+
+  Widget buildApp() {
+    final photos = ExercisePhotoStore(Directory.systemTemp.createTempSync());
+    return AppScope(
+      db: db,
+      plans: PlanRepository(db),
+      sessions: SessionRepository(db),
+      backup: BackupService(db, photos: photos),
+      effects: _NoEffects(),
+      photos: photos,
+      settings: settings,
+      child: const GymWayApp(),
+    );
+  }
+
+  /// Lets drift finish its real async work and the page transitions end.
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 10; i++) {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
+    await tester.ensureVisible(finder);
+    await tester.tap(finder);
+    await settle(tester);
+  }
+
+  Future<void> openPlan(WidgetTester tester) async {
+    await tester.pumpWidget(buildApp());
+    await settle(tester);
+    await tapAndSettle(tester, find.byTooltip('Schede'));
+    await tapAndSettle(tester, find.text('Plus B Riccione'));
+  }
+
+  Future<void> renameInDialog(WidgetTester tester, String name) async {
+    await tester.enterText(find.byType(TextField).first, name);
+    await tapAndSettle(tester, find.text('OK'));
+  }
+
+  /// Unmounting cancels the drift stream subscriptions before tearDown
+  /// closes the database.
+  Future<void> unmount(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox());
+    await settle(tester);
+  }
+
+  testWidgets('the day menu renames the day in the plan list', (tester) async {
+    await openPlan(tester);
+
+    await tapAndSettle(tester, find.byTooltip('Opzioni giorno').first);
+    await tapAndSettle(tester, find.text('Rinomina'));
+    await renameInDialog(tester, 'Lunedì');
+
+    expect(find.text('Lunedì — Petto, Spalle, Tricipiti'), findsOneWidget);
+    expect(find.text(_dayOne), findsNothing);
+    await unmount(tester);
+  });
+
+  testWidgets('the day screen renames the day in its app bar', (tester) async {
+    await openPlan(tester);
+    await tapAndSettle(tester, find.text(_dayOne));
+
+    await tapAndSettle(tester, find.byTooltip('Rinomina giorno'));
+    await renameInDialog(tester, 'Lunedì');
+
+    expect(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.text('Lunedì — Petto, Spalle, Tricipiti'),
+      ),
+      findsOneWidget,
+    );
+    await unmount(tester);
+  });
+
+  testWidgets('a custom rest typed in the plan editor is saved', (
+    tester,
+  ) async {
+    await openPlan(tester);
+    await tapAndSettle(tester, find.text(_dayOne));
+    await tapAndSettle(tester, find.text('Chest press'));
+
+    await tapAndSettle(tester, find.text('Personalizzato…'));
+    await tester.enterText(find.byType(TextField).last, '75');
+    await tapAndSettle(tester, find.text('OK'));
+    expect(
+      tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, '1\'15"')),
+      isA<ChoiceChip>().having((chip) => chip.selected, 'selected', isTrue),
+    );
+    await tapAndSettle(tester, find.text('Salva'));
+
+    expect(find.textContaining('rec 1\'15"'), findsOneWidget);
+    final day = await tester.runAsync(
+      () => PlanRepository(db).watchDayExercises(1).first,
+    );
+    expect(day!.first.target.restSeconds, 75);
+    await unmount(tester);
+  });
+}

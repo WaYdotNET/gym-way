@@ -149,9 +149,8 @@ class WorkoutHomeScreen extends StatelessWidget {
         ),
         subtitle: StreamBuilder(
           stream: AppScope.of(context).plans.watchDayExercises(day.id),
-          builder: (context, exercises) => Text(
-            l10n.workoutDayExerciseCount(exercises.data?.length ?? 0),
-          ),
+          builder: (context, exercises) =>
+              Text(l10n.workoutDayExerciseCount(exercises.data?.length ?? 0)),
         ),
         trailing: FilledButton(
           onPressed: () => _startDay(context, day, open),
@@ -186,10 +185,7 @@ class WorkoutHomeScreen extends StatelessWidget {
       context: context,
       title: l10n.workoutOpenSessionTitle,
       actions: [
-        SheetAction(
-          label: l10n.workoutResume,
-          key: _OpenSessionChoice.resume,
-        ),
+        SheetAction(label: l10n.workoutResume, key: _OpenSessionChoice.resume),
         SheetAction(
           label: l10n.workoutCloseAndStartNew,
           key: _OpenSessionChoice.closeAndStartNew,
@@ -202,5 +198,6 @@ class WorkoutHomeScreen extends StatelessWidget {
       _push(context, ActiveSessionScreen(sessionId: sessionId));
 
   Future<void> _push(BuildContext context, Widget screen) =>
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+      Navigator.of(context)
+          .push(MaterialPageRoute<void>(builder: (_) => screen));
 }

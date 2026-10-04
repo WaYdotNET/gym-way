@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../app_scope.dart';
 import '../../data/app_settings.dart';
@@ -12,7 +13,7 @@ List<(double, String)> textScaleOptions(AppLocalizations l10n) => [
   (AppSettings.textScales[2], l10n.settingsTextSizeExtraLarge),
 ];
 
-/// Text size, workout layout and the backup screen.
+/// Text size, workout layout, the backup screen and the app version.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
@@ -40,6 +41,7 @@ class SettingsScreen extends StatelessWidget {
               MaterialPageRoute<void>(builder: (_) => const BackupScreen()),
             ),
           ),
+          const _VersionLine(),
         ],
       ),
     );
@@ -102,6 +104,36 @@ class SettingsScreen extends StatelessWidget {
               settings.setWorkoutLayout(selected.single),
         ),
       ),
+    );
+  }
+}
+
+/// `Versione <version> (build <build>)` from the installed package.
+class _VersionLine extends StatefulWidget {
+  const _VersionLine();
+
+  @override
+  State<_VersionLine> createState() => _VersionLineState();
+}
+
+class _VersionLineState extends State<_VersionLine> {
+  // Created once, so a rebuild does not restart the lookup.
+  late final Future<PackageInfo> _info = PackageInfo.fromPlatform();
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<PackageInfo>(
+      future: _info,
+      builder: (context, snapshot) {
+        final info = snapshot.data;
+        if (info == null) return const SizedBox.shrink();
+        return ListTile(
+          leading: const Icon(Icons.info_outline),
+          title: Text(
+            context.l10n.settingsVersion(info.version, info.buildNumber),
+          ),
+        );
+      },
     );
   }
 }

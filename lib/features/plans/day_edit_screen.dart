@@ -2,23 +2,24 @@ import 'package:adaptive_dialog/adaptive_dialog.dart';
 import 'package:flutter/material.dart';
 
 import '../../app_scope.dart';
+import '../../data/database.dart';
 import '../../domain/format.dart';
 import '../../domain/models.dart';
 import '../../l10n/l10n.dart';
 import '../exercises/exercise_thumbnail.dart';
+import 'day_dialog.dart';
 import 'exercise_target_sheet.dart';
 
 class DayEditScreen extends StatelessWidget {
-  const DayEditScreen({super.key, required this.dayId, required this.title});
+  const DayEditScreen({super.key, required this.dayId});
 
   final int dayId;
-  final String title;
 
   @override
   Widget build(BuildContext context) {
     final plans = AppScope.of(context).plans;
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: _appBar(context),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => showExerciseTargetSheet(context, dayId: dayId),
         icon: const Icon(Icons.add),
@@ -32,6 +33,30 @@ class DayEditScreen extends StatelessWidget {
             onReorderItem: (oldIndex, newIndex) =>
                 _reorder(context, items, oldIndex, newIndex),
             children: [for (final item in items) _exerciseTile(context, item)],
+          );
+        },
+      ),
+    );
+  }
+
+  /// The title follows the day, so a rename shows at once.
+  PreferredSizeWidget _appBar(BuildContext context) {
+    return PreferredSize(
+      preferredSize: const Size.fromHeight(kToolbarHeight),
+      child: StreamBuilder<PlanDay?>(
+        stream: AppScope.of(context).plans.watchDay(dayId),
+        builder: (context, snapshot) {
+          final day = snapshot.data;
+          return AppBar(
+            title: Text(day == null ? '' : dayTitle(day)),
+            actions: [
+              if (day != null)
+                IconButton(
+                  icon: const Icon(Icons.edit),
+                  tooltip: context.l10n.plansRenameDayTooltip,
+                  onPressed: () => renameDay(context, day),
+                ),
+            ],
           );
         },
       ),

@@ -6,11 +6,11 @@ import 'package:gym_way/data/seed.dart';
 import 'package:gym_way/data/session_repository.dart';
 import 'package:gym_way/domain/models.dart';
 
-typedef _Set = ({double? weight, int? reps, bool warmup});
+typedef _Set = ({double? weight, int? reps});
 
-const _work30x10 = (weight: 30.0, reps: 10, warmup: false);
-const _work32x8 = (weight: 32.5, reps: 8, warmup: false);
-const _warmup20x10 = (weight: 20.0, reps: 10, warmup: true);
+const _set30x10 = (weight: 30.0, reps: 10);
+const _set32x8 = (weight: 32.5, reps: 8);
+const _set20x10 = (weight: 20.0, reps: 10);
 
 void main() {
   late AppDatabase db;
@@ -47,7 +47,6 @@ void main() {
       clock = clock.add(const Duration(minutes: 2));
       await sessions.logSet(
         sessionExerciseId: target.id,
-        isWarmup: set.warmup,
         weightKg: set.weight,
         reps: set.reps,
       );
@@ -94,9 +93,36 @@ void main() {
     );
   });
 
+  group('updateRestSeconds', () {
+    test('changes the rest of the session exercise', () async {
+      final id = await startDayOne();
+
+      await sessions.updateRestSeconds((await chestPress(id)).id, 120);
+
+      expect((await chestPress(id)).restSeconds, 120);
+    });
+
+    test('keeps the rest of the plan exercise', () async {
+      final id = await startDayOne();
+
+      await sessions.updateRestSeconds((await chestPress(id)).id, 120);
+
+      final day = await plans.watchDayExercises((await firstDay()).id).first;
+      expect(day.first.target.restSeconds, 60);
+    });
+
+    test('null removes the rest of the session exercise', () async {
+      final id = await startDayOne();
+
+      await sessions.updateRestSeconds((await chestPress(id)).id, null);
+
+      expect((await chestPress(id)).restSeconds, isNull);
+    });
+  });
+
   group('suggestionFor', () {
     test('uses the set at the same index of the last session', () async {
-      await finishedSession([_work30x10, _work32x8]);
+      await finishedSession([_set30x10, _set32x8]);
       final current = await startDayOne();
 
       final suggestion = await suggest(current, 1);
@@ -105,7 +131,7 @@ void main() {
     });
 
     test('falls back to the last set when the index is past the end', () async {
-      await finishedSession([_work30x10, _work32x8]);
+      await finishedSession([_set30x10, _set32x8]);
       final current = await startDayOne();
 
       final suggestion = await suggest(current, 3);
@@ -113,18 +139,9 @@ void main() {
       expect((suggestion.weightKg, suggestion.reps), (32.5, 8));
     });
 
-    test('ignores warm-up sets', () async {
-      await finishedSession([_warmup20x10, _work30x10]);
-      final current = await startDayOne();
-
-      final suggestion = await suggest(current, 0);
-
-      expect((suggestion.weightKg, suggestion.reps), (30.0, 10));
-    });
-
     test('ignores the current session even when it is finished', () async {
-      await finishedSession([_work30x10]);
-      final current = await finishedSession([_work32x8]);
+      await finishedSession([_set30x10]);
+      final current = await finishedSession([_set32x8]);
 
       final suggestion = await suggest(current, 0);
 
@@ -141,7 +158,7 @@ void main() {
 
     test('ignores sets of an unfinished session', () async {
       final open = await startDayOne();
-      await logSets(open, [_work32x8]);
+      await logSets(open, [_set32x8]);
       final current = await startDayOne();
 
       final suggestion = await suggest(current, 0);
@@ -152,7 +169,7 @@ void main() {
 
   test('deleting a set renumbers the remaining sets in time order', () async {
     final id = await startDayOne();
-    await logSets(id, [_work30x10, _work32x8, _warmup20x10]);
+    await logSets(id, [_set30x10, _set32x8, _set20x10]);
     final second = (await chestPressSets(id))[1];
 
     await sessions.deleteSet(second.id);
@@ -165,7 +182,7 @@ void main() {
   });
 
   test('shifting the date keeps the time of day and the gaps', () async {
-    final id = await finishedSession([_work30x10, _work32x8]);
+    final id = await finishedSession([_set30x10, _set32x8]);
 
     await sessions.shiftSessionDate(id, DateTime(2026, 8, 20));
 
@@ -189,7 +206,7 @@ void main() {
   group('finishSessionAtLastSet', () {
     test('closes the session at the time of its last set', () async {
       final id = await startDayOne();
-      await logSets(id, [_work30x10, _work32x8]);
+      await logSets(id, [_set30x10, _set32x8]);
       clock = DateTime(2026, 9, 3, 9);
 
       await sessions.finishSessionAtLastSet(id);
@@ -210,21 +227,21 @@ void main() {
   });
 
   group('progressFor', () {
-    test('max weight and volume ignore warm-up sets', () async {
-      final id = await finishedSession([_warmup20x10, _work30x10, _work32x8]);
+    test('max weight and volume count every set', () async {
+      final id = await finishedSession([_set20x10, _set30x10, _set32x8]);
       final exerciseId = (await chestPress(id)).exerciseId;
 
       final points = await sessions.progressFor(exerciseId);
 
       expect(points.map((p) => (p.date, p.maxWeightKg, p.volumeKg)), [
-        (DateTime(2026, 9, 1, 18), 32.5, 560.0),
+        (DateTime(2026, 9, 1, 18), 32.5, 760.0),
       ]);
     });
 
     test('an unfinished session is excluded', () async {
-      final finished = await finishedSession([_work30x10]);
+      final finished = await finishedSession([_set30x10]);
       final open = await startDayOne();
-      await logSets(open, [_work32x8]);
+      await logSets(open, [_set32x8]);
       final exerciseId = (await chestPress(finished)).exerciseId;
 
       final points = await sessions.progressFor(exerciseId);
@@ -233,20 +250,20 @@ void main() {
     });
   });
 
-  test('a finished session sums work sets and volume', () async {
-    await finishedSession([_warmup20x10, _work30x10, _work32x8]);
+  test('a finished session sums every set and its volume', () async {
+    await finishedSession([_set20x10, _set30x10, _set32x8]);
 
     final summaries = await sessions.watchFinishedSessions().first;
 
     expect(
       summaries.map((s) => (s.session.dayLabel, s.workSetCount, s.volumeKg)),
-      [('Giorno 1 (Petto, Spalle, Tricipiti)', 2, 560.0)],
+      [('Giorno 1 (Petto, Spalle, Tricipiti)', 3, 760.0)],
     );
   });
 
   test('tracked exercises show the latest weighted work set', () async {
-    await finishedSession([_work30x10]);
-    await finishedSession([_work32x8, _warmup20x10]);
+    await finishedSession([_set30x10]);
+    await finishedSession([_set32x8]);
 
     final tracked = await sessions.watchTrackedExercises().first;
 

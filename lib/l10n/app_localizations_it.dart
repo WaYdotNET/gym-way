@@ -92,11 +92,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get historyColumnRest => 'Recupero';
 
   @override
-  String historyWarmupSet(int number) {
-    return '$number Avv.';
-  }
-
-  @override
   String historyTargetLine(String target, String rest) {
     return '$target · rec $rest';
   }
@@ -175,6 +170,33 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get plansDayFocus => 'Gruppi muscolari';
+
+  @override
+  String get plansDayOptions => 'Opzioni giorno';
+
+  @override
+  String get plansRenameDay => 'Rinomina';
+
+  @override
+  String get plansRenameDayTooltip => 'Rinomina giorno';
+
+  @override
+  String get plansDeleteDay => 'Elimina';
+
+  @override
+  String get restCustom => 'Personalizzato…';
+
+  @override
+  String get restCustomTitle => 'Recupero personalizzato';
+
+  @override
+  String get restCustomHint => 'Secondi (90) o minuti (1:30)';
+
+  @override
+  String get restInvalid => 'Da 5\" a 15\'';
+
+  @override
+  String get restNone => 'Nessun recupero';
 
   @override
   String get plansAddExercise => 'Aggiungi esercizio';
@@ -278,9 +300,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get workoutWarmupShort => 'Avv.';
-
-  @override
   String workoutSetWeightRow(int number, String weight, String reps) {
     return '$number · $weight × $reps';
   }
@@ -318,7 +337,15 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get workoutChangeRest => 'Cambia recupero';
+
+  @override
   String get settingsTitle => 'Impostazioni';
+
+  @override
+  String settingsVersion(String version, String build) {
+    return 'Versione $version (build $build)';
+  }
 
   @override
   String get settingsTextSize => 'Dimensione testo';
@@ -368,12 +395,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get setDeleteConfirm => 'Eliminare questa serie?';
-
-  @override
-  String get setMarkWarmup => 'Segna come avvicinamento';
-
-  @override
-  String get setMarkWork => 'Segna come serie di lavoro';
 
   @override
   String get exercisesTitle => 'Esercizi';

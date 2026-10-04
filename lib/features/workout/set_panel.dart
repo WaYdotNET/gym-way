@@ -287,13 +287,11 @@ class _SetEntryRowState extends State<_SetEntryRow> {
     if (_isDuration) {
       return sessions.logSet(
         sessionExerciseId: _target.id,
-        isWarmup: false,
         durationSeconds: int.parse((values['minutes'] as String).trim()) * 60,
       );
     }
     return sessions.logSet(
       sessionExerciseId: _target.id,
-      isWarmup: false,
       reps: int.parse((values['reps'] as String).trim()),
       weightKg: parseWeight(values['weight'] as String?),
     );

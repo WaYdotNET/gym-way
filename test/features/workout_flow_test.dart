@@ -246,6 +246,25 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('a tap on the rest time changes the rest that the next set '
+      'starts', (tester) async {
+    await startGiorno1(tester, WorkoutLayout.list);
+
+    await tester.tap(inPanel(find.text("Recupero 1'")));
+    await settle(tester);
+    await tester.tap(find.text("2'"));
+    await settle(tester);
+    expect(inPanel(find.text("Recupero 2'")), findsOneWidget);
+
+    await tapDone(tester);
+    await tester.pump(const Duration(seconds: 61));
+    expect(effects.calls, isNot(contains('alertRestFinished')));
+    await tester.pump(const Duration(seconds: 60));
+    await tester.pump();
+    expect(effects.calls, contains('alertRestFinished'));
+    await unmount(tester);
+  });
+
   testWidgets('in the focus view the panel follows the shown exercise', (
     tester,
   ) async {
@@ -481,23 +500,6 @@ void main() {
     await tapDone(tester);
 
     expect(find.text('1 · 32,5 kg × 9'), findsOneWidget);
-    await unmount(tester);
-  });
-
-  testWidgets('a logged set marked as warm-up does not count as a work set', (
-    tester,
-  ) async {
-    await startGiorno1(tester, WorkoutLayout.list);
-    await tapDone(tester);
-    expect(inPanel(find.textContaining('Serie 2/4')), findsOneWidget);
-
-    await tester.longPress(find.text('1 · 30 kg × 10'));
-    await settle(tester);
-    await tester.tap(find.text('Segna come avvicinamento'));
-    await settle(tester);
-
-    expect(find.text('Avv.'), findsOneWidget);
-    expect(inPanel(find.textContaining('Serie 1/4')), findsOneWidget);
     await unmount(tester);
   });
 

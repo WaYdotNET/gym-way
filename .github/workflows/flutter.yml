@@ -13,6 +13,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # A merge to main publishes the version in pubspec.yaml. A version that
+      # is already released, or that has no changelog section, fails the
+      # release, so the pull request fails here first.
+      - name: Check version and changelog
+        if: github.event_name == 'pull_request'
+        run: |
+          version=$(sed -n 's/^version: *\([^+ ]*\).*/\1/p' pubspec.yaml)
+          if [ -z "$version" ]; then
+            echo "::error file=pubspec.yaml::Cannot read the version from pubspec.yaml."
+            exit 1
+          fi
+          if git ls-remote --tags origin "refs/tags/v$version" | grep -q .; then
+            echo "::error file=pubspec.yaml::Version $version is already released (tag v$version exists). Increase the version in pubspec.yaml."
+            exit 1
+          fi
+          if ! grep -qF "## [$version]" CHANGELOG.md; then
+            echo "::error file=CHANGELOG.md::CHANGELOG.md has no '## [$version]' section. Add the changes of version $version."
+            exit 1
+          fi
+          echo "Version $version is new and has a changelog section."
+
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -38,16 +59,49 @@ jobs:
       - name: Test
         run: flutter test
 
-  apk:
-    name: Release APK
+  release:
+    name: Release
     needs: check
     if: github.event_name == 'push'
-    # The publish step below creates releases and uploads the APK with gh.
+    # gh creates the release and its tag.
     permissions:
       contents: write
+    # Two merges in a row release one after the other, never in parallel.
+    concurrency:
+      group: release
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Read the version
+        id: version
+        run: |
+          version=$(sed -n 's/^version: *\([^+ ]*\).*/\1/p' pubspec.yaml)
+          if [ -z "$version" ]; then
+            echo "::error file=pubspec.yaml::Cannot read the version from pubspec.yaml."
+            exit 1
+          fi
+          if git ls-remote --tags origin "refs/tags/v$version" | grep -q .; then
+            echo "::error file=pubspec.yaml::Version $version is already released (tag v$version exists). Increase the version in pubspec.yaml and add a CHANGELOG.md section."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Write the release notes
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          awk -v heading="## [$VERSION]" '
+            index($0, heading) == 1 { found = 1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
+            echo "::error file=CHANGELOG.md::CHANGELOG.md has no notes for version $VERSION."
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/notes.md"
 
       - uses: subosito/flutter-action@v2
         with:
@@ -85,91 +139,16 @@ jobs:
       - name: Build release APK
         run: flutter build apk --release --build-number=${{ github.run_number }}
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: gym-way-release-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
-
-      # Every green push to main publishes a release tagged with its commit.
-      # The rolling-release job below moves the stable install link to the
-      # newest of them.
-      - name: Publish APK to its tagged release
+      - name: Publish the release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          tag="mobile-${GITHUB_SHA:0:7}"
-          notes='Release APK built from commit '"$GITHUB_SHA"'.
-
-          Install it on an Android phone. It installs over an older gym-way APK and keeps the data.'
-          if gh release view "$tag" >/dev/null 2>&1; then
-            gh release upload "$tag" \
-              build/app/outputs/flutter-apk/app-release.apk \
-              --clobber
-          else
-            gh release create "$tag" \
-              --title "Android APK $tag" \
-              --prerelease \
-              --target "$GITHUB_SHA" \
-              --notes "$notes" \
-              build/app/outputs/flutter-apk/app-release.apk
-          fi
-
-  rolling-release:
-    name: Rolling release
-    needs: apk
-    if: github.event_name == 'push'
-    permissions:
-      contents: write
-      # The refresh step downloads the run's APK artifact with gh, which
-      # reads the actions API.
-      actions: read
-    # Back-to-back green pushes build in parallel, so the run that finishes
-    # last is not always the newest commit. This job refreshes the rolling
-    # release only while main still points at its commit.
-    concurrency:
-      group: rolling-release
-      cancel-in-progress: false
-    runs-on: ubuntu-latest
-    steps:
-      # The gh calls below resolve their repository from the working
-      # directory.
-      - uses: actions/checkout@v4
-      - name: Refresh the rolling release
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
-          if [ "$head" != "$GITHUB_SHA" ]; then
-            echo "main moved to $head; a newer run owns the rolling release"
-            exit 0
-          fi
-          notes='Release APK built from the latest push to main.
-
-          Install it on an Android phone. It installs over an older gym-way APK and keeps the data.'
-          gh release view mobile-latest >/dev/null 2>&1 || gh release create mobile-latest \
-            --title 'Android APK (main)' \
-            --prerelease \
-            --target main \
-            --notes "$notes"
-          gh run download "$GITHUB_RUN_ID" \
-            --name gym-way-release-apk \
-            --dir "$RUNNER_TEMP/apk"
-          gh release upload mobile-latest \
-            "$RUNNER_TEMP/apk/app-release.apk" \
-            --clobber
-
-      # One APK per green push grows the release storage without bound, so
-      # the job keeps the five newest per-commit releases and deletes the
-      # older ones with their tags. The rolling release is never deleted.
-      - name: Prune old per-commit releases
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -o pipefail
-          gh release list --limit 100 \
-            --json tagName,createdAt \
-            --jq '[.[] | select(.tagName | (startswith("mobile-") and . != "mobile-latest"))] | sort_by(.createdAt) | reverse | .[5:] | .[].tagName' \
-            | while read -r tag; do
-                gh release delete "$tag" --yes --cleanup-tag
-              done
+          apk="gym-way-v$VERSION.apk"
+          mv build/app/outputs/flutter-apk/app-release.apk "$apk"
+          gh release create "v$VERSION" \
+            --title "gym-way v$VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            --target "$GITHUB_SHA" \
+            --latest \
+            "$apk"

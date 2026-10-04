@@ -173,7 +173,6 @@ class SessionRepository {
 
   Future<int> logSet({
     required int sessionExerciseId,
-    required bool isWarmup,
     int? reps,
     double? weightKg,
     int? durationSeconds,
@@ -190,7 +189,6 @@ class SessionRepository {
             SetLogsCompanion.insert(
               sessionExerciseId: sessionExerciseId,
               setNumber: (logged ?? 0) + 1,
-              isWarmup: Value(isWarmup),
               reps: Value(reps),
               weightKg: Value(weightKg),
               durationSeconds: Value(durationSeconds),
@@ -201,6 +199,15 @@ class SessionRepository {
   }
 
   Future<void> updateSet(SetLog set) => _db.update(_sets).replace(set);
+
+  /// Changes the rest of one exercise of a session. The plan keeps its rest.
+  Future<void> updateRestSeconds(int sessionExerciseId, int? restSeconds) {
+    final query = _db.update(_exercises)
+      ..where((e) => e.id.equals(sessionExerciseId));
+    return query.write(
+      SessionExercisesCompanion(restSeconds: Value(restSeconds)),
+    );
+  }
 
   /// Deletes a set, then renumbers the remaining sets 1..n by time.
   Future<void> deleteSet(int id) {
@@ -268,21 +275,17 @@ class SessionRepository {
     ];
   }
 
-  /// Non-warm-up sets of finished sessions, joined with their exercise and
-  /// session.
+  /// Sets of finished sessions, joined with their exercise and session.
   JoinedSelectStatement<HasResultSet, dynamic> _workSetsQuery() {
     return _db.select(_sets).join([
       innerJoin(_exercises, _exercises.id.equalsExp(_sets.sessionExerciseId)),
       innerJoin(_sessions, _sessions.id.equalsExp(_exercises.sessionId)),
-    ])..where(_sets.isWarmup.equals(false) & _sessions.finishedAt.isNotNull());
+    ])..where(_sessions.finishedAt.isNotNull());
   }
 
   Stream<List<SessionSummary>> watchFinishedSessions() {
-    final isWork = _sets.isWarmup.equals(false);
-    final workSetCount = _sets.id.count(filter: isWork);
-    final volume = (_sets.weightKg * _sets.reps.cast<double>()).sum(
-      filter: isWork,
-    );
+    final workSetCount = _sets.id.count();
+    final volume = (_sets.weightKg * _sets.reps.cast<double>()).sum();
     final query =
         _db.select(_sessions).join([
             leftOuterJoin(

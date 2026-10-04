@@ -96,7 +96,6 @@ class SetLogs extends Table {
     onDelete: KeyAction.cascade,
   )();
   IntColumn get setNumber => integer()();
-  BoolColumn get isWarmup => boolean().withDefault(const Constant(false))();
   IntColumn get reps => integer().nullable()();
   RealColumn get weightKg => real().nullable()();
   IntColumn get durationSeconds => integer().nullable()();
@@ -121,7 +120,7 @@ class AppDatabase extends _$AppDatabase {
   final Future<void> Function(AppDatabase db)? onFirstCreate;
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -131,6 +130,7 @@ class AppDatabase extends _$AppDatabase {
     },
     onUpgrade: (m, from, to) async {
       if (from < 2) await m.addColumn(exercises, exercises.description);
+      if (from < 3) await m.alterTable(TableMigration(setLogs));
     },
     // SQLite ships with foreign keys off; the cascades need them on.
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),

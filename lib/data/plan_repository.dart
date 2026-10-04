@@ -139,6 +139,12 @@ class PlanRepository {
     return query.watch();
   }
 
+  /// Emits null once the day is deleted.
+  Stream<PlanDay?> watchDay(int id) {
+    final query = _db.select(_db.planDays)..where((d) => d.id.equals(id));
+    return query.watchSingleOrNull();
+  }
+
   Future<int> addDay(
     int planId, {
     required String name,
