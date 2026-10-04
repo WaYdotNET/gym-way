@@ -221,26 +221,42 @@
       }
     }
   },
-  "workoutWarmupLabel": "Avvicinamento",
   "workoutDone": "Fatto",
-  "workoutRest": "Recupero",
-  "workoutSkip": "Salta",
+  "workoutSetNumber": "Serie {number}",
+  "@workoutSetNumber": {
+    "description": "Set panel info line when the exercise has no target set count.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutSetOfTarget": "Serie {number}/{target}",
+  "@workoutSetOfTarget": {
+    "description": "Set panel info line: next work set number of the target set count.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutSetLogged": "Serie registrata",
+  "workoutUndo": "Annulla",
+  "workoutSkipRest": "Salta recupero",
+  "@workoutSkipRest": {
+    "description": "Tooltip of the running rest countdown: a tap skips the rest."
+  },
   "workoutRestTime": "Recupero {rest}",
   "@workoutRestTime": {
-    "description": "Rest bar before the countdown starts, with the rest time of the current exercise.",
+    "description": "Set panel before the rest starts, with the rest time of the current exercise.",
     "placeholders": {
       "rest": {
         "type": "String"
       }
     }
-  },
-  "workoutNoRest": "Nessun recupero",
-  "@workoutNoRest": {
-    "description": "Rest bar when the current exercise has no rest time."
-  },
-  "workoutStartRest": "Avvia",
-  "@workoutStartRest": {
-    "description": "Button of the rest bar that starts the rest countdown."
   },
   "settingsTitle": "Impostazioni",
   "settingsTextSize": "Dimensione testo",
@@ -262,6 +278,8 @@
   "setEditAction": "Modifica",
   "setDeleteAction": "Elimina",
   "setDeleteConfirm": "Eliminare questa serie?",
+  "setMarkWarmup": "Segna come avvicinamento",
+  "setMarkWork": "Segna come serie di lavoro",
   "exercisesTitle": "Esercizi",
   "exercisesSearchHint": "Cerca esercizio",
   "exercisesEmpty": "Nessun esercizio trovato",

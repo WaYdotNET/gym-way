@@ -6,7 +6,6 @@ import '../../domain/models.dart';
 import '../exercises/description_editor.dart';
 import '../exercises/exercise_thumbnail.dart';
 import 'session_exercise_parts.dart';
-import 'set_entry_form.dart';
 
 /// Cards layout of the active workout, one exercise at a time. A swipe
 /// moves to the previous or next exercise.
@@ -16,13 +15,11 @@ class ExerciseFocusView extends StatefulWidget {
     required this.exercises,
     required this.initialIndex,
     required this.onPageChanged,
-    required this.onSetLogged,
   });
 
   final List<SessionExerciseWithSets> exercises;
   final int initialIndex;
   final ValueChanged<int> onPageChanged;
-  final SetLoggedCallback onSetLogged;
 
   @override
   State<ExerciseFocusView> createState() => _ExerciseFocusViewState();
@@ -92,11 +89,7 @@ class _ExerciseFocusViewState extends State<ExerciseFocusView> {
           _ExerciseImages(item.exercise),
           _header(context, item),
           for (final set in item.sets) SetLogTile(set),
-          SetEntryForm(
-            key: ValueKey(item.sets.length),
-            exercise: item,
-            onLogged: widget.onSetLogged,
-          ),
+          const SizedBox(height: 8),
         ],
       ),
     );

@@ -585,47 +585,47 @@ abstract class AppLocalizations {
   /// **'{number} · {minutes} min'**
   String workoutSetDurationRow(int number, int minutes);
 
-  /// No description provided for @workoutWarmupLabel.
-  ///
-  /// In it, this message translates to:
-  /// **'Avvicinamento'**
-  String get workoutWarmupLabel;
-
   /// No description provided for @workoutDone.
   ///
   /// In it, this message translates to:
   /// **'Fatto'**
   String get workoutDone;
 
-  /// No description provided for @workoutRest.
+  /// Set panel info line when the exercise has no target set count.
   ///
   /// In it, this message translates to:
-  /// **'Recupero'**
-  String get workoutRest;
+  /// **'Serie {number}'**
+  String workoutSetNumber(int number);
 
-  /// No description provided for @workoutSkip.
+  /// Set panel info line: next work set number of the target set count.
   ///
   /// In it, this message translates to:
-  /// **'Salta'**
-  String get workoutSkip;
+  /// **'Serie {number}/{target}'**
+  String workoutSetOfTarget(int number, int target);
 
-  /// Rest bar before the countdown starts, with the rest time of the current exercise.
+  /// No description provided for @workoutSetLogged.
+  ///
+  /// In it, this message translates to:
+  /// **'Serie registrata'**
+  String get workoutSetLogged;
+
+  /// No description provided for @workoutUndo.
+  ///
+  /// In it, this message translates to:
+  /// **'Annulla'**
+  String get workoutUndo;
+
+  /// Tooltip of the running rest countdown: a tap skips the rest.
+  ///
+  /// In it, this message translates to:
+  /// **'Salta recupero'**
+  String get workoutSkipRest;
+
+  /// Set panel before the rest starts, with the rest time of the current exercise.
   ///
   /// In it, this message translates to:
   /// **'Recupero {rest}'**
   String workoutRestTime(String rest);
-
-  /// Rest bar when the current exercise has no rest time.
-  ///
-  /// In it, this message translates to:
-  /// **'Nessun recupero'**
-  String get workoutNoRest;
-
-  /// Button of the rest bar that starts the rest countdown.
-  ///
-  /// In it, this message translates to:
-  /// **'Avvia'**
-  String get workoutStartRest;
 
   /// No description provided for @settingsTitle.
   ///
@@ -728,6 +728,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Eliminare questa serie?'**
   String get setDeleteConfirm;
+
+  /// No description provided for @setMarkWarmup.
+  ///
+  /// In it, this message translates to:
+  /// **'Segna come avvicinamento'**
+  String get setMarkWarmup;
+
+  /// No description provided for @setMarkWork.
+  ///
+  /// In it, this message translates to:
+  /// **'Segna come serie di lavoro'**
+  String get setMarkWork;
 
   /// No description provided for @exercisesTitle.
   ///
