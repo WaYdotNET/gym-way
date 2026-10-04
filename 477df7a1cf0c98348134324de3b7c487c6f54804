@@ -1,0 +1,121 @@
+{
+  "schema_version": "ai-attribution/1.2.0",
+  "base_commit_sha": "1ded2f99d9ee13f4936ead94b7811f1c344214ab",
+  "sessions": {
+    "01a106f2-d70d-750e-9a5e-b06785331ad7": {
+      "agent": {
+        "tool": "omp",
+        "model": "anthropic/claude-opus-5-5"
+      },
+      "human_author": "Carlo Bertini \u003cwaydotnet@gmail.com\u003e"
+    }
+  },
+  "files": {
+    "CHANGELOG.md": {
+      "01a106f2-d70d-750e-9a5e-b06785331ad7::41e67a93eb87": [
+        "11-18"
+      ]
+    },
+    "lib/data/plan_repository.dart": {
+      "01a106f2-d70d-750e-9a5e-b06785331ad7::aed3273c040c": [
+        "252-272",
+        275
+      ]
+    },
+    "lib/features/plans/plan_detail_screen.dart": {
+      "01a106f2-d70d-750e-9a5e-b06785331ad7::0203e3579c88": [
+        "45-49",
+        "51-52",
+        "65-77",
+        "90-96",
+        "111-120"
+      ],
+      "01a106f2-d70d-750e-9a5e-b06785331ad7::8f2d15508c66": [
+        121
+      ]
+    },
+    "lib/l10n/app_it.arb": {
+      "01a106f2-d70d-750e-9a5e-b06785331ad7::fd87e823f2dc": [
+        111
+      ]
+    },
+    "pubspec.yaml": {
+      "01a106f2-d70d-750e-9a5e-b06785331ad7::41e67a93eb87": [
+        4
+      ]
+    },
+    "test/data/plan_repository_test.dart": {
+      "01a106f2-d70d-750e-9a5e-b06785331ad7::042ab55c57da": [
+        "151-164",
+        "170-186"
+      ]
+    },
+    "test/features/plans_flow_test.dart": {
+      "01a106f2-d70d-750e-9a5e-b06785331ad7::a12ad4f17d27": [
+        "133-139",
+        "142-166",
+        "173-183"
+      ],
+      "01a106f2-d70d-750e-9a5e-b06785331ad7::ce5c628f6d9c": [
+        "167-172"
+      ]
+    }
+  },
+  "deletions": {
+    "lib/data/plan_repository.dart": {
+      "01a106f2-d70d-750e-9a5e-b06785331ad7::aed3273c040c": {
+        "total": 3
+      }
+    },
+    "lib/features/plans/plan_detail_screen.dart": {
+      "01a106f2-d70d-750e-9a5e-b06785331ad7::0203e3579c88": {
+        "total": 11
+      },
+      "01a106f2-d70d-750e-9a5e-b06785331ad7::80096cfd7dc2": {
+        "total": 1
+      },
+      "01a106f2-d70d-750e-9a5e-b06785331ad7::8f2d15508c66": {
+        "total": 1
+      }
+    },
+    "pubspec.yaml": {
+      "01a106f2-d70d-750e-9a5e-b06785331ad7::41e67a93eb87": {
+        "total": 1
+      }
+    },
+    "test/features/plans_flow_test.dart": {
+      "01a106f2-d70d-750e-9a5e-b06785331ad7::ce5c628f6d9c": {
+        "total": 4
+      }
+    }
+  },
+  "turns": {
+    "01a106f2-d70d-750e-9a5e-b06785331ad7::0203e3579c88": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a106f2-d70d-750e-9a5e-b06785331ad7::042ab55c57da": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a106f2-d70d-750e-9a5e-b06785331ad7::41e67a93eb87": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a106f2-d70d-750e-9a5e-b06785331ad7::80096cfd7dc2": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a106f2-d70d-750e-9a5e-b06785331ad7::8f2d15508c66": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a106f2-d70d-750e-9a5e-b06785331ad7::a12ad4f17d27": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a106f2-d70d-750e-9a5e-b06785331ad7::aed3273c040c": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a106f2-d70d-750e-9a5e-b06785331ad7::ce5c628f6d9c": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a106f2-d70d-750e-9a5e-b06785331ad7::fd87e823f2dc": {
+      "model": "anthropic/claude-opus-5-5"
+    }
+  }
+}
