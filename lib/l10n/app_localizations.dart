@@ -387,6 +387,12 @@ abstract class AppLocalizations {
   /// **'Opzioni giorno'**
   String get plansDayOptions;
 
+  /// No description provided for @plansDragDay.
+  ///
+  /// In it, this message translates to:
+  /// **'Trascina per riordinare'**
+  String get plansDragDay;
+
   /// No description provided for @plansRenameDay.
   ///
   /// In it, this message translates to:

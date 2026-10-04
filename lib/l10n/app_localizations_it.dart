@@ -175,6 +175,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get plansDayOptions => 'Opzioni giorno';
 
   @override
+  String get plansDragDay => 'Trascina per riordinare';
+
+  @override
   String get plansRenameDay => 'Rinomina';
 
   @override

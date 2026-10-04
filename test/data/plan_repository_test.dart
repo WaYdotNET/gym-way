@@ -148,4 +148,40 @@ void main() {
       expect(await plans.watchDay(day.id).first, isNull);
     });
   });
+
+  group('reorderDays', () {
+    Future<List<PlanDay>> seedDays() async {
+      final plan = await plans.watchActivePlan().first;
+      return plans.watchDays(plan!.id).first;
+    }
+
+    test('stores positions 1..n in the given order', () async {
+      final days = await seedDays();
+      final planId = days.first.planId;
+
+      await plans.reorderDays(planId, [days[2].id, days[0].id, days[1].id]);
+
+      final reordered = await plans.watchDays(planId).first;
+      expect(reordered.map((d) => d.name), [
+        'Giorno 3',
+        'Giorno 1',
+        'Giorno 2',
+      ]);
+      expect(reordered.map((d) => d.position), [1, 2, 3]);
+    });
+
+    test('leaves the days of another plan unchanged', () async {
+      final days = await seedDays();
+      final otherPlan = await plans.createPlan('Altra');
+      final otherDay = await plans.addDay(otherPlan, name: 'A', focus: '');
+
+      await plans.reorderDays(otherPlan, [days[2].id, otherDay]);
+
+      final seeded = await plans.watchDays(days.first.planId).first;
+      expect(seeded.map((d) => d.position), [1, 2, 3]);
+      expect(seeded.map((d) => d.name), ['Giorno 1', 'Giorno 2', 'Giorno 3']);
+      final other = await plans.watchDays(otherPlan).first;
+      expect(other.single.position, 2);
+    });
+  });
 }
