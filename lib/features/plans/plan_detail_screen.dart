@@ -42,17 +42,14 @@ class PlanDetailScreen extends StatelessWidget {
         stream: plans.watchDays(plan.id),
         builder: (context, snapshot) {
           final days = snapshot.data ?? const <PlanDay>[];
-          return ListView(
+          return ReorderableListView(
+            buildDefaultDragHandles: false,
+            header: plan.isActive ? null : _setActiveButton(context, plan),
+            onReorderItem: (oldIndex, newIndex) =>
+                _reorder(context, days, oldIndex, newIndex),
             children: [
-              if (!plan.isActive)
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: FilledButton(
-                    onPressed: () => plans.setActivePlan(plan.id),
-                    child: Text(context.l10n.plansSetActive),
-                  ),
-                ),
-              for (final day in days) _dayTile(context, day),
+              for (final (index, day) in days.indexed)
+                _dayTile(context, day, index),
             ],
           );
         },
@@ -65,7 +62,19 @@ class PlanDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _dayTile(BuildContext context, PlanDay day) {
+  Widget _setActiveButton(BuildContext context, Plan plan) {
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: FilledButton(
+        onPressed: () => AppScope.of(context).plans.setActivePlan(plan.id),
+        child: Text(context.l10n.plansSetActive),
+      ),
+    );
+  }
+
+  /// The drag starts only from the handle, so a long press on the row
+  /// still renames the day.
+  Widget _dayTile(BuildContext context, PlanDay day, int index) {
     final plans = AppScope.of(context).plans;
     return Dismissible(
       key: ValueKey(day.id),
@@ -78,6 +87,13 @@ class PlanDetailScreen extends StatelessWidget {
       child: StreamBuilder<List<PlanExerciseWithName>>(
         stream: plans.watchDayExercises(day.id),
         builder: (context, snapshot) => ListTile(
+          leading: ReorderableDragStartListener(
+            index: index,
+            child: Tooltip(
+              message: context.l10n.plansDragDay,
+              child: const Icon(Icons.drag_handle),
+            ),
+          ),
           title: Text(dayTitle(day)),
           subtitle: Text(
             context.l10n.plansExerciseCount(snapshot.data?.length ?? 0),
@@ -92,6 +108,17 @@ class PlanDetailScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _reorder(
+    BuildContext context,
+    List<PlanDay> days,
+    int oldIndex,
+    int newIndex,
+  ) {
+    final ids = [for (final day in days) day.id];
+    ids.insert(newIndex, ids.removeAt(oldIndex));
+    return AppScope.of(context).plans.reorderDays(planId, ids);
   }
 
   Widget _dayMenu(BuildContext context, PlanDay day) {

@@ -130,6 +130,57 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('dragging a day handle reorders the plan and the home days', (
+    tester,
+  ) async {
+    await openPlan(tester);
+    final handles = find.byTooltip('Trascina per riordinare');
+    final dayOneTile = find.textContaining('Giorno 1');
+    final dayThreeTile = find.textContaining('Giorno 3');
+    final dropHeight =
+        tester.getCenter(dayThreeTile).dy - tester.getTopLeft(dayOneTile).dy;
+
+    await tester.timedDrag(
+      handles.at(2),
+      Offset(0, -dropHeight - 20),
+      const Duration(milliseconds: 600),
+    );
+    await settle(tester);
+
+    expect(
+      tester.getTopLeft(dayThreeTile).dy,
+      lessThan(tester.getTopLeft(dayOneTile).dy),
+    );
+    await tapAndSettle(tester, find.byType(BackButton));
+    await tapAndSettle(tester, find.byType(BackButton));
+    expect(
+      tester.getTopLeft(find.textContaining('Giorno 3')).dy,
+      lessThan(tester.getTopLeft(find.textContaining('Giorno 1')).dy),
+    );
+    await unmount(tester);
+  });
+
+  testWidgets('the day menu still renames the first day after a reorder', (
+    tester,
+  ) async {
+    await openPlan(tester);
+    await tester.runAsync(() async {
+      final plans = PlanRepository(db);
+      final plan = await plans.watchActivePlan().first;
+      final days = await plans.watchDays(plan!.id).first;
+      await plans.reorderDays(plan.id, [days[2].id, days[0].id, days[1].id]);
+    });
+    await settle(tester);
+
+    await tapAndSettle(tester, find.byTooltip('Opzioni giorno').first);
+    await tapAndSettle(tester, find.text('Rinomina'));
+    await renameInDialog(tester, 'Lunedì');
+
+    expect(find.text('Lunedì — Gambe'), findsOneWidget);
+    expect(find.text(_dayOne), findsOneWidget);
+    await unmount(tester);
+  });
+
   testWidgets('a custom rest typed in the plan editor is saved', (
     tester,
   ) async {

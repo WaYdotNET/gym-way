@@ -8,6 +8,14 @@ Each merge to `main` publishes the version in `pubspec.yaml` as a GitHub
 release with the APK. The release notes are the section of that version in
 this file.
 
+## [0.8.0] - 2026-10-04
+
+### Added
+
+- You can change the order of the days of a plan. In the plan screen, drag
+  the handle at the left of a day to its new place. The home screen shows
+  the days in the new order. The names of the days do not change.
+
 ## [0.7.0] - 2026-10-04
 
 ### Added

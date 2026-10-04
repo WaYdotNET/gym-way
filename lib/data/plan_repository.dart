@@ -249,11 +249,30 @@ class PlanRepository {
 
   /// Stores positions 1..n following [orderedIds].
   Future<void> reorderDayExercises(int dayId, List<int> orderedIds) {
+    return _storePositions(orderedIds, (id, position) {
+      final query = _db.update(_db.planExercises)
+        ..where((e) => e.id.equals(id) & e.dayId.equals(dayId));
+      return query.write(PlanExercisesCompanion(position: Value(position)));
+    });
+  }
+
+  /// Stores day positions 1..n following [orderedIds]. Day names stay as
+  /// they are: the user chose them.
+  Future<void> reorderDays(int planId, List<int> orderedIds) {
+    return _storePositions(orderedIds, (id, position) {
+      final query = _db.update(_db.planDays)
+        ..where((d) => d.id.equals(id) & d.planId.equals(planId));
+      return query.write(PlanDaysCompanion(position: Value(position)));
+    });
+  }
+
+  Future<void> _storePositions(
+    List<int> orderedIds,
+    Future<int> Function(int id, int position) write,
+  ) {
     return _db.transaction(() async {
       for (final (index, id) in orderedIds.indexed) {
-        final query = _db.update(_db.planExercises)
-          ..where((e) => e.id.equals(id) & e.dayId.equals(dayId));
-        await query.write(PlanExercisesCompanion(position: Value(index + 1)));
+        await write(id, index + 1);
       }
     });
   }
