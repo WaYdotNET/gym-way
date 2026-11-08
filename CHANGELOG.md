@@ -8,6 +8,18 @@ Each merge to `main` publishes the version in `pubspec.yaml` as a GitHub
 release with the APK. The release notes are the section of that version in
 this file.
 
+## [0.11.0] - 2026-11-08
+
+### Added
+
+- Toggle in Settings to disable rest alarm sound and vibration independently.
+- Muscle group silhouette images for all 17 muscle groups (male and female).
+- Exercise images for 50 common exercises (male and female versions).
+- Photo/Muscle toggle in exercise focus view to switch between exercise photos and muscle silhouette.
+
+### Fixed
+
+- Set compileSdk to 37 for flutter_local_notifications plugin compatibility.
 ## [0.10.0] - 2026-10-04
 
 ### Fixed

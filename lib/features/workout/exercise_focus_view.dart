@@ -4,7 +4,6 @@ import '../../data/database.dart';
 import '../../domain/models.dart';
 import '../exercises/description_editor.dart';
 import '../exercises/exercise_thumbnail.dart';
-import '../exercises/labels.dart';
 import 'session_exercise_parts.dart';
 
 
