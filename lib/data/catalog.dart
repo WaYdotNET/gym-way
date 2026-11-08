@@ -3,24 +3,31 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 
 import 'database.dart';
+import 'generated_image_overrides.dart';
 import 'seed.dart';
 
 /// Exercise catalog built by `tool/fetch_exercise_catalog.dart` from
 /// free-exercise-db.
 const catalogAsset = 'assets/exercise_catalog.json';
 
-/// Start position image of a catalog exercise.
-/// Tries the new generated PNG first, then falls back to the original JPG.
+/// Start position image of a catalog exercise: the generated PNG when the
+/// exercise has one, else the free-exercise-db JPG.
 String catalogImageAsset(String catalogId) {
-  final snakeId = catalogId.replaceAll('-', '_');
-  return 'assets/exercises/${snakeId}_male.png';
+  final generatedName = generatedImageOverrides[catalogId];
+  if (generatedName != null) {
+    return 'assets/exercises/${generatedName}_male.png';
+  }
+  return 'assets/exercises/$catalogId.jpg';
 }
 
-/// End position image of a catalog exercise.
-/// Tries the new generated PNG first, then falls back to the original JPG.
+/// End position image of a catalog exercise. A generated image has no
+/// separate end pose, so it is reused. Some JPG entries have no end image.
 String catalogEndImageAsset(String catalogId) {
-  final snakeId = catalogId.replaceAll('-', '_');
-  return 'assets/exercises/${snakeId}_female.png';
+  final generatedName = generatedImageOverrides[catalogId];
+  if (generatedName != null) {
+    return 'assets/exercises/${generatedName}_male.png';
+  }
+  return 'assets/exercises/${catalogId}_1.jpg';
 }
 
 /// Inserts the catalog exercises from [catalogJson], a list of
