@@ -37,6 +37,7 @@ class ExerciseFocusView extends StatefulWidget {
 
 class _ExerciseFocusViewState extends State<ExerciseFocusView> {
   late final _pages = PageController(initialPage: widget.initialIndex);
+  bool _showMuscleMap = false;
 
   @override
   void dispose() {
@@ -130,7 +131,12 @@ class _ExerciseFocusViewState extends State<ExerciseFocusView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _ExerciseImages(item.exercise),
+                  if (item.exercise.primaryMuscle != null)
+                    _imageToggle(context),
+                  if (_showMuscleMap)
+                    _MuscleMapFull(item.exercise)
+                  else
+                    _ExerciseImages(item.exercise),
                   _header(context, item),
                   for (final set in item.sets) SetLogTile(set),
                   const SizedBox(height: 8),
@@ -158,11 +164,52 @@ class _ExerciseFocusViewState extends State<ExerciseFocusView> {
         children: [
           Text(item.exercise.name, style: textTheme.titleLarge),
           const SizedBox(height: 4),
-          MuscleMap(muscle: item.exercise.primaryMuscle),
           Text(exerciseTargetText(context, item.target)),
           LastPerformanceLine(item.target),
           ExerciseDescriptionRow(item.exercise),
         ],
+      ),
+    );
+  }
+
+  Widget _imageToggle(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          ChoiceChip(
+            label: const Text('Foto'),
+            selected: !_showMuscleMap,
+            onSelected: (_) => setState(() => _showMuscleMap = false),
+          ),
+          const SizedBox(width: 8),
+          ChoiceChip(
+            label: const Text('Muscoli'),
+            selected: _showMuscleMap,
+            onSelected: (_) => setState(() => _showMuscleMap = true),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MuscleMapFull extends StatelessWidget {
+  const _MuscleMapFull(this.exercise);
+
+  final Exercise exercise;
+
+  @override
+  Widget build(BuildContext context) {
+    final muscle = exercise.primaryMuscle;
+    if (muscle == null) return const SizedBox.shrink();
+    return AspectRatio(
+      aspectRatio: 1,
+      child: Image.asset(
+        'assets/muscles/muscle_$muscle.png',
+        fit: BoxFit.contain,
+        errorBuilder: (context, error, stack) => const SizedBox.shrink(),
       ),
     );
   }
