@@ -458,5 +458,25 @@
   "restAlarmNotificationsOff": "Attiva le notifiche di gym-way per l'avviso di fine recupero",
   "@restAlarmNotificationsOff": {
     "description": "Snack bar when the notifications are off, so the rest-end alarm cannot show."
+  },
+  "settingsNotifications": "Notifiche",
+  "@settingsNotifications": {
+    "description": "Section title for notification settings."
+  },
+  "settingsAlarmSound": "Suoneria",
+  "@settingsAlarmSound": {
+    "description": "Toggle label for alarm sound."
+  },
+  "settingsAlarmSoundDesc": "Suono alla fine del recupero",
+  "@settingsAlarmSoundDesc": {
+    "description": "Description for alarm sound toggle."
+  },
+  "settingsAlarmVibration": "Vibrazione",
+  "@settingsAlarmVibration": {
+    "description": "Toggle label for alarm vibration."
+  },
+  "settingsAlarmVibrationDesc": "Vibrazione alla fine del recupero",
+  "@settingsAlarmVibrationDesc": {
+    "description": "Description for alarm vibration toggle."
   }
 }

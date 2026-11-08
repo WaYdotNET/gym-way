@@ -28,6 +28,8 @@ void main() {
     exerciseName: 'Chest press',
     seconds: seconds,
     alarm: chestPressText,
+    sound: true,
+    vibration: true,
   );
 
   test('the time left follows the wall clock', () {
@@ -103,6 +105,8 @@ void main() {
         exerciseName: 'Shoulder press',
         seconds: 90,
         alarm: chestPressText,
+        sound: true,
+        vibration: true,
       );
 
       expect(alarm.scheduled?.at, DateTime(2026, 10, 4, 18, 2));

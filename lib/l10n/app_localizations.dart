@@ -974,6 +974,36 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Attiva le notifiche di gym-way per l\'avviso di fine recupero'**
   String get restAlarmNotificationsOff;
+
+  /// Section title for notification settings.
+  ///
+  /// In it, this message translates to:
+  /// **'Notifiche'**
+  String get settingsNotifications;
+
+  /// Toggle label for alarm sound.
+  ///
+  /// In it, this message translates to:
+  /// **'Suoneria'**
+  String get settingsAlarmSound;
+
+  /// Description for alarm sound toggle.
+  ///
+  /// In it, this message translates to:
+  /// **'Suono alla fine del recupero'**
+  String get settingsAlarmSoundDesc;
+
+  /// Toggle label for alarm vibration.
+  ///
+  /// In it, this message translates to:
+  /// **'Vibrazione'**
+  String get settingsAlarmVibration;
+
+  /// Description for alarm vibration toggle.
+  ///
+  /// In it, this message translates to:
+  /// **'Vibrazione alla fine del recupero'**
+  String get settingsAlarmVibrationDesc;
 }
 
 class _AppLocalizationsDelegate

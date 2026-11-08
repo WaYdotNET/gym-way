@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-
 import '../../data/catalog.dart';
 import '../../data/database.dart';
 import '../../domain/models.dart';
 import '../exercises/description_editor.dart';
 import '../exercises/exercise_thumbnail.dart';
+import '../exercises/labels.dart';
 import 'session_exercise_parts.dart';
+
 
 /// Cards layout of the active workout, one exercise at a time. A swipe
 /// moves to the previous or next exercise.
@@ -157,6 +158,7 @@ class _ExerciseFocusViewState extends State<ExerciseFocusView> {
         children: [
           Text(item.exercise.name, style: textTheme.titleLarge),
           const SizedBox(height: 4),
+          MuscleMap(muscle: item.exercise.primaryMuscle),
           Text(exerciseTargetText(context, item.target)),
           LastPerformanceLine(item.target),
           ExerciseDescriptionRow(item.exercise),

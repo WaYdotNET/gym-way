@@ -22,7 +22,12 @@ RestAlarmText restAlarmText(AppLocalizations l10n, String exercise) => (
 abstract interface class RestAlarm {
   /// Shows the alarm at [at]. It replaces the scheduled alarm and removes
   /// the alarm of the last rest from the screen.
-  Future<void> schedule(DateTime at, RestAlarmText text);
+  Future<void> schedule(
+    DateTime at,
+    RestAlarmText text, {
+    required bool sound,
+    required bool vibration,
+  });
 
   /// Removes the scheduled alarm, and the alarm on screen.
   Future<void> cancel();
@@ -40,7 +45,6 @@ class DeviceRestAlarm implements RestAlarm {
 
   /// Android fixes the sound, the vibration and the audio usage of a
   /// channel when it creates it. A change of these values needs a new id.
-  static const _channelId = 'rest_end_alarm_v1';
   static const _notificationId = 1;
 
   final AndroidFlutterLocalNotificationsPlugin? _android;
@@ -66,7 +70,12 @@ class DeviceRestAlarm implements RestAlarm {
   /// notification with the same id as an update and does not turn the
   /// screen on again, so the old notification goes away first.
   @override
-  Future<void> schedule(DateTime at, RestAlarmText text) async {
+  Future<void> schedule(
+    DateTime at,
+    RestAlarmText text, {
+    required bool sound,
+    required bool vibration,
+  }) async {
     final android = _android;
     if (android == null) return;
     await android.cancel(id: _notificationId);
@@ -75,7 +84,7 @@ class DeviceRestAlarm implements RestAlarm {
       title: text.title,
       body: text.body,
       scheduledDate: tz.TZDateTime.from(at, tz.UTC),
-      notificationDetails: _details(text.channel),
+      notificationDetails: _details(text.channel, sound, vibration),
       scheduleMode: await _scheduleMode(android),
     );
   }
@@ -96,22 +105,30 @@ class DeviceRestAlarm implements RestAlarm {
   /// The alarm audio usage plays the sound on the alarm volume, so the
   /// silent mode of the ringer does not mute it. The full-screen intent
   /// turns the screen on.
-  AndroidNotificationDetails _details(String channel) {
+  AndroidNotificationDetails _details(
+    String channel,
+    bool sound,
+    bool vibration,
+  ) {
+    final channelId =
+        'rest_end_alarm_v2_${sound ? "s" : "n"}_${vibration ? "v" : "n"}';
     return AndroidNotificationDetails(
-      _channelId,
+      channelId,
       channel,
       importance: Importance.max,
       priority: Priority.max,
-      sound: const UriAndroidNotificationSound(
-        'content://settings/system/alarm_alert',
-      ),
+      sound: sound
+          ? const UriAndroidNotificationSound(
+              'content://settings/system/alarm_alert',
+            )
+          : null,
       audioAttributesUsage: AudioAttributesUsage.alarm,
-      vibrationPattern: _vibration,
+      vibrationPattern: vibration ? _vibration : null,
+      enableVibration: vibration,
+      playSound: sound,
       category: AndroidNotificationCategory.alarm,
       fullScreenIntent: true,
       visibility: NotificationVisibility.public,
-      // Android keeps an alarm heads-up on screen until a tap or a swipe.
-      // After this time it goes away, so it does not cover the workout.
       timeoutAfter: _timeout.inMilliseconds,
     );
   }

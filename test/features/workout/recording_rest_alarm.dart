@@ -9,13 +9,18 @@ class RecordingRestAlarm implements RestAlarm {
   final bool permitted;
 
   final calls = <String>[];
-  ({DateTime at, RestAlarmText text})? scheduled;
+  ({DateTime at, RestAlarmText text, bool sound, bool vibration})? scheduled;
   int permissionRequests = 0;
 
   @override
-  Future<void> schedule(DateTime at, RestAlarmText text) async {
+  Future<void> schedule(
+    DateTime at,
+    RestAlarmText text, {
+    required bool sound,
+    required bool vibration,
+  }) async {
     calls.add('schedule');
-    scheduled = (at: at, text: text);
+    scheduled = (at: at, text: text, sound: sound, vibration: vibration);
   }
 
   @override

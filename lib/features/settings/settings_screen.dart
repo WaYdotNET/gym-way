@@ -34,6 +34,8 @@ class SettingsScreen extends StatelessWidget {
           ),
           _sectionTitle(context, l10n.settingsWorkoutLayout),
           _layoutChoice(context, settings),
+          _sectionTitle(context, l10n.settingsNotifications),
+          _notificationToggles(context, settings),
           const Divider(height: 32),
           ListTile(
             leading: const Icon(Icons.save_alt),
@@ -112,6 +114,26 @@ class SettingsScreen extends StatelessWidget {
               settings.setWorkoutLayout(selected.single),
         ),
       ),
+    );
+  }
+
+  Widget _notificationToggles(BuildContext context, AppSettings settings) {
+    final l10n = context.l10n;
+    return Column(
+      children: [
+        SwitchListTile(
+          title: Text(l10n.settingsAlarmSound),
+          subtitle: Text(l10n.settingsAlarmSoundDesc),
+          value: settings.alarmSound.value,
+          onChanged: (value) => settings.setAlarmSound(value),
+        ),
+        SwitchListTile(
+          title: Text(l10n.settingsAlarmVibration),
+          subtitle: Text(l10n.settingsAlarmVibrationDesc),
+          value: settings.alarmVibration.value,
+          onChanged: (value) => settings.setAlarmVibration(value),
+        ),
+      ],
     );
   }
 }

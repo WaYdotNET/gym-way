@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-
 import '../../domain/models.dart';
 import '../exercises/description_editor.dart';
 import '../exercises/exercise_actions_sheet.dart';
 import '../exercises/exercise_thumbnail.dart';
+import '../exercises/labels.dart';
 import 'session_exercise_parts.dart';
+
 
 /// List layout of the active workout: one expandable row per exercise. One
 /// row at a time is expanded, and the set panel is its last child.
@@ -115,10 +116,30 @@ class _SessionExerciseListState extends State<SessionExerciseList> {
     required bool expanded,
   }) {
     final target = Text(exerciseTargetText(context, item.target));
-    if (!expanded) return target;
+    final muscle = item.exercise.primaryMuscle;
+    if (!expanded) {
+      return muscle == null
+          ? target
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                target,
+                const SizedBox(height: 2),
+                MuscleMap(muscle: muscle),
+              ],
+            );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [target, LastPerformanceLine(item.target)],
+      children: [
+        target,
+        if (muscle != null) ...[
+          const SizedBox(height: 4),
+          MuscleMap(muscle: muscle),
+        ],
+        LastPerformanceLine(item.target),
+      ],
     );
   }
 

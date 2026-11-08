@@ -19,12 +19,18 @@ class AppSettings {
     WorkoutLayout layout,
     double scale,
     this._lastSeenVersion,
+    bool alarmSound,
+    bool alarmVibration,
   ) : workoutLayout = ValueNotifier(layout),
-      textScale = ValueNotifier(scale);
+      textScale = ValueNotifier(scale),
+      alarmSound = ValueNotifier(alarmSound),
+      alarmVibration = ValueNotifier(alarmVibration);
 
   static const _layoutKey = 'workoutLayout';
   static const _textScaleKey = 'textScale';
   static const _lastSeenVersionKey = 'lastSeenVersion';
+  static const _alarmSoundKey = 'alarmSound';
+  static const _alarmVibrationKey = 'alarmVibration';
 
   /// Text size choices, as factors of the system text size.
   static const textScales = [1.0, 1.2, 1.4];
@@ -32,6 +38,8 @@ class AppSettings {
   final SharedPreferencesAsync _prefs;
   final ValueNotifier<WorkoutLayout> workoutLayout;
   final ValueNotifier<double> textScale;
+  final ValueNotifier<bool> alarmSound;
+  final ValueNotifier<bool> alarmVibration;
   String? _lastSeenVersion;
 
   /// The app version of the last `Novità` check. Null on a fresh install.
@@ -43,12 +51,23 @@ class AppSettings {
         WorkoutLayout.values.asNameMap()[storedLayout] ?? WorkoutLayout.cards;
     final scale = _allowedScale(await prefs.getDouble(_textScaleKey));
     final lastSeen = await prefs.getString(_lastSeenVersionKey);
-    return AppSettings._(prefs, layout, scale, lastSeen);
+    final sound = await prefs.getBool(_alarmSoundKey) ?? true;
+    final vibration = await prefs.getBool(_alarmVibrationKey) ?? true;
+    return AppSettings._(prefs, layout, scale, lastSeen, sound, vibration);
   }
 
   Future<void> setWorkoutLayout(WorkoutLayout layout) async {
     workoutLayout.value = layout;
     await _prefs.setString(_layoutKey, layout.name);
+  }
+  Future<void> setAlarmSound(bool enabled) async {
+    alarmSound.value = enabled;
+    await _prefs.setBool(_alarmSoundKey, enabled);
+  }
+
+  Future<void> setAlarmVibration(bool enabled) async {
+    alarmVibration.value = enabled;
+    await _prefs.setBool(_alarmVibrationKey, enabled);
   }
 
   Future<void> setLastSeenVersion(String version) async {

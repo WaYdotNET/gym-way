@@ -367,6 +367,8 @@ class _ActiveSessionScreenState extends State<ActiveSessionScreen> {
       exerciseName: exercise.exercise.name,
       seconds: seconds,
       alarm: restAlarmText(context.l10n, exercise.exercise.name),
+      sound: _settings.alarmSound.value,
+      vibration: _settings.alarmVibration.value,
     );
     unawaited(_warnIfAlarmBlocked());
   }

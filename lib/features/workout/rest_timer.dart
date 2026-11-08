@@ -59,6 +59,8 @@ class RestTimer extends ChangeNotifier {
     required String exerciseName,
     required int seconds,
     required RestAlarmText alarm,
+    required bool sound,
+    required bool vibration,
   }) {
     final rest = RestState(
       sessionId: sessionId,
@@ -68,7 +70,7 @@ class RestTimer extends ChangeNotifier {
       totalSeconds: seconds,
     );
     _rest = rest;
-    unawaited(_alarm.schedule(rest.endsAt, alarm));
+    unawaited(_alarm.schedule(rest.endsAt, alarm, sound: sound, vibration: vibration));
     _schedule();
     notifyListeners();
   }

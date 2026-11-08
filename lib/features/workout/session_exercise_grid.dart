@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-
 import '../../domain/models.dart';
 import '../exercises/exercise_actions_sheet.dart';
 import '../exercises/exercise_thumbnail.dart';
+import '../exercises/labels.dart';
 import 'session_exercise_parts.dart';
+
 
 /// Cards layout of the active workout: a grid with one card per exercise.
 /// The card of the next exercise to do has a colored border.
@@ -110,6 +111,8 @@ class SessionExerciseGrid extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
+          const SizedBox(height: 4),
+          MuscleMap(muscle: item.exercise.primaryMuscle),
           const SizedBox(height: 4),
           Expanded(
             child: Text(

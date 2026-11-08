@@ -551,4 +551,19 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get restAlarmNotificationsOff =>
       'Attiva le notifiche di gym-way per l\'avviso di fine recupero';
+
+  @override
+  String get settingsNotifications => 'Notifiche';
+
+  @override
+  String get settingsAlarmSound => 'Suoneria';
+
+  @override
+  String get settingsAlarmSoundDesc => 'Suono alla fine del recupero';
+
+  @override
+  String get settingsAlarmVibration => 'Vibrazione';
+
+  @override
+  String get settingsAlarmVibrationDesc => 'Vibrazione alla fine del recupero';
 }
