@@ -1,0 +1,36 @@
+{
+  "schema_version": "ai-attribution/1.2.0",
+  "base_commit_sha": "1db3c04778c2ca597d8abd06a8a62164a98fbe8e",
+  "sessions": {
+    "01a1ba47-7947-7675-9e53-50e8448893cd": {
+      "agent": {
+        "tool": "omp",
+        "model": "anthropic/claude-fable-5-1"
+      },
+      "human_author": "Carlo Bertini \u003cwaydotnet@gmail.com\u003e"
+    }
+  },
+  "files": {
+    "lib/data/catalog.dart": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::2d88461a0445": [
+        6,
+        "13-14",
+        "16-20",
+        "23-24",
+        "26-30"
+      ]
+    }
+  },
+  "deletions": {
+    "lib/data/catalog.dart": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::2d88461a0445": {
+        "total": 8
+      }
+    }
+  },
+  "turns": {
+    "01a1ba47-7947-7675-9e53-50e8448893cd::2d88461a0445": {
+      "model": "anthropic/claude-fable-5-1"
+    }
+  }
+}
