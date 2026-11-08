@@ -19,23 +19,16 @@ class MuscleBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     if (muscle == null) return const SizedBox.shrink();
     final color = MuscleColors.getMuscleColor(muscle);
-    final label = compact
-        ? Text(
-            muscleLabel(context.l10n, muscle),
-            style: TextStyle(
-              fontSize: 11,
-              color: color,
-              fontWeight: FontWeight.w600,
-            ),
-          )
-        : Text(
-            muscleLabel(context.l10n, muscle),
-            style: TextStyle(
-              fontSize: 12,
-              color: color,
-              fontWeight: FontWeight.w600,
-            ),
-          );
+    final label = Text(
+      muscleLabel(context.l10n, muscle),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontSize: compact ? 11 : 12,
+        color: color,
+        fontWeight: FontWeight.w600,
+      ),
+    );
 
     return Container(
       padding: EdgeInsets.symmetric(

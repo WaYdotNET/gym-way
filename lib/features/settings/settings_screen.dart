@@ -14,7 +14,8 @@ List<(double, String)> textScaleOptions(AppLocalizations l10n) => [
   (AppSettings.textScales[2], l10n.settingsTextSizeExtraLarge),
 ];
 
-/// Text size, workout layout, the backup screen and the app version.
+/// Three sections: display (text size, layout, theme), notifications and
+/// data (backup, what's new, version).
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
@@ -25,21 +26,28 @@ class SettingsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsTitle)),
       body: ListView(
+        padding: const EdgeInsets.only(bottom: 24),
         children: [
-          _sectionTitle(context, l10n.settingsTextSize),
+          _sectionTitle(context, l10n.settingsDisplay),
+          _fieldLabel(context, l10n.settingsTextSize),
           _textScaleChoice(context, settings),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: Text(l10n.settingsTextPreview),
           ),
-          _sectionTitle(context, l10n.settingsWorkoutLayout),
+          _fieldLabel(context, l10n.settingsWorkoutLayout),
           _layoutChoice(context, settings),
+          _fieldLabel(context, l10n.settingsTheme),
+          _themeChoice(context, settings),
+          const Divider(height: 32),
           _sectionTitle(context, l10n.settingsNotifications),
           _notificationToggles(context, settings),
           const Divider(height: 32),
+          _sectionTitle(context, l10n.settingsData),
           ListTile(
-            leading: const Icon(Icons.save_alt),
+            leading: const Icon(Icons.cloud_outlined),
             title: Text(l10n.backupTitle),
+            trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const BackupScreen()),
             ),
@@ -47,6 +55,7 @@ class SettingsScreen extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.new_releases_outlined),
             title: Text(l10n.whatsNewTitle),
+            trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const WhatsNewScreen()),
             ),
@@ -60,13 +69,21 @@ class SettingsScreen extends StatelessWidget {
   Widget _sectionTitle(BuildContext context, String title) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
       child: Text(
         title,
-        style: theme.textTheme.titleSmall?.copyWith(
+        style: theme.textTheme.titleMedium?.copyWith(
           color: theme.colorScheme.primary,
+          fontWeight: FontWeight.w600,
         ),
       ),
+    );
+  }
+
+  Widget _fieldLabel(BuildContext context, String title) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      child: Text(title, style: Theme.of(context).textTheme.bodyMedium),
     );
   }
 
@@ -97,16 +114,17 @@ class SettingsScreen extends StatelessWidget {
       child: ValueListenableBuilder<WorkoutLayout>(
         valueListenable: settings.workoutLayout,
         builder: (context, layout, _) => SegmentedButton<WorkoutLayout>(
+          showSelectedIcon: false,
           segments: [
-            ButtonSegment(
-              value: WorkoutLayout.cards,
-              icon: const Icon(Icons.grid_view),
-              label: Text(l10n.settingsLayoutCards),
-            ),
             ButtonSegment(
               value: WorkoutLayout.list,
               icon: const Icon(Icons.view_agenda),
               label: Text(l10n.settingsLayoutList),
+            ),
+            ButtonSegment(
+              value: WorkoutLayout.cards,
+              icon: const Icon(Icons.grid_view),
+              label: Text(l10n.settingsLayoutCards),
             ),
           ],
           selected: {layout},
@@ -117,23 +135,77 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
+  Widget _themeChoice(BuildContext context, AppSettings settings) {
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: ValueListenableBuilder<ThemeMode>(
+        valueListenable: settings.themeMode,
+        builder: (context, mode, _) => SegmentedButton<ThemeMode>(
+          showSelectedIcon: false,
+          segments: [
+            ButtonSegment(
+              value: ThemeMode.system,
+              icon: const Icon(Icons.brightness_auto),
+              label: Text(l10n.settingsThemeSystem),
+            ),
+            ButtonSegment(
+              value: ThemeMode.light,
+              icon: const Icon(Icons.light_mode_outlined),
+              label: Text(l10n.settingsThemeLight),
+            ),
+            ButtonSegment(
+              value: ThemeMode.dark,
+              icon: const Icon(Icons.dark_mode_outlined),
+              label: Text(l10n.settingsThemeDark),
+            ),
+          ],
+          selected: {mode},
+          onSelectionChanged: (selected) =>
+              settings.setThemeMode(selected.single),
+        ),
+      ),
+    );
+  }
+
   Widget _notificationToggles(BuildContext context, AppSettings settings) {
     final l10n = context.l10n;
     return Column(
       children: [
-        SwitchListTile(
-          title: Text(l10n.settingsAlarmSound),
-          subtitle: Text(l10n.settingsAlarmSoundDesc),
-          value: settings.alarmSound.value,
-          onChanged: (value) => settings.setAlarmSound(value),
+        _switchTile(
+          notifier: settings.alarmSound,
+          icon: Icons.notifications_outlined,
+          title: l10n.settingsAlarmSound,
+          subtitle: l10n.settingsAlarmSoundDesc,
+          onChanged: settings.setAlarmSound,
         ),
-        SwitchListTile(
-          title: Text(l10n.settingsAlarmVibration),
-          subtitle: Text(l10n.settingsAlarmVibrationDesc),
-          value: settings.alarmVibration.value,
-          onChanged: (value) => settings.setAlarmVibration(value),
+        _switchTile(
+          notifier: settings.alarmVibration,
+          icon: Icons.vibration,
+          title: l10n.settingsAlarmVibration,
+          subtitle: l10n.settingsAlarmVibrationDesc,
+          onChanged: settings.setAlarmVibration,
         ),
       ],
+    );
+  }
+
+  Widget _switchTile({
+    required ValueNotifier<bool> notifier,
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required ValueChanged<bool> onChanged,
+  }) {
+    return ValueListenableBuilder<bool>(
+      valueListenable: notifier,
+      builder: (context, value, _) => SwitchListTile(
+        secondary: Icon(icon),
+        title: Text(title),
+        subtitle: Text(subtitle),
+        value: value,
+        onChanged: onChanged,
+      ),
     );
   }
 }

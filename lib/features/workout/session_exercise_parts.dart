@@ -6,6 +6,7 @@ import '../../data/database.dart';
 import '../../domain/format.dart';
 import '../../domain/models.dart';
 import '../../l10n/l10n.dart';
+import '../../shared/widgets/set_progress_indicator.dart';
 import 'set_edit_sheet.dart';
 
 int workSetCount(SessionExerciseWithSets item) => item.sets.length;
@@ -39,25 +40,48 @@ String exerciseTargetText(BuildContext context, SessionExercise target) {
   return target.notes.isEmpty ? line : '$line\n${target.notes}';
 }
 
-/// `done/target` work sets, with a check icon when the exercise is complete.
-class ExerciseProgressBadge extends StatelessWidget {
-  const ExerciseProgressBadge(this.item, {super.key});
+/// The set progress of [item], in the compact form for grid cards.
+SetProgressIndicator exerciseProgress(
+  SessionExerciseWithSets item, {
+  bool compact = false,
+}) {
+  return SetProgressIndicator(
+    done: workSetCount(item),
+    target: item.target.targetSets,
+    compact: compact,
+  );
+}
 
-  final SessionExerciseWithSets item;
+/// `3/9 completati` with a bar, at the top of the list and of the grid.
+class SessionProgressHeader extends StatelessWidget {
+  const SessionProgressHeader(this.exercises, {super.key});
+
+  final List<SessionExerciseWithSets> exercises;
 
   @override
   Widget build(BuildContext context) {
-    final done = workSetCount(item);
-    final targetSets = item.target.targetSets;
-    final label = Text(targetSets == null ? '$done' : '$done/$targetSets');
-    if (!isExerciseComplete(item)) return label;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        label,
-        const SizedBox(width: 4),
-        Icon(Icons.check_circle, color: Theme.of(context).colorScheme.primary),
-      ],
+    final total = exercises.length;
+    final done = exercises.where(isExerciseComplete).length;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            context.l10n.workoutExercisesCompleted(done, total),
+            style: Theme.of(context).textTheme.labelLarge,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: total == 0 ? 0 : done / total,
+              minHeight: 6,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -951,6 +951,78 @@ abstract class AppLocalizations {
   /// **'Prossimo'**
   String get workoutNextDay;
 
+  /// Home section title above the active plan card.
+  ///
+  /// In it, this message translates to:
+  /// **'Piano attivo'**
+  String get homeActivePlan;
+
+  /// Active plan card subtitle: number of days of the plan.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 giorno} other{{count} giorni}}'**
+  String homePlanDayCount(int count);
+
+  /// Home section title above the card of the day to do next.
+  ///
+  /// In it, this message translates to:
+  /// **'Prossimo allenamento'**
+  String get homeNextWorkout;
+
+  /// Home section title above the days of the plan that are not next.
+  ///
+  /// In it, this message translates to:
+  /// **'Altri giorni'**
+  String get homeOtherDays;
+
+  /// Home section title above the latest finished workouts.
+  ///
+  /// In it, this message translates to:
+  /// **'Ultimi allenamenti'**
+  String get homeRecentWorkouts;
+
+  /// Home link next to the recent workouts that opens the full history.
+  ///
+  /// In it, this message translates to:
+  /// **'Vedi tutto'**
+  String get homeSeeAll;
+
+  /// Recent workout row on the home: day label and duration.
+  ///
+  /// In it, this message translates to:
+  /// **'{day} · {minutes} min'**
+  String homeRecentWorkoutSubtitle(String day, int minutes);
+
+  /// Semantics label of the check icon of a finished workout on the home.
+  ///
+  /// In it, this message translates to:
+  /// **'Completato'**
+  String get homeWorkoutDone;
+
+  /// Progress line at the top of the active workout: complete exercises out of all.
+  ///
+  /// In it, this message translates to:
+  /// **'{done}/{total} completati'**
+  String workoutExercisesCompleted(int done, int total);
+
+  /// Semantics label of the set progress of an exercise with a target set count.
+  ///
+  /// In it, this message translates to:
+  /// **'{done} serie su {target}'**
+  String workoutSetsProgress(int done, int target);
+
+  /// Semantics label of the set progress of an exercise without a target set count.
+  ///
+  /// In it, this message translates to:
+  /// **'{done} serie fatte'**
+  String workoutSetsDone(int done);
+
+  /// Semantics label of the check icon of a complete exercise.
+  ///
+  /// In it, this message translates to:
+  /// **'Esercizio completato'**
+  String get workoutExerciseComplete;
+
   /// Name of the Android notification channel of the rest-end alarm, shown in the system notification settings.
   ///
   /// In it, this message translates to:
@@ -1004,6 +1076,168 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Vibrazione alla fine del recupero'**
   String get settingsAlarmVibrationDesc;
+
+  /// Section title for text size, layout and theme.
+  ///
+  /// In it, this message translates to:
+  /// **'Visualizzazione'**
+  String get settingsDisplay;
+
+  /// No description provided for @settingsTheme.
+  ///
+  /// In it, this message translates to:
+  /// **'Tema'**
+  String get settingsTheme;
+
+  /// No description provided for @settingsThemeSystem.
+  ///
+  /// In it, this message translates to:
+  /// **'Sistema'**
+  String get settingsThemeSystem;
+
+  /// No description provided for @settingsThemeLight.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiaro'**
+  String get settingsThemeLight;
+
+  /// No description provided for @settingsThemeDark.
+  ///
+  /// In it, this message translates to:
+  /// **'Scuro'**
+  String get settingsThemeDark;
+
+  /// Section title for backup, what's new and version.
+  ///
+  /// In it, this message translates to:
+  /// **'Dati'**
+  String get settingsData;
+
+  /// No description provided for @progressLastSession.
+  ///
+  /// In it, this message translates to:
+  /// **'Ultima sessione · {date}'**
+  String progressLastSession(String date);
+
+  /// Percent change of the last session against the one before, e.g. `+10% vs precedente`.
+  ///
+  /// In it, this message translates to:
+  /// **'{delta} vs precedente'**
+  String progressDeltaVsPrevious(String delta);
+
+  /// All-time max weight, shown when it exceeds the last session.
+  ///
+  /// In it, this message translates to:
+  /// **'Record {weight}'**
+  String progressRecord(String weight);
+
+  /// No description provided for @progressTrend.
+  ///
+  /// In it, this message translates to:
+  /// **'Andamento ({count} sessioni)'**
+  String progressTrend(int count);
+
+  /// No description provided for @progressSingleSession.
+  ///
+  /// In it, this message translates to:
+  /// **'Una sola sessione registrata: il grafico compare dalla seconda.'**
+  String get progressSingleSession;
+
+  /// No description provided for @progressRecentSessions.
+  ///
+  /// In it, this message translates to:
+  /// **'Ultime sessioni'**
+  String get progressRecentSessions;
+
+  /// No description provided for @progressSetCount.
+  ///
+  /// In it, this message translates to:
+  /// **'{count} serie'**
+  String progressSetCount(int count);
+
+  /// No description provided for @progressExerciseEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna serie con peso registrata per questo esercizio. Completa un allenamento e torna qui per vedere i progressi.'**
+  String get progressExerciseEmpty;
+
+  /// First tab of the exercise focus view: the set tracking.
+  ///
+  /// In it, this message translates to:
+  /// **'Serie'**
+  String get exerciseTabSets;
+
+  /// Second tab of the exercise focus view: the muscle map.
+  ///
+  /// In it, this message translates to:
+  /// **'Muscoli'**
+  String get exerciseTabMuscles;
+
+  /// Third tab of the exercise focus view: the instructions.
+  ///
+  /// In it, this message translates to:
+  /// **'Descrizione'**
+  String get exerciseTabDescription;
+
+  /// Semantics label and tooltip of the thumbnail in the exercise header: a tap opens the full-screen images.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri le immagini dell\'esercizio'**
+  String get exerciseOpenImages;
+
+  /// Placeholder in the Muscoli tab when the exercise has no muscle map image.
+  ///
+  /// In it, this message translates to:
+  /// **'Mappa muscolare non disponibile'**
+  String get exerciseMuscleMapMissing;
+
+  /// Legend label of the primary muscle in the Muscoli tab.
+  ///
+  /// In it, this message translates to:
+  /// **'Principale'**
+  String get exerciseMusclePrimary;
+
+  /// No description provided for @exerciseSectionExecution.
+  ///
+  /// In it, this message translates to:
+  /// **'Esecuzione'**
+  String get exerciseSectionExecution;
+
+  /// No description provided for @exerciseSectionTips.
+  ///
+  /// In it, this message translates to:
+  /// **'Consigli'**
+  String get exerciseSectionTips;
+
+  /// No description provided for @exerciseSectionMistakes.
+  ///
+  /// In it, this message translates to:
+  /// **'Errori comuni'**
+  String get exerciseSectionMistakes;
+
+  /// Section titles of the Descrizione tab; also the headings recognized inside the description text.
+  ///
+  /// In it, this message translates to:
+  /// **'Note'**
+  String get exerciseSectionNotes;
+
+  /// One row of the set list in the Serie tab: weight and reps.
+  ///
+  /// In it, this message translates to:
+  /// **'{weight} × {reps}'**
+  String workoutSetWeightReps(String weight, String reps);
+
+  /// One row of the set list in the Serie tab for a timed set.
+  ///
+  /// In it, this message translates to:
+  /// **'{minutes} min'**
+  String workoutSetMinutes(int minutes);
+
+  /// Label above the countdown of the rest timer bar.
+  ///
+  /// In it, this message translates to:
+  /// **'Recupero'**
+  String get workoutRestLabel;
 }
 
 class _AppLocalizationsDelegate

@@ -8,6 +8,31 @@ Each merge to `main` publishes the version in `pubspec.yaml` as a GitHub
 release with the APK. The release notes are the section of that version in
 this file.
 
+## [0.12.0] - 2026-11-08
+
+### Changed
+
+- New "Minimal" interface on Material 3, with a blue primary color and a
+  color for each muscle group. Every exercise shows a muscle group badge.
+- Home shows the active plan, the next day and one primary button
+  `Inizia` / `Riprendi`, with the last workouts below.
+- The workout list shows thumbnail, muscle badge, target and set progress
+  for each exercise. The grid shows the same data in compact form.
+- The exercise view has three tabs: `Serie`, `Muscoli`, `Descrizione`.
+  The set input and the rest timer stay anchored at the bottom.
+- Progress shows max weight and volume with the change from the previous
+  session. A chart appears only with two or more sessions.
+- Settings are grouped in `Visualizzazione`, `Notifiche`, `Dati`.
+
+### Added
+
+- Theme setting: system, light or dark.
+
+### Fixed
+
+- Exercises without a generated image showed the placeholder icon. They
+  show the catalog photo again.
+
 ## [0.11.0] - 2026-11-08
 
 ### Added
