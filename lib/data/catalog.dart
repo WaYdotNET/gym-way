@@ -10,11 +10,18 @@ import 'seed.dart';
 const catalogAsset = 'assets/exercise_catalog.json';
 
 /// Start position image of a catalog exercise.
-String catalogImageAsset(String catalogId) => 'assets/exercises/$catalogId.jpg';
+/// Tries the new generated PNG first, then falls back to the original JPG.
+String catalogImageAsset(String catalogId) {
+  final snakeId = catalogId.replaceAll('-', '_');
+  return 'assets/exercises/${snakeId}_male.png';
+}
 
-/// End position image of a catalog exercise. Some entries have none.
-String catalogEndImageAsset(String catalogId) =>
-    'assets/exercises/${catalogId}_1.jpg';
+/// End position image of a catalog exercise.
+/// Tries the new generated PNG first, then falls back to the original JPG.
+String catalogEndImageAsset(String catalogId) {
+  final snakeId = catalogId.replaceAll('-', '_');
+  return 'assets/exercises/${snakeId}_female.png';
+}
 
 /// Inserts the catalog exercises from [catalogJson], a list of
 /// `{"id", "name", "muscle", "equipment", "description"}` objects.
