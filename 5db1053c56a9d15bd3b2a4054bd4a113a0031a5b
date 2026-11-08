@@ -18,7 +18,7 @@
         "32-33",
         "41-42",
         "54-56",
-        "62-70"
+        "63-70"
       ]
     },
     "lib/features/exercises/labels.dart": {
@@ -32,12 +32,9 @@
       ]
     },
     "lib/features/settings/settings_screen.dart": {
-      "01a1ba47-7947-7675-9e53-50e8448893cd::35291cb5ca81": [
-        36
-      ],
       "01a1ba47-7947-7675-9e53-50e8448893cd::db39333ec614": [
         "37-38",
-        "117-136"
+        "119-136"
       ]
     },
     "lib/features/workout/active_session_screen.dart": {
@@ -46,11 +43,8 @@
       ]
     },
     "lib/features/workout/exercise_focus_view.dart": {
-      "01a1ba47-7947-7675-9e53-50e8448893cd::64be3dc3031e": [
-        165
-      ],
       "01a1ba47-7947-7675-9e53-50e8448893cd::9554490d2c90": [
-        "2-8",
+        7,
         161
       ]
     },
@@ -59,7 +53,10 @@
         "25-30",
         "73-78",
         87,
-        "108-134"
+        "108-114",
+        116,
+        "120-124",
+        "126-128"
       ]
     },
     "lib/features/workout/rest_timer.dart": {
@@ -70,13 +67,13 @@
     },
     "lib/features/workout/session_exercise_grid.dart": {
       "01a1ba47-7947-7675-9e53-50e8448893cd::47d9bc1dbac0": [
-        "2-6",
-        "114-115"
+        5,
+        115
       ]
     },
     "lib/features/workout/session_exercise_list.dart": {
       "01a1ba47-7947-7675-9e53-50e8448893cd::0c1aa8ab1f59": [
-        "2-7",
+        6,
         "119-132",
         "135-142"
       ]
@@ -86,17 +83,12 @@
         461
       ],
       "01a1ba47-7947-7675-9e53-50e8448893cd::ef3185b412fa": [
-        "462-481"
+        "462-480"
       ]
     },
     "pubspec.yaml": {
       "01a1ba47-7947-7675-9e53-50e8448893cd::91de502d7f4c": [
         62
-      ]
-    },
-    "test/features/workout/recording_rest_alarm.dart": {
-      "01a1ba47-7947-7675-9e53-50e8448893cd::baccd11d86e8": [
-        "30-36"
       ]
     },
     "test/features/workout/rest_timer_test.dart": {
@@ -174,9 +166,6 @@
     "01a1ba47-7947-7675-9e53-50e8448893cd::0c1aa8ab1f59": {
       "model": "alibaba-coding-plan/qwen3.7-plus"
     },
-    "01a1ba47-7947-7675-9e53-50e8448893cd::35291cb5ca81": {
-      "model": "alibaba-coding-plan/qwen3.7-plus"
-    },
     "01a1ba47-7947-7675-9e53-50e8448893cd::40acc74eeb35": {
       "model": "alibaba-coding-plan/qwen3.7-plus"
     },
@@ -196,9 +185,6 @@
       "model": "alibaba-coding-plan/qwen3.7-plus"
     },
     "01a1ba47-7947-7675-9e53-50e8448893cd::57e6ff95cb50": {
-      "model": "alibaba-coding-plan/qwen3.7-plus"
-    },
-    "01a1ba47-7947-7675-9e53-50e8448893cd::64be3dc3031e": {
       "model": "alibaba-coding-plan/qwen3.7-plus"
     },
     "01a1ba47-7947-7675-9e53-50e8448893cd::656407e55b17": {
