@@ -1,0 +1,62 @@
+{
+  "schema_version": "ai-attribution/1.2.0",
+  "base_commit_sha": "5db1053c56a9d15bd3b2a4054bd4a113a0031a5b",
+  "sessions": {
+    "01a1ba47-7947-7675-9e53-50e8448893cd": {
+      "agent": {
+        "tool": "omp",
+        "model": "alibaba-coding-plan/qwen3.7-plus"
+      },
+      "human_author": "Carlo Bertini \u003cwaydotnet@gmail.com\u003e"
+    }
+  },
+  "files": {
+    "android/app/build.gradle.kts": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::2ace7815b648": [
+        20
+      ]
+    },
+    "lib/features/workout/exercise_focus_view.dart": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::32b0fe86a0fa": [
+        40,
+        "134-139",
+        "170-191"
+      ],
+      "01a1ba47-7947-7675-9e53-50e8448893cd::eb5085363347": [
+        "193-212"
+      ]
+    }
+  },
+  "deletions": {
+    "android/app/build.gradle.kts": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::2ace7815b648": {
+        "total": 1
+      }
+    },
+    "lib/features/workout/exercise_focus_view.dart": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::32b0fe86a0fa": {
+        "total": 1
+      },
+      "01a1ba47-7947-7675-9e53-50e8448893cd::7aad7a0fe66a": {
+        "total": 1
+      },
+      "01a1ba47-7947-7675-9e53-50e8448893cd::eb5085363347": {
+        "total": 1
+      }
+    }
+  },
+  "turns": {
+    "01a1ba47-7947-7675-9e53-50e8448893cd::2ace7815b648": {
+      "model": "alibaba-coding-plan/qwen3.7-plus"
+    },
+    "01a1ba47-7947-7675-9e53-50e8448893cd::32b0fe86a0fa": {
+      "model": "alibaba-coding-plan/qwen3.7-plus"
+    },
+    "01a1ba47-7947-7675-9e53-50e8448893cd::7aad7a0fe66a": {
+      "model": "alibaba-coding-plan/qwen3.7-plus"
+    },
+    "01a1ba47-7947-7675-9e53-50e8448893cd::eb5085363347": {
+      "model": "alibaba-coding-plan/qwen3.7-plus"
+    }
+  }
+}
