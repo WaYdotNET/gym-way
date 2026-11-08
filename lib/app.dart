@@ -9,31 +9,33 @@ import 'features/settings/whats_new.dart';
 import 'features/workout/open_workout.dart';
 import 'features/workout/workout_home_screen.dart';
 import 'l10n/l10n.dart';
+import 'theme/app_theme.dart';
 
 class GymWayApp extends StatelessWidget {
   const GymWayApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      onGenerateTitle: (context) => context.l10n.appTitle,
-      theme: ThemeData(colorSchemeSeed: Colors.deepOrange),
-      darkTheme: ThemeData(
-        colorSchemeSeed: Colors.deepOrange,
-        brightness: Brightness.dark,
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: AppScope.of(context).settings.themeMode,
+      builder: (context, mode, _) => MaterialApp(
+        onGenerateTitle: (context) => context.l10n.appTitle,
+        theme: AppTheme.lightTheme(null),
+        darkTheme: AppTheme.darkTheme(null),
+        themeMode: mode,
+        // The first supported locale is the fallback when the device language
+        // has no translation, so Italian stays the default.
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          ...AppLocalizations.localizationsDelegates,
+          FormBuilderLocalizations.delegate,
+        ],
+        builder: (context, child) => ValueListenableBuilder<double>(
+          valueListenable: AppScope.of(context).settings.textScale,
+          builder: (context, scale, _) => _scaledText(context, scale, child!),
+        ),
+        home: const HomeShell(),
       ),
-      // The first supported locale is the fallback when the device language
-      // has no translation, so Italian stays the default.
-      supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: const [
-        ...AppLocalizations.localizationsDelegates,
-        FormBuilderLocalizations.delegate,
-      ],
-      builder: (context, child) => ValueListenableBuilder<double>(
-        valueListenable: AppScope.of(context).settings.textScale,
-        builder: (context, scale, _) => _scaledText(context, scale, child!),
-      ),
-      home: const HomeShell(),
     );
   }
 
