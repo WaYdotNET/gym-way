@@ -1,0 +1,48 @@
+{
+  "schema_version": "ai-attribution/1.2.0",
+  "base_commit_sha": "8f7b49265ec3177edf8f2a0826d7a40a0199646a",
+  "sessions": {
+    "01a1ba47-7947-7675-9e53-50e8448893cd": {
+      "agent": {
+        "tool": "omp",
+        "model": "alibaba-coding-plan/qwen3.7-plus"
+      },
+      "human_author": "Carlo Bertini \u003cwaydotnet@gmail.com\u003e"
+    }
+  },
+  "files": {
+    "CHANGELOG.md": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::72ebf98f8b22": [
+        "11-22"
+      ]
+    },
+    "pubspec.yaml": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::abf79a0564e3": [
+        4
+      ]
+    }
+  },
+  "deletions": {
+    "lib/features/workout/exercise_focus_view.dart": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::f232bf2e77ea": {
+        "total": 1
+      }
+    },
+    "pubspec.yaml": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::abf79a0564e3": {
+        "total": 1
+      }
+    }
+  },
+  "turns": {
+    "01a1ba47-7947-7675-9e53-50e8448893cd::72ebf98f8b22": {
+      "model": "alibaba-coding-plan/qwen3.7-plus"
+    },
+    "01a1ba47-7947-7675-9e53-50e8448893cd::abf79a0564e3": {
+      "model": "alibaba-coding-plan/qwen3.7-plus"
+    },
+    "01a1ba47-7947-7675-9e53-50e8448893cd::f232bf2e77ea": {
+      "model": "alibaba-coding-plan/qwen3.7-plus"
+    }
+  }
+}
