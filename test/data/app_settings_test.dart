@@ -78,4 +78,39 @@ void main() {
     expect(settings.bodyFigure.value, BodyFigure.female);
     expect(reloaded.bodyFigure.value, BodyFigure.female);
   });
+
+  test('the weight step is 2.5 kg when nothing is stored', () async {
+    final settings = await AppSettings.load(prefs);
+
+    expect(settings.weightStep.value, 2.5);
+  });
+
+  test('a chosen weight step is kept after a new load', () async {
+    final settings = await AppSettings.load(prefs);
+
+    await settings.setWeightStep(1.25);
+    final reloaded = await AppSettings.load(prefs);
+
+    expect(settings.weightStep.value, 1.25);
+    expect(reloaded.weightStep.value, 1.25);
+  });
+
+  test('setting an unknown weight step stores 2.5 kg', () async {
+    final settings = await AppSettings.load(prefs);
+    await settings.setWeightStep(5);
+
+    await settings.setWeightStep(3);
+    final reloaded = await AppSettings.load(prefs);
+
+    expect(settings.weightStep.value, 2.5);
+    expect(reloaded.weightStep.value, 2.5);
+  });
+
+  test('an unknown stored weight step loads as 2.5 kg', () async {
+    await prefs.setDouble('weightStep', 7.5);
+
+    final settings = await AppSettings.load(prefs);
+
+    expect(settings.weightStep.value, 2.5);
+  });
 }

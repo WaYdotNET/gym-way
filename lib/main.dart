@@ -19,6 +19,7 @@ import 'data/plan_repository.dart';
 import 'data/seed.dart';
 import 'data/session_repository.dart';
 import 'features/workout/rest_alarm.dart';
+import 'features/workout/rest_store.dart';
 import 'features/workout/rest_timer.dart';
 import 'features/workout/session_effects.dart';
 import 'features/workout/workout_place.dart';
@@ -41,7 +42,8 @@ Future<void> main() async {
   final photos = ExercisePhotoStore(
     Directory('${documents.path}/exercise_photos'),
   );
-  final settings = await AppSettings.load(SharedPreferencesAsync());
+  final prefs = SharedPreferencesAsync();
+  final settings = await AppSettings.load(prefs);
   // This query opens the database, so `onFirstCreate` has run before the
   // value of `freshInstall` goes to AppScope.
   await fillMissingDescriptions(
@@ -53,6 +55,8 @@ Future<void> main() async {
     loadCatalog: () => rootBundle.loadString(catalogAsset),
   );
   final restAlarm = await DeviceRestAlarm.create();
+  final restTimer = RestTimer(restAlarm, store: RestStore(prefs));
+  await restTimer.restore(isLive: (rest) => restSessionIsOpen(db, rest));
   runApp(
     AppScope(
       db: db,
@@ -62,7 +66,7 @@ Future<void> main() async {
       effects: const DeviceSessionEffects(),
       photos: photos,
       settings: settings,
-      restTimer: RestTimer(restAlarm),
+      restTimer: restTimer,
       workoutPlace: WorkoutPlace(),
       freshInstall: freshInstall,
       child: const GymWayApp(),

@@ -156,8 +156,9 @@ class _SetProgress extends StatelessWidget {
   }
 }
 
-/// Weight and reps (or minutes) prefilled from the last session, then a
-/// full-width `Fatto` below them.
+/// Weight and reps (or minutes) prefilled from the last session, with a
+/// quick button that adds the weight step or one rep, then a full-width
+/// `Fatto` below them.
 class _SetEntryRow extends StatefulWidget {
   const _SetEntryRow({
     super.key,
@@ -179,6 +180,9 @@ class _SetEntryRowState extends State<_SetEntryRow> {
   final _formKey = GlobalKey<FormBuilderState>();
   bool _saving = false;
 
+  /// The suggested weight when the progression rule fired, else null.
+  double? _progressionKg;
+
   /// Height at the bottom of the content that a floating snack bar takes.
   static const _snackBarZone = 96.0;
 
@@ -190,12 +194,14 @@ class _SetEntryRowState extends State<_SetEntryRow> {
   void initState() {
     super.initState();
     if (_isDuration) return;
+    final scope = AppScope.of(context);
     unawaited(
-      AppScope.of(context).sessions
+      scope.sessions
           .suggestionFor(
             target: _target,
             workSetIndex: workSetCount(widget.exercise),
             currentSessionId: _target.sessionId,
+            weightStep: scope.settings.weightStep.value,
           )
           .then(_applySuggestion),
     );
@@ -209,16 +215,21 @@ class _SetEntryRowState extends State<_SetEntryRow> {
       'weight': _fieldText(suggestion.weightKg),
       'reps': _fieldText(suggestion.reps),
     });
+    if (suggestion.isProgression) {
+      setState(() => _progressionKg = suggestion.weightKg);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final progressionKg = _progressionKg;
     return FormBuilder(
       key: _formKey,
       initialValue: _initialValues(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (progressionKg != null) _ProgressionHint(progressionKg),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: _fields(context),
@@ -230,6 +241,33 @@ class _SetEntryRowState extends State<_SetEntryRow> {
     );
   }
 
+  /// `+2,5` with the weight step of the settings.
+  Widget _weightStepButton(BuildContext context) {
+    final l10n = context.l10n;
+    return ValueListenableBuilder<double>(
+      valueListenable: AppScope.of(context).settings.weightStep,
+      builder: (context, step, _) {
+        final label = formatNumber(step);
+        return _QuickButton(
+          label: '+$label',
+          tooltip: l10n.setWeightIncrease(label),
+          onPressed: () => _addToField('weight', step),
+        );
+      },
+    );
+  }
+
+  /// Adds [amount] to the number in the field [name]. An empty or invalid
+  /// field counts as zero.
+  void _addToField(String name, double amount) {
+    final field = _formKey.currentState?.fields[name];
+    if (field == null) return;
+    final current = parseWeight(field.value as String?) ?? 0;
+    field.didChange(_fieldText(current + amount));
+  }
+
+  /// Each field has its quick button on the right, so the buttons add no
+  /// height to the panel.
   List<Widget> _fields(BuildContext context) {
     final l10n = context.l10n;
     if (_isDuration) {
@@ -242,8 +280,16 @@ class _SetEntryRowState extends State<_SetEntryRow> {
         (text) => isValidWeight(text) ? null : l10n.setInvalidWeight,
         decimal: true,
       ),
+      const SizedBox(width: 8),
+      _weightStepButton(context),
       const SizedBox(width: 12),
       _field('reps', l10n.setRepsLabel, _integerBetween(1, 200)),
+      const SizedBox(width: 8),
+      _QuickButton(
+        label: '+1',
+        tooltip: l10n.setRepsIncrease,
+        onPressed: () => _addToField('reps', 1),
+      ),
     ];
   }
 
@@ -366,6 +412,66 @@ class _SetEntryRowState extends State<_SetEntryRow> {
       sessionExerciseId: _target.id,
       reps: int.parse((values['reps'] as String).trim()),
       weightKg: parseWeight(values['weight'] as String?),
+    );
+  }
+}
+
+/// `Hai completato tutte le ripetizioni: prova 32,5 kg` above the fields.
+class _ProgressionHint extends StatelessWidget {
+  const _ProgressionHint(this.weightKg);
+
+  final double weightKg;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = theme.colorScheme.primary;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        children: [
+          Icon(Icons.trending_up, size: 18, color: color),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              context.l10n.setProgressionHint(formatNumber(weightKg)),
+              style: theme.textTheme.bodyMedium?.copyWith(color: color),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A small tonal button with a 48 dp touch target, centred on the 56 dp
+/// outlined field next to it.
+class _QuickButton extends StatelessWidget {
+  const _QuickButton({
+    required this.label,
+    required this.tooltip,
+    required this.onPressed,
+  });
+
+  final String label;
+  final String tooltip;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Tooltip(
+        message: tooltip,
+        child: FilledButton.tonal(
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(48, 48),
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+          ),
+          onPressed: onPressed,
+          child: Text(label, maxLines: 1),
+        ),
+      ),
     );
   }
 }

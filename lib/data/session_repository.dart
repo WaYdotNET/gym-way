@@ -273,21 +273,56 @@ class SessionRepository {
   /// Suggests weight and reps for the next work set from the most recent
   /// other finished session, falling back to the plan targets. A weight the
   /// user changed in this session wins over the history weight, so the
-  /// next set does not jump back to it.
+  /// next set does not jump back to it. The first set adds [weightStep]
+  /// when the last session reached the target (double progression).
   Future<SetSuggestion> suggestionFor({
     required SessionExercise target,
     required int workSetIndex,
     required int currentSessionId,
+    required double weightStep,
   }) async {
     final last = await lastPerformance(
       exerciseId: target.exerciseId,
       currentSessionId: currentSessionId,
     );
     final history = last?.sets ?? const <SetLog>[];
+    final progression = workSetIndex == 0
+        ? _progression(target, history, weightStep)
+        : null;
+    if (progression != null) return progression;
     final suggestion = _historySuggestion(target, history, workSetIndex);
     final changedWeight = await _weightChangedInSession(target, history);
     if (changedWeight == null) return suggestion;
     return SetSuggestion(weightKg: changedWeight, reps: suggestion.reps);
+  }
+
+  /// One [weightStep] above the last session, when that session did at
+  /// least the target sets, all with one weight and at least the target
+  /// reps; else null.
+  SetSuggestion? _progression(
+    SessionExercise target,
+    List<SetLog> history,
+    double weightStep,
+  ) {
+    final reps = target.targetReps;
+    final weight = _sharedWeight(history);
+    if (reps == null || weight == null) return null;
+    final enoughSets = history.length >= (target.targetSets ?? 1);
+    final allReached = history.every((set) => (set.reps ?? 0) >= reps);
+    if (!enoughSets || !allReached) return null;
+    return SetSuggestion(
+      weightKg: weight + weightStep,
+      reps: reps,
+      isProgression: true,
+    );
+  }
+
+  /// The weight of every set in [sets], or null when the sets have no
+  /// weight or more than one weight.
+  static double? _sharedWeight(List<SetLog> sets) {
+    final weight = sets.firstOrNull?.weightKg;
+    final isShared = sets.every((set) => set.weightKg == weight);
+    return isShared ? weight : null;
   }
 
   SetSuggestion _historySuggestion(

@@ -4,6 +4,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 
 import 'rest_alarm.dart';
+import 'rest_store.dart';
 
 /// One rest, started by a logged set. It runs until [endsAt], or it stands
 /// still with [pausedLeft] to run.
@@ -51,10 +52,6 @@ class RestState {
   );
 }
 
-/// The texts and the alert kind of the alarm of a rest, kept to schedule
-/// the alarm again when a paused rest restarts.
-typedef _AlarmSetup = ({RestAlarmText text, bool sound, bool vibration});
-
 /// The rest countdown of the app. It lives above every screen, so a rest
 /// goes on when the user leaves the workout or the app goes to background.
 ///
@@ -62,15 +59,17 @@ typedef _AlarmSetup = ({RestAlarmText text, bool sound, bool vibration});
 /// in the app only ends the rest, so the user never gets two alerts.
 class RestTimer extends ChangeNotifier {
   /// [now] defaults to the zone clock, read on each call, so widget tests
-  /// control it with the fake clock of `flutter_test`.
-  RestTimer(this._alarm, {DateTime Function()? now})
+  /// control it with the fake clock of `flutter_test`. Without a [store]
+  /// the rest lives only in memory.
+  RestTimer(this._alarm, {DateTime Function()? now, this._store})
     : _now = now ?? (() => clock.now());
 
   final RestAlarm _alarm;
   final DateTime Function() _now;
+  final RestStore? _store;
   Timer? _end;
   RestState? _rest;
-  _AlarmSetup? _alarmSetup;
+  RestAlarmSetup? _alarmSetup;
   bool _permissionAsked = false;
 
   /// The running or paused rest, or `null`.
@@ -109,6 +108,7 @@ class RestTimer extends ChangeNotifier {
     _alarmSetup = (text: alarm, sound: sound, vibration: vibration);
     _scheduleAlarm(rest.endsAt);
     _schedule();
+    _save();
     notifyListeners();
   }
 
@@ -121,6 +121,7 @@ class RestTimer extends ChangeNotifier {
     _end?.cancel();
     _rest = rest.pausedWith(left);
     unawaited(_alarm.cancel());
+    _save();
     notifyListeners();
   }
 
@@ -134,6 +135,7 @@ class RestTimer extends ChangeNotifier {
     _rest = running;
     _scheduleAlarm(running.endsAt);
     _schedule();
+    _save();
     notifyListeners();
   }
 
@@ -152,6 +154,7 @@ class RestTimer extends ChangeNotifier {
     _end?.cancel();
     _rest = null;
     unawaited(_alarm.cancel());
+    _forget();
     notifyListeners();
   }
 
@@ -167,6 +170,58 @@ class RestTimer extends ChangeNotifier {
     if (rest == null || rest.isPaused) return;
     _schedule();
   }
+
+  /// Takes back the rest that the last run of the app left in the store.
+  /// [isLive] tells if the session of the rest is still open.
+  ///
+  /// A rest that ended while the app was closed goes away without a call to
+  /// the alarm: the operating system already showed it. A rest of a closed
+  /// or deleted session goes away with its alarm.
+  Future<void> restore({
+    required Future<bool> Function(RestState rest) isLive,
+  }) async {
+    final saved = await _store?.load();
+    if (saved == null) return;
+    if (_hasEnded(saved.rest)) {
+      _forget();
+    } else if (await isLive(saved.rest)) {
+      _takeBack(saved);
+    } else {
+      _drop(saved.rest);
+    }
+  }
+
+  bool _hasEnded(RestState rest) =>
+      !rest.isPaused && !rest.endsAt.isAfter(_now());
+
+  /// A force stop of the app or a reboot can remove the alarm of a running
+  /// rest. The alarm keeps one notification id, so scheduling it again at
+  /// the same end replaces it and never adds a second alarm.
+  void _takeBack(SavedRest saved) {
+    final rest = saved.rest;
+    _rest = rest;
+    _alarmSetup = saved.alarm;
+    if (!rest.isPaused) {
+      _scheduleAlarm(rest.endsAt);
+      _schedule();
+    }
+    notifyListeners();
+  }
+
+  /// A paused rest has no alarm, so only a running rest cancels it.
+  void _drop(RestState rest) {
+    if (!rest.isPaused) unawaited(_alarm.cancel());
+    _forget();
+  }
+
+  void _save() {
+    final rest = _rest;
+    final setup = _alarmSetup;
+    if (rest == null || setup == null) return;
+    unawaited(_store?.save((rest: rest, alarm: setup)));
+  }
+
+  void _forget() => unawaited(_store?.clear());
 
   void _schedule() {
     _end?.cancel();
@@ -190,6 +245,7 @@ class RestTimer extends ChangeNotifier {
   void _finish() {
     if (_rest == null) return;
     _rest = null;
+    _forget();
     notifyListeners();
   }
 

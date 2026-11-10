@@ -707,5 +707,96 @@
         "type": "String"
       }
     }
-  }
+  },
+  "backupExportCsv": "Esporta storico (CSV)",
+  "backupExportCsvSubtitle": "Per fogli di calcolo",
+  "backupCsvShareSubject": "Storico allenamenti GymWay",
+  "settingsWeightStep": "Incremento peso",
+  "@settingsWeightStep": {
+    "description": "Label above the choice of the weight step of the quick buttons and of the progression suggestion."
+  },
+  "setProgressionHint": "Hai completato tutte le ripetizioni: prova {weight} kg",
+  "@setProgressionHint": {
+    "description": "Hint above the set fields when the last session reached the target reps in every set.",
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "setWeightIncrease": "Aumenta peso di {step} kg",
+  "@setWeightIncrease": {
+    "description": "Tooltip of the quick button that adds the weight step to the weight field.",
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "setRepsIncrease": "Aggiungi una ripetizione",
+  "@setRepsIncrease": {
+    "description": "Tooltip of the quick button that adds 1 to the reps field."
+  },
+  "progressWeekTitle": "Volume settimanale",
+  "@progressWeekTitle": {
+    "description": "Title of the weekly body map card at the top of the Progressi screen."
+  },
+  "progressWeekHint": "Serie per gruppo muscolare: 1 per il muscolo principale, 0,5 per ogni secondario.",
+  "@progressWeekHint": {
+    "description": "How the weekly body map counts the sets."
+  },
+  "progressWeekCurrent": "Questa settimana",
+  "progressWeekRange": "{start} – {end}",
+  "@progressWeekRange": {
+    "description": "A past week of the weekly body map, Monday to Sunday, e.g. `3 nov – 9 nov 2026`.",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "progressWeekPrevious": "Settimana precedente",
+  "progressWeekNext": "Settimana successiva",
+  "progressWeekEmpty": "Nessuna serie registrata in questa settimana.",
+  "progressWeekMuscleSets": "{muscle}: {sets} serie",
+  "@progressWeekMuscleSets": {
+    "description": "Screen reader label of one legend row of the weekly body map, e.g. `Petto: 7,5 serie`.",
+    "placeholders": {
+      "muscle": {
+        "type": "String"
+      },
+      "sets": {
+        "type": "String"
+      }
+    }
+  },
+  "progressTrackedExercises": "Esercizi monitorati",
+  "progressRecordsTitle": "Record",
+  "@progressRecordsTitle": {
+    "description": "Title of the card with the all-time bests of an exercise."
+  },
+  "progressRecordMaxWeight": "Peso massimo",
+  "progressRecordMaxWeightDetail": "{reps, plural, =1{1 ripetizione} other{{reps} ripetizioni}} · {date}",
+  "@progressRecordMaxWeightDetail": {
+    "description": "Below the max weight: the most reps with that weight and the date of the session.",
+    "placeholders": {
+      "reps": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "progressRecordOneRepMax": "Massimale stimato (1RM)",
+  "progressRecordOneRepMaxDetail": "Stima con la formula di Epley sulla serie migliore",
+  "progressPeriodMonth": "1 mese",
+  "progressPeriodThreeMonths": "3 mesi",
+  "progressPeriodYear": "1 anno",
+  "progressPeriodAll": "Tutto",
+  "progressPeriodEmpty": "Nessuna sessione in questo periodo. Scegli un periodo più lungo.",
+  "progressPeriodSingleSession": "Una sola sessione in questo periodo: il grafico compare dalla seconda."
 }

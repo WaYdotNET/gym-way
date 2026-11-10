@@ -9,6 +9,9 @@ import '../../l10n/app_localizations.dart';
 /// because the localizations need a `BuildContext`.
 typedef RestAlarmText = ({String channel, String title, String body});
 
+/// The texts and the alert kind of the alarm of one rest.
+typedef RestAlarmSetup = ({RestAlarmText text, bool sound, bool vibration});
+
 /// The texts of the rest-end notification for [exercise].
 RestAlarmText restAlarmText(AppLocalizations l10n, String exercise) => (
   channel: l10n.restAlarmChannel,

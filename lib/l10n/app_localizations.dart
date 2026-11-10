@@ -1286,6 +1286,168 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Recupero in pausa {time} · {exercise}'**
   String workoutRestPausedLeft(String time, String exercise);
+
+  /// No description provided for @backupExportCsv.
+  ///
+  /// In it, this message translates to:
+  /// **'Esporta storico (CSV)'**
+  String get backupExportCsv;
+
+  /// No description provided for @backupExportCsvSubtitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Per fogli di calcolo'**
+  String get backupExportCsvSubtitle;
+
+  /// No description provided for @backupCsvShareSubject.
+  ///
+  /// In it, this message translates to:
+  /// **'Storico allenamenti GymWay'**
+  String get backupCsvShareSubject;
+
+  /// Label above the choice of the weight step of the quick buttons and of the progression suggestion.
+  ///
+  /// In it, this message translates to:
+  /// **'Incremento peso'**
+  String get settingsWeightStep;
+
+  /// Hint above the set fields when the last session reached the target reps in every set.
+  ///
+  /// In it, this message translates to:
+  /// **'Hai completato tutte le ripetizioni: prova {weight} kg'**
+  String setProgressionHint(String weight);
+
+  /// Tooltip of the quick button that adds the weight step to the weight field.
+  ///
+  /// In it, this message translates to:
+  /// **'Aumenta peso di {step} kg'**
+  String setWeightIncrease(String step);
+
+  /// Tooltip of the quick button that adds 1 to the reps field.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi una ripetizione'**
+  String get setRepsIncrease;
+
+  /// Title of the weekly body map card at the top of the Progressi screen.
+  ///
+  /// In it, this message translates to:
+  /// **'Volume settimanale'**
+  String get progressWeekTitle;
+
+  /// How the weekly body map counts the sets.
+  ///
+  /// In it, this message translates to:
+  /// **'Serie per gruppo muscolare: 1 per il muscolo principale, 0,5 per ogni secondario.'**
+  String get progressWeekHint;
+
+  /// No description provided for @progressWeekCurrent.
+  ///
+  /// In it, this message translates to:
+  /// **'Questa settimana'**
+  String get progressWeekCurrent;
+
+  /// A past week of the weekly body map, Monday to Sunday, e.g. `3 nov – 9 nov 2026`.
+  ///
+  /// In it, this message translates to:
+  /// **'{start} – {end}'**
+  String progressWeekRange(String start, String end);
+
+  /// No description provided for @progressWeekPrevious.
+  ///
+  /// In it, this message translates to:
+  /// **'Settimana precedente'**
+  String get progressWeekPrevious;
+
+  /// No description provided for @progressWeekNext.
+  ///
+  /// In it, this message translates to:
+  /// **'Settimana successiva'**
+  String get progressWeekNext;
+
+  /// No description provided for @progressWeekEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna serie registrata in questa settimana.'**
+  String get progressWeekEmpty;
+
+  /// Screen reader label of one legend row of the weekly body map, e.g. `Petto: 7,5 serie`.
+  ///
+  /// In it, this message translates to:
+  /// **'{muscle}: {sets} serie'**
+  String progressWeekMuscleSets(String muscle, String sets);
+
+  /// No description provided for @progressTrackedExercises.
+  ///
+  /// In it, this message translates to:
+  /// **'Esercizi monitorati'**
+  String get progressTrackedExercises;
+
+  /// Title of the card with the all-time bests of an exercise.
+  ///
+  /// In it, this message translates to:
+  /// **'Record'**
+  String get progressRecordsTitle;
+
+  /// No description provided for @progressRecordMaxWeight.
+  ///
+  /// In it, this message translates to:
+  /// **'Peso massimo'**
+  String get progressRecordMaxWeight;
+
+  /// Below the max weight: the most reps with that weight and the date of the session.
+  ///
+  /// In it, this message translates to:
+  /// **'{reps, plural, =1{1 ripetizione} other{{reps} ripetizioni}} · {date}'**
+  String progressRecordMaxWeightDetail(int reps, String date);
+
+  /// No description provided for @progressRecordOneRepMax.
+  ///
+  /// In it, this message translates to:
+  /// **'Massimale stimato (1RM)'**
+  String get progressRecordOneRepMax;
+
+  /// No description provided for @progressRecordOneRepMaxDetail.
+  ///
+  /// In it, this message translates to:
+  /// **'Stima con la formula di Epley sulla serie migliore'**
+  String get progressRecordOneRepMaxDetail;
+
+  /// No description provided for @progressPeriodMonth.
+  ///
+  /// In it, this message translates to:
+  /// **'1 mese'**
+  String get progressPeriodMonth;
+
+  /// No description provided for @progressPeriodThreeMonths.
+  ///
+  /// In it, this message translates to:
+  /// **'3 mesi'**
+  String get progressPeriodThreeMonths;
+
+  /// No description provided for @progressPeriodYear.
+  ///
+  /// In it, this message translates to:
+  /// **'1 anno'**
+  String get progressPeriodYear;
+
+  /// No description provided for @progressPeriodAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutto'**
+  String get progressPeriodAll;
+
+  /// No description provided for @progressPeriodEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna sessione in questo periodo. Scegli un periodo più lungo.'**
+  String get progressPeriodEmpty;
+
+  /// No description provided for @progressPeriodSingleSession.
+  ///
+  /// In it, this message translates to:
+  /// **'Una sola sessione in questo periodo: il grafico compare dalla seconda.'**
+  String get progressPeriodSingleSession;
 }
 
 class _AppLocalizationsDelegate

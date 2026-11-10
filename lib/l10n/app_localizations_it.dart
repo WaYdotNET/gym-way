@@ -741,4 +741,106 @@ class AppLocalizationsIt extends AppLocalizations {
   String workoutRestPausedLeft(String time, String exercise) {
     return 'Recupero in pausa $time · $exercise';
   }
+
+  @override
+  String get backupExportCsv => 'Esporta storico (CSV)';
+
+  @override
+  String get backupExportCsvSubtitle => 'Per fogli di calcolo';
+
+  @override
+  String get backupCsvShareSubject => 'Storico allenamenti GymWay';
+
+  @override
+  String get settingsWeightStep => 'Incremento peso';
+
+  @override
+  String setProgressionHint(String weight) {
+    return 'Hai completato tutte le ripetizioni: prova $weight kg';
+  }
+
+  @override
+  String setWeightIncrease(String step) {
+    return 'Aumenta peso di $step kg';
+  }
+
+  @override
+  String get setRepsIncrease => 'Aggiungi una ripetizione';
+
+  @override
+  String get progressWeekTitle => 'Volume settimanale';
+
+  @override
+  String get progressWeekHint =>
+      'Serie per gruppo muscolare: 1 per il muscolo principale, 0,5 per ogni secondario.';
+
+  @override
+  String get progressWeekCurrent => 'Questa settimana';
+
+  @override
+  String progressWeekRange(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String get progressWeekPrevious => 'Settimana precedente';
+
+  @override
+  String get progressWeekNext => 'Settimana successiva';
+
+  @override
+  String get progressWeekEmpty =>
+      'Nessuna serie registrata in questa settimana.';
+
+  @override
+  String progressWeekMuscleSets(String muscle, String sets) {
+    return '$muscle: $sets serie';
+  }
+
+  @override
+  String get progressTrackedExercises => 'Esercizi monitorati';
+
+  @override
+  String get progressRecordsTitle => 'Record';
+
+  @override
+  String get progressRecordMaxWeight => 'Peso massimo';
+
+  @override
+  String progressRecordMaxWeightDetail(int reps, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      reps,
+      locale: localeName,
+      other: '$reps ripetizioni',
+      one: '1 ripetizione',
+    );
+    return '$_temp0 · $date';
+  }
+
+  @override
+  String get progressRecordOneRepMax => 'Massimale stimato (1RM)';
+
+  @override
+  String get progressRecordOneRepMaxDetail =>
+      'Stima con la formula di Epley sulla serie migliore';
+
+  @override
+  String get progressPeriodMonth => '1 mese';
+
+  @override
+  String get progressPeriodThreeMonths => '3 mesi';
+
+  @override
+  String get progressPeriodYear => '1 anno';
+
+  @override
+  String get progressPeriodAll => 'Tutto';
+
+  @override
+  String get progressPeriodEmpty =>
+      'Nessuna sessione in questo periodo. Scegli un periodo più lungo.';
+
+  @override
+  String get progressPeriodSingleSession =>
+      'Una sola sessione in questo periodo: il grafico compare dalla seconda.';
 }

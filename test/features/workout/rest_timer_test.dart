@@ -1,6 +1,10 @@
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gym_way/features/workout/rest_store.dart';
 import 'package:gym_way/features/workout/rest_timer.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 import 'recording_rest_alarm.dart';
 
@@ -264,5 +268,175 @@ void main() {
     final timer = RestTimer(alarm, now: () => start);
 
     expect(await timer.alarmBlockedFirstTime(), isFalse);
+  });
+
+  group('a stored rest', () {
+    late RecordingRestAlarm nextRunAlarm;
+
+    setUp(() {
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.empty();
+      nextRunAlarm = RecordingRestAlarm();
+    });
+
+    RestTimer storingTimer(FakeAsync async, RecordingRestAlarm alarm) =>
+        RestTimer(
+          alarm,
+          now: () => start.add(async.elapsed),
+          store: RestStore(SharedPreferencesAsync()),
+        );
+
+    /// The timer of the next app run, after it read the stored rest.
+    RestTimer restoredTimer(FakeAsync async, {bool live = true}) {
+      final timer = storingTimer(async, nextRunAlarm);
+      timer.restore(isLive: (_) async => live);
+      async.flushMicrotasks();
+      return timer;
+    }
+
+    /// The rest in the storage, read by a store of a new app run.
+    SavedRest? storedRest(FakeAsync async) {
+      late final SavedRest? saved;
+      RestStore(SharedPreferencesAsync()).load().then((s) => saved = s);
+      async.flushMicrotasks();
+      return saved;
+    }
+
+    test('a restored running rest counts down from its stored end', () {
+      fakeAsync((async) {
+        final before = storingTimer(async, alarm);
+        startChestPress(before);
+        async.elapse(const Duration(seconds: 20));
+        before.dispose();
+
+        final after = restoredTimer(async);
+
+        expect(after.left, const Duration(seconds: 40));
+        expect(after.rest!.isPaused, isFalse);
+        expect(after.rest!.exerciseName, 'Chest press');
+      });
+    });
+
+    test('a restored running rest replaces its alarm at the same end', () {
+      fakeAsync((async) {
+        final before = storingTimer(async, alarm);
+        startChestPress(before);
+        async.elapse(const Duration(seconds: 20));
+        before.dispose();
+
+        restoredTimer(async);
+
+        expect(nextRunAlarm.calls, ['schedule']);
+        expect(nextRunAlarm.scheduled?.at, DateTime(2026, 10, 4, 18, 1));
+        expect(nextRunAlarm.scheduled?.text, chestPressText);
+      });
+    });
+
+    test('a restored running rest ends at its stored end', () {
+      fakeAsync((async) {
+        final before = storingTimer(async, alarm);
+        startChestPress(before);
+        async.elapse(const Duration(seconds: 20));
+        before.dispose();
+        final after = restoredTimer(async);
+
+        async.elapse(const Duration(seconds: 40));
+
+        expect(after.rest, isNull);
+        expect(storedRest(async), isNull);
+      });
+    });
+
+    test('a rest that ended while the app was closed is cleared', () {
+      fakeAsync((async) {
+        final before = storingTimer(async, alarm);
+        startChestPress(before);
+        before.dispose();
+        async.elapse(const Duration(seconds: 90));
+
+        final after = restoredTimer(async);
+
+        expect(after.rest, isNull);
+        expect(nextRunAlarm.calls, isEmpty);
+        expect(storedRest(async), isNull);
+      });
+    });
+
+    test('a restored paused rest stays paused with its time left', () {
+      fakeAsync((async) {
+        final before = storingTimer(async, alarm);
+        startChestPress(before);
+        async.elapse(const Duration(seconds: 15));
+        before.pause();
+        before.dispose();
+        async.elapse(const Duration(minutes: 10));
+
+        final after = restoredTimer(async);
+
+        expect(after.rest!.isPaused, isTrue);
+        expect(after.left, const Duration(seconds: 45));
+        expect(nextRunAlarm.calls, isEmpty);
+      });
+    });
+
+    test('a restored paused rest resumes with its stored alarm', () {
+      fakeAsync((async) {
+        final before = storingTimer(async, alarm);
+        startChestPress(before);
+        async.elapse(const Duration(seconds: 15));
+        before.pause();
+        before.dispose();
+        async.elapse(const Duration(minutes: 10));
+        final after = restoredTimer(async);
+
+        after.resume();
+
+        expect(nextRunAlarm.scheduled?.at, DateTime(2026, 10, 4, 18, 11));
+        expect(nextRunAlarm.scheduled?.text, chestPressText);
+      });
+    });
+
+    test('a skipped rest is removed from the storage', () {
+      fakeAsync((async) {
+        final before = storingTimer(async, alarm);
+        startChestPress(before);
+        async.elapse(const Duration(seconds: 10));
+
+        before.skip();
+        async.flushMicrotasks();
+
+        expect(storedRest(async), isNull);
+        expect(restoredTimer(async).rest, isNull);
+      });
+    });
+
+    test('a rest of a closed session is cleared with its alarm', () {
+      fakeAsync((async) {
+        final before = storingTimer(async, alarm);
+        startChestPress(before);
+        async.elapse(const Duration(seconds: 10));
+        before.dispose();
+
+        final after = restoredTimer(async, live: false);
+
+        expect(after.rest, isNull);
+        expect(nextRunAlarm.calls, ['cancel']);
+        expect(storedRest(async), isNull);
+      });
+    });
+
+    test('a paused rest of a closed session is cleared without alarm', () {
+      fakeAsync((async) {
+        final before = storingTimer(async, alarm);
+        startChestPress(before);
+        before.pause();
+        before.dispose();
+
+        final after = restoredTimer(async, live: false);
+
+        expect(after.rest, isNull);
+        expect(nextRunAlarm.calls, isEmpty);
+      });
+    });
   });
 }

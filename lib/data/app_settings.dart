@@ -26,12 +26,14 @@ class AppSettings {
     bool alarmVibration,
     ThemeMode themeMode,
     BodyFigure figure,
+    double step,
   ) : workoutLayout = ValueNotifier(layout),
       textScale = ValueNotifier(scale),
       alarmSound = ValueNotifier(alarmSound),
       alarmVibration = ValueNotifier(alarmVibration),
       themeMode = ValueNotifier(themeMode),
-      bodyFigure = ValueNotifier(figure);
+      bodyFigure = ValueNotifier(figure),
+      weightStep = ValueNotifier(step);
 
   static const _layoutKey = 'workoutLayout';
   static const _textScaleKey = 'textScale';
@@ -40,9 +42,14 @@ class AppSettings {
   static const _alarmVibrationKey = 'alarmVibration';
   static const _themeModeKey = 'themeMode';
   static const _bodyFigureKey = 'bodyFigure';
+  static const _weightStepKey = 'weightStep';
 
   /// Text size choices, as factors of the system text size.
   static const textScales = [1.0, 1.2, 1.4];
+
+  /// Weight step choices in kg for the quick buttons and the progression.
+  static const weightSteps = [1.0, 1.25, 2.5, 5.0];
+  static const _defaultWeightStep = 2.5;
 
   final SharedPreferencesAsync _prefs;
   final ValueNotifier<WorkoutLayout> workoutLayout;
@@ -51,6 +58,7 @@ class AppSettings {
   final ValueNotifier<bool> alarmVibration;
   final ValueNotifier<ThemeMode> themeMode;
   final ValueNotifier<BodyFigure> bodyFigure;
+  final ValueNotifier<double> weightStep;
   String? _lastSeenVersion;
 
   /// The app version of the last `Novità` check. Null on a fresh install.
@@ -69,6 +77,7 @@ class AppSettings {
     final storedFigure = await prefs.getString(_bodyFigureKey);
     final figure =
         BodyFigure.values.asNameMap()[storedFigure] ?? BodyFigure.male;
+    final step = _allowedWeightStep(await prefs.getDouble(_weightStepKey));
     return AppSettings._(
       prefs,
       layout,
@@ -78,6 +87,7 @@ class AppSettings {
       vibration,
       theme,
       figure,
+      step,
     );
   }
 
@@ -120,4 +130,14 @@ class AppSettings {
 
   static double _allowedScale(double? scale) =>
       textScales.contains(scale) ? scale! : 1.0;
+
+  /// A value outside [weightSteps] falls back to 2.5 kg.
+  Future<void> setWeightStep(double step) async {
+    final allowed = _allowedWeightStep(step);
+    weightStep.value = allowed;
+    await _prefs.setDouble(_weightStepKey, allowed);
+  }
+
+  static double _allowedWeightStep(double? step) =>
+      weightSteps.contains(step) ? step! : _defaultWeightStep;
 }

@@ -8,6 +8,30 @@ Each merge to `main` publishes the version in `pubspec.yaml` as a GitHub
 release with the APK. The release notes are the section of that version in
 this file.
 
+## [0.13.0] - 2026-11-10
+
+### Added
+
+- Progress shows a body map of the week: each muscle group is colored by
+  the number of work sets that train it. A secondary muscle counts half a
+  set. Arrows move to the previous weeks.
+- The progress of an exercise shows its records: max weight, best reps at
+  that weight and estimated 1RM (Epley). A filter limits the chart to the
+  last month, 3 months or year.
+- After a session where every work set reached the target reps, the first
+  set of the exercise suggests the next weight, and the set panel says so.
+- Buttons in the set panel add the weight step or one repetition. The
+  weight step is a setting: 1, 1.25, 2.5 or 5 kg.
+- `Esporta storico (CSV)` in Backup exports every logged set as a CSV file
+  for spreadsheets.
+
+### Fixed
+
+- A rest that was running or paused when Android closed the app comes back
+  when the app opens again.
+- Release APKs get a build number from the version (0.13.0 is 1300), so an
+  APK always installs over the previous one.
+
 ## [0.12.0] - 2026-11-08
 
 ### Changed
