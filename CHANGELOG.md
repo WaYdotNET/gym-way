@@ -27,7 +27,7 @@ this file.
 - Settings are grouped in `Visualizzazione`, `Notifiche`, `Dati`.
 - New muscle maps from MuscleMap (MIT): front and back of the body side by
   side, with the muscle group in the color of its badge. The maps are SVG
-  files, about a third of the size of the old PNG images.
+  files: 372 KB in total, against about 10 MB for the old PNG images.
 - New logo: a blue dumbbell with an orange arrow. The launcher icon and the
   splash screen use a white background instead of the orange-red one, and
   the splash screen is dark in dark mode.
@@ -36,6 +36,8 @@ this file.
 
 - Theme setting: system, light or dark.
 - Body setting for the muscle maps: male or female.
+- Secondary muscles: the Muscoli tab shows them in a lighter tint, and the
+  legend lists them.
 - Pause and resume for the rest timer. A paused rest keeps its time left
   and does not ring.
 
