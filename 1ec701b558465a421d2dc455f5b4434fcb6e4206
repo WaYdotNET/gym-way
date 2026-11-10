@@ -1,0 +1,105 @@
+{
+  "schema_version": "ai-attribution/1.2.0",
+  "base_commit_sha": "3953b26f2707ea3c637408f1cc11e2b7b9bed9eb",
+  "sessions": {
+    "01a1ba47-7947-7675-9e53-50e8448893cd": {
+      "agent": {
+        "tool": "omp",
+        "model": "anthropic/claude-opus-5-5"
+      },
+      "human_author": "Carlo Bertini \u003cwaydotnet@gmail.com\u003e"
+    }
+  },
+  "files": {
+    "CHANGELOG.md": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::6313dde84000": [
+        "29-31"
+      ]
+    },
+    "README.md": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::9bf2269cbb79": [
+        1,
+        "31-34",
+        "45-46"
+      ]
+    },
+    "assets/logo/gym-way.svg": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::fe0abbc263af": [
+        4,
+        "6-15"
+      ]
+    },
+    "assets/logo/mark.css": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::ce22a2097f04": [
+        "5-6",
+        11
+      ],
+      "01a1ba47-7947-7675-9e53-50e8448893cd::f60c726a3479": [
+        "1-4",
+        "7-10"
+      ]
+    },
+    "flutter_native_splash.yaml": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::90ea183b9628": [
+        "1-4",
+        "7-8",
+        "11-12"
+      ]
+    },
+    "tool/render_logo.sh": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::3c6a7f8ec6cf": [
+        11
+      ]
+    }
+  },
+  "deletions": {
+    "README.md": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::9bf2269cbb79": {
+        "total": 5
+      }
+    },
+    "assets/logo/gym-way.svg": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::fe0abbc263af": {
+        "total": 8
+      }
+    },
+    "assets/logo/mark.css": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::f60c726a3479": {
+        "total": 1
+      }
+    },
+    "flutter_native_splash.yaml": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::90ea183b9628": {
+        "total": 7
+      }
+    },
+    "tool/render_logo.sh": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::3c6a7f8ec6cf": {
+        "total": 2
+      }
+    }
+  },
+  "turns": {
+    "01a1ba47-7947-7675-9e53-50e8448893cd::3c6a7f8ec6cf": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1ba47-7947-7675-9e53-50e8448893cd::6313dde84000": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1ba47-7947-7675-9e53-50e8448893cd::90ea183b9628": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1ba47-7947-7675-9e53-50e8448893cd::9bf2269cbb79": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1ba47-7947-7675-9e53-50e8448893cd::ce22a2097f04": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1ba47-7947-7675-9e53-50e8448893cd::f60c726a3479": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1ba47-7947-7675-9e53-50e8448893cd::fe0abbc263af": {
+      "model": "anthropic/claude-opus-5-5"
+    }
+  }
+}
