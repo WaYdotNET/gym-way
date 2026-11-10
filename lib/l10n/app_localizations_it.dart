@@ -10,7 +10,7 @@ class AppLocalizationsIt extends AppLocalizations {
   AppLocalizationsIt([String locale = 'it']) : super(locale);
 
   @override
-  String get appTitle => 'gym-way';
+  String get appTitle => 'GymWay';
 
   @override
   String get navWorkout => 'Allenamento';
@@ -538,6 +538,58 @@ class AppLocalizationsIt extends AppLocalizations {
   String get workoutNextDay => 'Prossimo';
 
   @override
+  String get homeActivePlan => 'Piano attivo';
+
+  @override
+  String homePlanDayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count giorni',
+      one: '1 giorno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeNextWorkout => 'Prossimo allenamento';
+
+  @override
+  String get homeOtherDays => 'Altri giorni';
+
+  @override
+  String get homeRecentWorkouts => 'Ultimi allenamenti';
+
+  @override
+  String get homeSeeAll => 'Vedi tutto';
+
+  @override
+  String homeRecentWorkoutSubtitle(String day, int minutes) {
+    return '$day · $minutes min';
+  }
+
+  @override
+  String get homeWorkoutDone => 'Completato';
+
+  @override
+  String workoutExercisesCompleted(int done, int total) {
+    return '$done/$total completati';
+  }
+
+  @override
+  String workoutSetsProgress(int done, int target) {
+    return '$done serie su $target';
+  }
+
+  @override
+  String workoutSetsDone(int done) {
+    return '$done serie fatte';
+  }
+
+  @override
+  String get workoutExerciseComplete => 'Esercizio completato';
+
+  @override
   String get restAlarmChannel => 'Fine recupero';
 
   @override
@@ -566,4 +618,127 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsAlarmVibrationDesc => 'Vibrazione alla fine del recupero';
+
+  @override
+  String get settingsDisplay => 'Visualizzazione';
+
+  @override
+  String get settingsTheme => 'Tema';
+
+  @override
+  String get settingsThemeSystem => 'Sistema';
+
+  @override
+  String get settingsThemeLight => 'Chiaro';
+
+  @override
+  String get settingsThemeDark => 'Scuro';
+
+  @override
+  String get settingsBodyFigure => 'Figura nella mappa muscoli';
+
+  @override
+  String get settingsBodyFigureMale => 'Uomo';
+
+  @override
+  String get settingsBodyFigureFemale => 'Donna';
+
+  @override
+  String get settingsData => 'Dati';
+
+  @override
+  String progressLastSession(String date) {
+    return 'Ultima sessione · $date';
+  }
+
+  @override
+  String progressDeltaVsPrevious(String delta) {
+    return '$delta vs precedente';
+  }
+
+  @override
+  String progressRecord(String weight) {
+    return 'Record $weight';
+  }
+
+  @override
+  String progressTrend(int count) {
+    return 'Andamento ($count sessioni)';
+  }
+
+  @override
+  String get progressSingleSession =>
+      'Una sola sessione registrata: il grafico compare dalla seconda.';
+
+  @override
+  String get progressRecentSessions => 'Ultime sessioni';
+
+  @override
+  String progressSetCount(int count) {
+    return '$count serie';
+  }
+
+  @override
+  String get progressExerciseEmpty =>
+      'Nessuna serie con peso registrata per questo esercizio. Completa un allenamento e torna qui per vedere i progressi.';
+
+  @override
+  String get exerciseTabSets => 'Serie';
+
+  @override
+  String get exerciseTabMuscles => 'Muscoli';
+
+  @override
+  String get exerciseTabDescription => 'Descrizione';
+
+  @override
+  String get exerciseOpenImages => 'Apri le immagini dell\'esercizio';
+
+  @override
+  String get exerciseMuscleMapMissing => 'Mappa muscolare non disponibile';
+
+  @override
+  String get exerciseMusclePrimary => 'Principale';
+
+  @override
+  String get exerciseMuscleSecondary => 'Secondari';
+
+  @override
+  String get exerciseSectionExecution => 'Esecuzione';
+
+  @override
+  String get exerciseSectionTips => 'Consigli';
+
+  @override
+  String get exerciseSectionMistakes => 'Errori comuni';
+
+  @override
+  String get exerciseSectionNotes => 'Note';
+
+  @override
+  String workoutSetWeightReps(String weight, String reps) {
+    return '$weight × $reps';
+  }
+
+  @override
+  String workoutSetMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get workoutRestLabel => 'Recupero';
+
+  @override
+  String get workoutPauseRest => 'Pausa recupero';
+
+  @override
+  String get workoutResumeRest => 'Riprendi recupero';
+
+  @override
+  String get workoutRestPaused => 'In pausa';
+
+  @override
+  String workoutRestPausedLeft(String time, String exercise) {
+    return 'Recupero in pausa $time · $exercise';
+  }
 }

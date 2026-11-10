@@ -25,6 +25,29 @@ class Exercises extends Table {
   /// from the catalog. An empty string is a description that the user
   /// cleared, and the app keeps it empty.
   TextColumn get description => text().nullable()();
+
+  /// free-exercise-db keys of the secondary muscles, joined by
+  /// [muscleKeySeparator]. Read it with [ExerciseMuscles.secondaryMuscleKeys].
+  /// Null means "never set", so the app can fill it from the catalog. An
+  /// empty string means no secondary muscles.
+  TextColumn get secondaryMuscles => text().nullable()();
+}
+
+/// Joins the muscle keys in [Exercises.secondaryMuscles]. No
+/// free-exercise-db key contains it.
+const muscleKeySeparator = ',';
+
+/// Value of [Exercises.secondaryMuscles] for [keys].
+String encodeMuscleKeys(Iterable<String> keys) => keys.join(muscleKeySeparator);
+
+extension ExerciseMuscles on Exercise {
+  /// The secondary muscle keys, empty when there are none or when they were
+  /// never set.
+  List<String> get secondaryMuscleKeys {
+    final encoded = secondaryMuscles;
+    if (encoded == null || encoded.isEmpty) return const [];
+    return encoded.split(muscleKeySeparator);
+  }
 }
 
 class Plans extends Table {
@@ -120,7 +143,7 @@ class AppDatabase extends _$AppDatabase {
   final Future<void> Function(AppDatabase db)? onFirstCreate;
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -131,6 +154,7 @@ class AppDatabase extends _$AppDatabase {
     onUpgrade: (m, from, to) async {
       if (from < 2) await m.addColumn(exercises, exercises.description);
       if (from < 3) await m.alterTable(TableMigration(setLogs));
+      if (from < 4) await m.addColumn(exercises, exercises.secondaryMuscles);
     },
     // SQLite ships with foreign keys off; the cascades need them on.
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),

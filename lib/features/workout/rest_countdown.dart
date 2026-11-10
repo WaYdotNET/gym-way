@@ -5,12 +5,13 @@ import 'package:flutter/material.dart';
 import '../../app_scope.dart';
 import 'rest_timer.dart';
 
-/// Rebuilds [builder] when the rest starts or ends, and on each second of a
-/// running rest. Every countdown of the app uses it.
+/// Rebuilds [builder] when the rest starts, pauses, resumes or ends, and on
+/// each second of a running rest. Every countdown of the app uses it.
 class RestCountdown extends StatefulWidget {
   const RestCountdown({super.key, required this.builder});
 
-  /// [rest] is `null` while no rest runs.
+  /// [rest] is `null` while no rest runs. [left] stays still while the rest
+  /// is paused.
   final Widget Function(BuildContext context, RestState? rest, Duration left)
   builder;
 
@@ -41,10 +42,12 @@ class _RestCountdownState extends State<RestCountdown> {
     setState(() {});
   }
 
-  /// The next tick falls where the shown second changes.
+  /// The next tick falls where the shown second changes. A paused rest
+  /// shows a frozen time, so it needs no tick.
   void _scheduleTick() {
     _tick?.cancel();
-    if (_timer.rest == null) return;
+    final rest = _timer.rest;
+    if (rest == null || rest.isPaused) return;
     final fraction =
         _timer.left.inMicroseconds % Duration.microsecondsPerSecond;
     final delay = Duration(

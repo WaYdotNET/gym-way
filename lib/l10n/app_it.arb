@@ -1,6 +1,6 @@
 {
   "@@locale": "it",
-  "appTitle": "gym-way",
+  "appTitle": "GymWay",
   "navWorkout": "Allenamento",
   "navHistory": "Storico",
   "navProgress": "Progressi",
@@ -438,6 +438,88 @@
   "@workoutNextDay": {
     "description": "Label on the home day card of the day to do next."
   },
+  "homeActivePlan": "Piano attivo",
+  "@homeActivePlan": {
+    "description": "Home section title above the active plan card."
+  },
+  "homePlanDayCount": "{count, plural, =1{1 giorno} other{{count} giorni}}",
+  "@homePlanDayCount": {
+    "description": "Active plan card subtitle: number of days of the plan.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeNextWorkout": "Prossimo allenamento",
+  "@homeNextWorkout": {
+    "description": "Home section title above the card of the day to do next."
+  },
+  "homeOtherDays": "Altri giorni",
+  "@homeOtherDays": {
+    "description": "Home section title above the days of the plan that are not next."
+  },
+  "homeRecentWorkouts": "Ultimi allenamenti",
+  "@homeRecentWorkouts": {
+    "description": "Home section title above the latest finished workouts."
+  },
+  "homeSeeAll": "Vedi tutto",
+  "@homeSeeAll": {
+    "description": "Home link next to the recent workouts that opens the full history."
+  },
+  "homeRecentWorkoutSubtitle": "{day} · {minutes} min",
+  "@homeRecentWorkoutSubtitle": {
+    "description": "Recent workout row on the home: day label and duration.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "homeWorkoutDone": "Completato",
+  "@homeWorkoutDone": {
+    "description": "Semantics label of the check icon of a finished workout on the home."
+  },
+  "workoutExercisesCompleted": "{done}/{total} completati",
+  "@workoutExercisesCompleted": {
+    "description": "Progress line at the top of the active workout: complete exercises out of all.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutSetsProgress": "{done} serie su {target}",
+  "@workoutSetsProgress": {
+    "description": "Semantics label of the set progress of an exercise with a target set count.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutSetsDone": "{done} serie fatte",
+  "@workoutSetsDone": {
+    "description": "Semantics label of the set progress of an exercise without a target set count.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutExerciseComplete": "Esercizio completato",
+  "@workoutExerciseComplete": {
+    "description": "Semantics label of the check icon of a complete exercise."
+  },
   "restAlarmChannel": "Fine recupero",
   "@restAlarmChannel": {
     "description": "Name of the Android notification channel of the rest-end alarm, shown in the system notification settings."
@@ -478,5 +560,152 @@
   "settingsAlarmVibrationDesc": "Vibrazione alla fine del recupero",
   "@settingsAlarmVibrationDesc": {
     "description": "Description for alarm vibration toggle."
+  },
+  "settingsDisplay": "Visualizzazione",
+  "@settingsDisplay": {
+    "description": "Section title for text size, layout and theme."
+  },
+  "settingsTheme": "Tema",
+  "settingsThemeSystem": "Sistema",
+  "settingsThemeLight": "Chiaro",
+  "settingsThemeDark": "Scuro",
+  "settingsBodyFigure": "Figura nella mappa muscoli",
+  "@settingsBodyFigure": {
+    "description": "Label of the choice between the male and the female body in the muscle maps."
+  },
+  "settingsBodyFigureMale": "Uomo",
+  "settingsBodyFigureFemale": "Donna",
+  "settingsData": "Dati",
+  "@settingsData": {
+    "description": "Section title for backup, what's new and version."
+  },
+  "progressLastSession": "Ultima sessione · {date}",
+  "@progressLastSession": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "progressDeltaVsPrevious": "{delta} vs precedente",
+  "@progressDeltaVsPrevious": {
+    "description": "Percent change of the last session against the one before, e.g. `+10% vs precedente`.",
+    "placeholders": {
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
+  "progressRecord": "Record {weight}",
+  "@progressRecord": {
+    "description": "All-time max weight, shown when it exceeds the last session.",
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "progressTrend": "Andamento ({count} sessioni)",
+  "@progressTrend": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "progressSingleSession": "Una sola sessione registrata: il grafico compare dalla seconda.",
+  "progressRecentSessions": "Ultime sessioni",
+  "progressSetCount": "{count} serie",
+  "@progressSetCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "progressExerciseEmpty": "Nessuna serie con peso registrata per questo esercizio. Completa un allenamento e torna qui per vedere i progressi.",
+  "exerciseTabSets": "Serie",
+  "@exerciseTabSets": {
+    "description": "First tab of the exercise focus view: the set tracking."
+  },
+  "exerciseTabMuscles": "Muscoli",
+  "@exerciseTabMuscles": {
+    "description": "Second tab of the exercise focus view: the muscle map."
+  },
+  "exerciseTabDescription": "Descrizione",
+  "@exerciseTabDescription": {
+    "description": "Third tab of the exercise focus view: the instructions."
+  },
+  "exerciseOpenImages": "Apri le immagini dell'esercizio",
+  "@exerciseOpenImages": {
+    "description": "Semantics label and tooltip of the thumbnail in the exercise header: a tap opens the full-screen images."
+  },
+  "exerciseMuscleMapMissing": "Mappa muscolare non disponibile",
+  "@exerciseMuscleMapMissing": {
+    "description": "Placeholder in the Muscoli tab when the exercise has no muscle map image."
+  },
+  "exerciseMusclePrimary": "Principale",
+  "@exerciseMusclePrimary": {
+    "description": "Legend label of the primary muscle in the Muscoli tab."
+  },
+  "exerciseMuscleSecondary": "Secondari",
+  "@exerciseMuscleSecondary": {
+    "description": "Legend label of the secondary muscles in the Muscoli tab."
+  },
+  "exerciseSectionExecution": "Esecuzione",
+  "exerciseSectionTips": "Consigli",
+  "exerciseSectionMistakes": "Errori comuni",
+  "exerciseSectionNotes": "Note",
+  "@exerciseSectionNotes": {
+    "description": "Section titles of the Descrizione tab; also the headings recognized inside the description text."
+  },
+  "workoutSetWeightReps": "{weight} × {reps}",
+  "@workoutSetWeightReps": {
+    "description": "One row of the set list in the Serie tab: weight and reps.",
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      },
+      "reps": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutSetMinutes": "{minutes} min",
+  "@workoutSetMinutes": {
+    "description": "One row of the set list in the Serie tab for a timed set.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutRestLabel": "Recupero",
+  "@workoutRestLabel": {
+    "description": "Label above the countdown of the rest timer bar."
+  },
+  "workoutPauseRest": "Pausa recupero",
+  "@workoutPauseRest": {
+    "description": "Tooltip of the button of the rest timer bar that pauses the running rest."
+  },
+  "workoutResumeRest": "Riprendi recupero",
+  "@workoutResumeRest": {
+    "description": "Tooltip of the button of the rest timer bar that restarts the paused rest."
+  },
+  "workoutRestPaused": "In pausa",
+  "@workoutRestPaused": {
+    "description": "Label above the frozen countdown of the rest timer bar while the rest is paused."
+  },
+  "workoutRestPausedLeft": "Recupero in pausa {time} · {exercise}",
+  "@workoutRestPausedLeft": {
+    "description": "Paused rest outside the workout screen: frozen time left and the exercise of the rest.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "exercise": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -1,15 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
   <title>gym-way</title>
   <!-- tool/render_logo.sh restyles #background and #mark-frame with the CSS files in this folder. -->
-  <rect id="background" width="1024" height="1024" fill="#FF5722"/>
+  <rect id="background" width="1024" height="1024" fill="#FFFFFF"/>
   <g id="mark-frame">
-    <g id="mark" transform="translate(512 512) rotate(-35) translate(-12 0)" fill="#FFFFFF">
-      <rect x="-376" y="-38" width="640" height="76" rx="38"/>
-      <rect x="-346" y="-120" width="52" height="240" rx="24"/>
-      <rect x="-276" y="-185" width="96" height="370" rx="36"/>
-      <rect x="-4" y="-185" width="96" height="370" rx="36"/>
-      <rect x="110" y="-120" width="52" height="240" rx="24"/>
-      <path d="M246 -150 L400 0 L246 150 Z" stroke="#FFFFFF" stroke-width="30" stroke-linejoin="round"/>
+    <!-- The mark is drawn in a 1150×760 box, centred on (575, 380). -->
+    <g id="mark" transform="translate(512 512) scale(0.71) translate(-575 -380)" stroke-width="12" stroke-linejoin="round">
+      <g fill="#006EEC" stroke="#006EEC">
+        <path d="M168 175 V582 H140 A100 100 0 0 1 40 482 V275 A100 100 0 0 1 140 175 Z"/>
+        <rect x="215" y="30" width="165" height="700" rx="82.5" stroke="none"/>
+        <path d="M370 318 H575 L627 379 L575 440 H370 Z"/>
+        <path d="M851.5 30 A83.5 83.5 0 0 1 935 113.5 V646.5 A83.5 83.5 0 0 1 768 646.5 V492 L858 380 L768 268 V113.5 A83.5 83.5 0 0 1 851.5 30 Z"/>
+        <path d="M978 175 H1010 A100 100 0 0 1 1110 275 V482 A100 100 0 0 1 1010 582 H978 Z"/>
+      </g>
+      <path d="M522 178 H632 L805 380 L632 582 H522 L690 380 Z" fill="#FD7300" stroke="#FD7300"/>
     </g>
   </g>
 </svg>

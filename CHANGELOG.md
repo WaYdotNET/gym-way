@@ -8,6 +8,45 @@ Each merge to `main` publishes the version in `pubspec.yaml` as a GitHub
 release with the APK. The release notes are the section of that version in
 this file.
 
+## [0.12.0] - 2026-11-08
+
+### Changed
+
+- New "Minimal" interface on Material 3, with the blue of the logo as the
+  primary color and a different color for each muscle group. Every exercise
+  shows a muscle group badge.
+- The app name is `GymWay`.
+- Home shows the active plan, the next day and one primary button
+  `Inizia` / `Riprendi`, with the last workouts below.
+- The workout list shows thumbnail, muscle badge, target and set progress
+  for each exercise. The grid shows the same data in compact form.
+- The exercise view has three tabs: `Serie`, `Muscoli`, `Descrizione`.
+  The set input and the rest timer stay anchored at the bottom.
+- Progress shows max weight and volume with the change from the previous
+  session. A chart appears only with two or more sessions.
+- Settings are grouped in `Visualizzazione`, `Notifiche`, `Dati`.
+- New muscle maps from MuscleMap (MIT): front and back of the body side by
+  side, with the muscle group in the color of its badge. The maps are SVG
+  files: 372 KB in total, against about 10 MB for the old PNG images.
+- New logo: a blue dumbbell with an orange arrow. The launcher icon and the
+  splash screen use a white background instead of the orange-red one, and
+  the splash screen is dark in dark mode.
+
+### Added
+
+- Theme setting: system, light or dark.
+- Body setting for the muscle maps: male or female.
+- Secondary muscles: the Muscoli tab shows them in a lighter tint, and the
+  legend lists them.
+- Pause and resume for the rest timer. A paused rest keeps its time left
+  and does not ring.
+
+### Fixed
+
+- Exercises without a generated image showed the placeholder icon. They
+  show the catalog photo again.
+- The `Lombari` and `Dorsali centrali` exercises did not show a muscle map.
+
 ## [0.11.0] - 2026-11-08
 
 ### Added

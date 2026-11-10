@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
+
 import '../../domain/models.dart';
+import '../../shared/widgets/exercise_summary_tile.dart';
 import '../exercises/description_editor.dart';
 import '../exercises/exercise_actions_sheet.dart';
-import '../exercises/exercise_thumbnail.dart';
-import '../exercises/labels.dart';
 import 'session_exercise_parts.dart';
 
-
-/// List layout of the active workout: one expandable row per exercise. One
-/// row at a time is expanded, and the set panel is its last child.
+/// List layout of the active workout: a progress header, then one
+/// expandable card per exercise. One card at a time is expanded, and the
+/// set panel is its last child. The card of the next exercise to do is
+/// highlighted.
 class SessionExerciseList extends StatefulWidget {
   const SessionExerciseList({
     super.key,
@@ -21,19 +22,19 @@ class SessionExerciseList extends StatefulWidget {
 
   final List<SessionExerciseWithSets> exercises;
 
-  /// The session exercise of the expanded row, or `null` when all rows are
-  /// collapsed.
+  /// The session exercise of the expanded card, or `null` when all cards
+  /// are collapsed.
   final int? expandedId;
 
-  /// Called with the session exercise id of the row that expands, or `null`
-  /// when the expanded row collapses.
+  /// Called with the session exercise id of the card that expands, or
+  /// `null` when the expanded card collapses.
   final ValueChanged<int?> onExpandedChanged;
 
   /// The set panel of an exercise.
   final Widget Function(BuildContext context, SessionExerciseWithSets item)
   buildPanel;
 
-  /// Shown after the last row, or nothing when `null`.
+  /// Shown after the last card, or nothing when `null`.
   final Widget? footer;
 
   @override
@@ -42,6 +43,7 @@ class SessionExerciseList extends StatefulWidget {
 
 class _SessionExerciseListState extends State<SessionExerciseList> {
   final _panelKey = GlobalKey();
+  final _expandedCardKey = GlobalKey();
 
   @override
   void initState() {
@@ -70,32 +72,58 @@ class _SessionExerciseListState extends State<SessionExerciseList> {
   Widget build(BuildContext context) {
     final exercises = widget.exercises;
     final footer = widget.footer;
+    final activeIndex = firstOpenExercise(exercises);
     return ListView.builder(
-      itemCount: exercises.length + (footer == null ? 0 : 1),
-      itemBuilder: (context, index) => index < exercises.length
-          ? _exerciseTile(context, exercises[index])
-          : footer!,
+      padding: const EdgeInsets.only(bottom: 16),
+      itemCount: exercises.length + 1 + (footer == null ? 0 : 1),
+      itemBuilder: (context, index) {
+        if (index == 0) return SessionProgressHeader(exercises);
+        final i = index - 1;
+        if (i >= exercises.length) return footer!;
+        return _exerciseCard(context, exercises[i], active: i == activeIndex);
+      },
     );
   }
 
-  /// The trailing count of a collapsed row moves to the panel when the row
-  /// expands, so the row shows it once.
+  Widget _exerciseCard(
+    BuildContext context,
+    SessionExerciseWithSets item, {
+    required bool active,
+  }) {
+    final colors = Theme.of(context).colorScheme;
+    return Card(
+      key: item.target.id == widget.expandedId
+          ? _expandedCardKey
+          : ValueKey(item.target.id),
+      margin: const EdgeInsets.fromLTRB(12, 4, 12, 4),
+      clipBehavior: Clip.antiAlias,
+      color: active ? colors.primaryContainer : null,
+      shape: active
+          ? RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: BorderSide(color: colors.primary, width: 1.5),
+            )
+          : null,
+      child: _exerciseTile(context, item),
+    );
+  }
+
+  /// The trailing progress of a collapsed card moves to the panel when the
+  /// card expands, so the card shows it once.
   Widget _exerciseTile(BuildContext context, SessionExerciseWithSets item) {
     final description = item.exercise.description ?? '';
     final id = item.target.id;
     final expanded = id == widget.expandedId;
     return ExpansionTile(
-      // A new key when the expanded row changes collapses the previous row.
+      // A new key when the expanded card changes collapses the previous one.
       key: ValueKey((id, expanded)),
       initiallyExpanded: expanded,
       onExpansionChanged: (open) => _onExpansionChanged(id, open),
-      leading: GestureDetector(
-        onLongPress: () => showExerciseActionsSheet(context, item.exercise),
-        child: ExerciseThumbnail(item.exercise),
-      ),
-      title: Text(item.exercise.name),
-      subtitle: _subtitle(context, item, expanded: expanded),
-      trailing: expanded ? null : ExerciseProgressBadge(item),
+      showTrailingIcon: false,
+      tilePadding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+      shape: const RoundedRectangleBorder(),
+      collapsedShape: const RoundedRectangleBorder(),
+      title: _summary(context, item, expanded: expanded),
       children: [
         if (description.isNotEmpty)
           Padding(
@@ -109,37 +137,21 @@ class _SessionExerciseListState extends State<SessionExerciseList> {
     );
   }
 
-  /// The expanded row adds the sets of the last time under the target.
-  Widget _subtitle(
+  /// The expanded card adds the sets of the last time under the target.
+  Widget _summary(
     BuildContext context,
     SessionExerciseWithSets item, {
     required bool expanded,
   }) {
-    final target = Text(exerciseTargetText(context, item.target));
-    final muscle = item.exercise.primaryMuscle;
-    if (!expanded) {
-      return muscle == null
-          ? target
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                target,
-                const SizedBox(height: 2),
-                MuscleMap(muscle: muscle),
-              ],
-            );
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        target,
-        if (muscle != null) ...[
-          const SizedBox(height: 4),
-          MuscleMap(muscle: muscle),
-        ],
-        LastPerformanceLine(item.target),
-      ],
+    return ExerciseSummaryTile(
+      exercise: item.exercise,
+      targetLine: exerciseTargetText(context, item.target),
+      trailing: expanded
+          ? const Icon(Icons.expand_less)
+          : exerciseProgress(item),
+      details: expanded ? LastPerformanceLine(item.target) : null,
+      onThumbnailLongPress: () =>
+          showExerciseActionsSheet(context, item.exercise),
     );
   }
 
@@ -148,16 +160,32 @@ class _SessionExerciseListState extends State<SessionExerciseList> {
     if (open) _revealPanelAfterLayout();
   }
 
-  /// Scrolls the list so that `Fatto` of the expanded row is on screen.
+  /// Scrolls the list so that the expanded card and its `Fatto` are on
+  /// screen. When the expanded card above collapses, the content moves up,
+  /// so the new card can end above the top edge as well as below the bottom.
   void _revealPanelAfterLayout() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final panel = _panelKey.currentContext;
-      if (panel == null || !panel.mounted) return;
-      Scrollable.ensureVisible(
-        panel,
-        duration: kThemeAnimationDuration,
-        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await _ensureVisible(
+        _expandedCardKey,
+        ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+      );
+      await _ensureVisible(
+        _panelKey,
+        ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
       );
     });
+  }
+
+  Future<void> _ensureVisible(
+    GlobalKey key,
+    ScrollPositionAlignmentPolicy policy,
+  ) async {
+    final target = key.currentContext;
+    if (target == null || !target.mounted) return;
+    await Scrollable.ensureVisible(
+      target,
+      duration: kThemeAnimationDuration,
+      alignmentPolicy: policy,
+    );
   }
 }

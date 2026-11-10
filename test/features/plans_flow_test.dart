@@ -161,9 +161,13 @@ void main() {
     );
     await tapAndSettle(tester, find.byType(BackButton));
     await tapAndSettle(tester, find.byType(BackButton));
+    // Giorno 3 is now the next-day card at the top; Giorno 1 is a row in
+    // "Altri giorni" further down, so the home scrolls to reach it.
+    final dayOneOnHome = find.textContaining('Giorno 1');
+    await tester.scrollUntilVisible(dayOneOnHome, 100);
     expect(
       tester.getTopLeft(find.textContaining('Giorno 3')).dy,
-      lessThan(tester.getTopLeft(find.textContaining('Giorno 1')).dy),
+      lessThan(tester.getTopLeft(dayOneOnHome).dy),
     );
     await unmount(tester);
   });

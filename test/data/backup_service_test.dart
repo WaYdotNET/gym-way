@@ -136,6 +136,22 @@ void main() {
     expect((set.setNumber, set.weightKg, set.reps), (1, 20.0, 10));
   });
 
+  test(
+    'import of an old backup without secondaryMuscles keeps the exercise',
+    () async {
+      final backup = jsonDecode(await sourceBackup().exportJson()) as Map;
+      final row = (backup['exercises'] as List).first as Map;
+      row.remove('secondaryMuscles');
+
+      await targetBackup().importJson(jsonEncode(backup));
+
+      final query = target.select(target.exercises)
+        ..where((e) => e.id.equals(row['id'] as int));
+      final exercise = await query.getSingle();
+      expect((exercise.name, exercise.secondaryMuscles), (row['name'], null));
+    },
+  );
+
   test('import of a row with a wrong type throws and keeps rows', () async {
     final backup = jsonDecode(await sourceBackup().exportJson()) as Map;
     final plan = (backup['plans'] as List).single as Map;

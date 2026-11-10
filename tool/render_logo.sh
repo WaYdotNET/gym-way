@@ -8,8 +8,7 @@ cd "$(dirname "$0")/../assets/logo"
 
 rsvg-convert -w 1024 gym-way.svg -o icon-1024.png
 rsvg-convert -w 1024 -s foreground.css gym-way.svg -o icon-foreground-1024.png
-rsvg-convert -w 512 -s rounded.css gym-way.svg -o logo-512.png
-rsvg-convert -w 96 -s rounded.css gym-way.svg -o logo-mark.png
+rsvg-convert -w 96 -s mark.css gym-way.svg -o logo-mark.png
 
 cd ../..
 dart run flutter_launcher_icons -f flutter_launcher_icons.yaml

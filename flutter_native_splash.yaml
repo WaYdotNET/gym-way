@@ -1,14 +1,15 @@
-# Native splash screen. The white mark sits on the logo orange in light and
-# dark mode. The image is the adaptive icon foreground, because the mark in
-# that file already fits the Android 12 splash circle.
+# Native splash screen. The colored mark sits on white in light mode and on
+# the app dark background in dark mode. The image is the adaptive icon
+# foreground, because the mark in that file already fits the Android 12
+# splash circle.
 # Regenerate with: dart run flutter_native_splash:create --path=flutter_native_splash.yaml
 flutter_native_splash:
-  color: "#FF5722"
-  color_dark: "#FF5722"
+  color: "#FFFFFF"
+  color_dark: "#121212"
   image: assets/logo/icon-foreground-1024.png
   android_12:
-    color: "#FF5722"
-    color_dark: "#FF5722"
+    color: "#FFFFFF"
+    color_dark: "#121212"
     image: assets/logo/icon-foreground-1024.png
   android: true
   ios: true

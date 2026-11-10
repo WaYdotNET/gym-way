@@ -11,13 +11,17 @@ import '../../data/session_repository.dart';
 import '../../domain/format.dart';
 import '../../domain/models.dart';
 import '../../l10n/l10n.dart';
+import '../../shared/widgets/rest_timer_bar.dart';
+import 'rest_countdown.dart';
+import 'rest_timer.dart';
 import 'session_exercise_parts.dart';
 
 /// Called after a set of this exercise is saved.
 typedef SetLoggedCallback = void Function(SessionExerciseWithSets exercise);
 
-/// The footer of an exercise card: the exercise, its set count, its rest,
-/// and the entry row for the next set. The card puts it on its own surface.
+/// The bottom of an exercise: its set count, its rest time, the entry row
+/// of the next set with `Fatto`, and the rest timer bar while a rest of
+/// this exercise runs. The card or the list row puts it on its own surface.
 class SetPanel extends StatelessWidget {
   const SetPanel({
     super.key,
@@ -28,7 +32,8 @@ class SetPanel extends StatelessWidget {
 
   final SessionExerciseWithSets exercise;
 
-  /// The rest time, or the running countdown, at the end of the info line.
+  /// The rest time at the end of the info line. It is hidden while a rest
+  /// of this exercise runs, because the [RestTimerBar] shows the countdown.
   final Widget rest;
   final SetLoggedCallback onLogged;
 
@@ -54,15 +59,13 @@ class SetPanel extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // As tall as the countdown, so the panel keeps its height when a
-          // rest starts.
           ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48),
             child: Row(
               children: [
                 Expanded(child: _SetProgress(exercise)),
                 const SizedBox(width: 8),
-                rest,
+                _restSlot(),
               ],
             ),
           ),
@@ -74,15 +77,48 @@ class SetPanel extends StatelessWidget {
             exercise: exercise,
             onLogged: onLogged,
           ),
+          _timerBar(),
         ],
       ),
+    );
+  }
+
+  bool _isResting(RestState? rest) =>
+      rest?.sessionExerciseId == exercise.target.id;
+
+  Widget _restSlot() {
+    return RestCountdown(
+      builder: (context, state, left) =>
+          _isResting(state) ? const SizedBox.shrink() : rest,
+    );
+  }
+
+  /// Separate countdowns for the slot and the bar keep the entry row out
+  /// of the rebuild of each second.
+  Widget _timerBar() {
+    return RestCountdown(
+      builder: (context, state, left) {
+        if (!_isResting(state)) return const SizedBox.shrink();
+        final timer = AppScope.of(context).restTimer;
+        return Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: RestTimerBar(
+            left: left,
+            total: Duration(seconds: state!.totalSeconds),
+            paused: state.isPaused,
+            onPause: timer.pause,
+            onResume: timer.resume,
+            onSkip: timer.skip,
+          ),
+        );
+      },
     );
   }
 }
 
 /// `Serie 2/4`: the next work set of the target. A complete exercise shows
-/// the done count and a check, and still accepts extra sets. The card above
-/// already shows the exercise name.
+/// the done count and a check, and still accepts extra sets. The header
+/// above already shows the exercise name.
 class _SetProgress extends StatelessWidget {
   const _SetProgress(this.item);
 
@@ -120,8 +156,8 @@ class _SetProgress extends StatelessWidget {
   }
 }
 
-/// Weight and reps (or minutes) prefilled from the last session, then
-/// `Fatto`, in one row.
+/// Weight and reps (or minutes) prefilled from the last session, then a
+/// full-width `Fatto` below them.
 class _SetEntryRow extends StatefulWidget {
   const _SetEntryRow({
     super.key,
@@ -177,34 +213,52 @@ class _SetEntryRowState extends State<_SetEntryRow> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     return FormBuilder(
       key: _formKey,
       initialValue: _initialValues(),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (_isDuration)
-            _field('minutes', l10n.setMinutesLabel, _integerBetween(1, 300))
-          else ...[
-            _field(
-              'weight',
-              l10n.setWeightLabel,
-              (text) => isValidWeight(text) ? null : l10n.setInvalidWeight,
-              decimal: true,
-            ),
-            const SizedBox(width: 8),
-            _field('reps', l10n.setRepsLabel, _integerBetween(1, 200)),
-          ],
-          const SizedBox(width: 8),
-          FilledButton.icon(
-            style: FilledButton.styleFrom(minimumSize: const Size(0, 56)),
-            onPressed: _submit,
-            icon: const Icon(Icons.check),
-            label: Text(l10n.workoutDone),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: _fields(context),
           ),
+          const SizedBox(height: 12),
+          _doneButton(context),
         ],
       ),
+    );
+  }
+
+  List<Widget> _fields(BuildContext context) {
+    final l10n = context.l10n;
+    if (_isDuration) {
+      return [_field('minutes', l10n.setMinutesLabel, _integerBetween(1, 300))];
+    }
+    return [
+      _field(
+        'weight',
+        l10n.setWeightLabel,
+        (text) => isValidWeight(text) ? null : l10n.setInvalidWeight,
+        decimal: true,
+      ),
+      const SizedBox(width: 12),
+      _field('reps', l10n.setRepsLabel, _integerBetween(1, 200)),
+    ];
+  }
+
+  /// Disabled while the set is saved, so a second tap cannot log it twice.
+  Widget _doneButton(BuildContext context) {
+    return FilledButton.icon(
+      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+      onPressed: _saving ? null : _submit,
+      icon: _saving
+          ? const SizedBox.square(
+              dimension: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : const Icon(Icons.check),
+      label: Text(context.l10n.workoutDone),
     );
   }
 
@@ -243,7 +297,7 @@ class _SetEntryRowState extends State<_SetEntryRow> {
   Future<void> _submit() async {
     final form = _formKey.currentState;
     if (_saving || form == null || !form.saveAndValidate()) return;
-    _saving = true;
+    setState(() => _saving = true);
     final messenger = ScaffoldMessenger.of(context);
     final l10n = context.l10n;
     final scope = AppScope.of(context);
@@ -257,7 +311,7 @@ class _SetEntryRowState extends State<_SetEntryRow> {
         ..showSnackBar(SnackBar(content: Text(l10n.workoutSetSaveFailed)));
       return;
     } finally {
-      _saving = false;
+      if (mounted) setState(() => _saving = false);
     }
     unawaited(HapticFeedback.mediumImpact());
     widget.onLogged(widget.exercise);
