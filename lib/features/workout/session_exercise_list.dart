@@ -43,6 +43,7 @@ class SessionExerciseList extends StatefulWidget {
 
 class _SessionExerciseListState extends State<SessionExerciseList> {
   final _panelKey = GlobalKey();
+  final _expandedCardKey = GlobalKey();
 
   @override
   void initState() {
@@ -91,7 +92,9 @@ class _SessionExerciseListState extends State<SessionExerciseList> {
   }) {
     final colors = Theme.of(context).colorScheme;
     return Card(
-      key: ValueKey(item.target.id),
+      key: item.target.id == widget.expandedId
+          ? _expandedCardKey
+          : ValueKey(item.target.id),
       margin: const EdgeInsets.fromLTRB(12, 4, 12, 4),
       clipBehavior: Clip.antiAlias,
       color: active ? colors.primaryContainer : null,
@@ -157,16 +160,32 @@ class _SessionExerciseListState extends State<SessionExerciseList> {
     if (open) _revealPanelAfterLayout();
   }
 
-  /// Scrolls the list so that `Fatto` of the expanded card is on screen.
+  /// Scrolls the list so that the expanded card and its `Fatto` are on
+  /// screen. When the expanded card above collapses, the content moves up,
+  /// so the new card can end above the top edge as well as below the bottom.
   void _revealPanelAfterLayout() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final panel = _panelKey.currentContext;
-      if (panel == null || !panel.mounted) return;
-      Scrollable.ensureVisible(
-        panel,
-        duration: kThemeAnimationDuration,
-        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await _ensureVisible(
+        _expandedCardKey,
+        ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+      );
+      await _ensureVisible(
+        _panelKey,
+        ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
       );
     });
+  }
+
+  Future<void> _ensureVisible(
+    GlobalKey key,
+    ScrollPositionAlignmentPolicy policy,
+  ) async {
+    final target = key.currentContext;
+    if (target == null || !target.mounted) return;
+    await Scrollable.ensureVisible(
+      target,
+      duration: kThemeAnimationDuration,
+      alignmentPolicy: policy,
+    );
   }
 }

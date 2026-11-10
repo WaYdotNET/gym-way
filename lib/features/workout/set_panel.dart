@@ -246,7 +246,7 @@ class _SetEntryRowState extends State<_SetEntryRow> {
   /// Disabled while the set is saved, so a second tap cannot log it twice.
   Widget _doneButton(BuildContext context) {
     return FilledButton.icon(
-      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
       onPressed: _saving ? null : _submit,
       icon: _saving
           ? const SizedBox.square(

@@ -141,6 +141,34 @@ void main() {
   /// `TabBarView`, which is a `PageView` too, so the outermost one is it.
   Finder exercisePager() => find.byType(PageView).first;
 
+  /// Scrolls the workout list or grid until [exercise] is on screen. The
+  /// cards are tall, so the later ones are not built before the scroll.
+  Future<void> scrollToExercise(WidgetTester tester, String exercise) async {
+    await tester.scrollUntilVisible(
+      find.text(exercise),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await settle(tester);
+  }
+
+  /// Opens the Descrizione tab and scrolls it until [text] is on screen.
+  /// The movement images come first, so the text can be below the fold.
+  Future<void> showInDescription(WidgetTester tester, String text) async {
+    await tester.tap(find.text('Descrizione'));
+    await settle(tester);
+    await tester.scrollUntilVisible(
+      find.textContaining(text),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(TabBarView),
+            matching: find.byType(Scrollable),
+          )
+          .last,
+    );
+  }
+
   /// Taps `Inizia` in the card of Giorno 1. Once Giorno 1 is done it is no
   /// longer the next day, so its card sits further down the home.
   Future<void> startGiorno1(WidgetTester tester, WorkoutLayout layout) async {
@@ -242,8 +270,7 @@ void main() {
 
     // The description lives in its own tab, out of the way of the set input.
     expect(find.textContaining('schienale'), findsNothing);
-    await tester.tap(find.text('Descrizione'));
-    await settle(tester);
+    await showInDescription(tester, 'schienale');
     expect(find.textContaining('schienale'), findsOneWidget);
     await tester.tap(find.text('Serie'));
     await settle(tester);
@@ -251,7 +278,14 @@ void main() {
     expect(find.widgetWithText(TextField, '10'), findsOneWidget);
 
     await tapDone(tester);
-    expect(find.text('1 · 30 kg × 10'), findsOneWidget);
+    final loggedSet = find.ancestor(
+      of: find.byIcon(Icons.check_circle),
+      matching: find.byType(InkWell),
+    );
+    expect(
+      find.descendant(of: loggedSet, matching: find.text('30 kg × 10')),
+      findsOneWidget,
+    );
 
     await tester.drag(exercisePager(), const Offset(-600, 0));
     await settle(tester);
@@ -616,8 +650,7 @@ void main() {
 
     await tester.pump(const Duration(seconds: 5));
     await settle(tester);
-    await tester.ensureVisible(find.text('Shoulder press'));
-    await settle(tester);
+    await scrollToExercise(tester, 'Shoulder press');
     await tester.tap(find.text('Shoulder press'));
     await settle(tester);
 
@@ -725,8 +758,7 @@ void main() {
     tester,
   ) async {
     await startGiorno1(tester, WorkoutLayout.list);
-    await tester.ensureVisible(find.text('Shoulder press'));
-    await settle(tester);
+    await scrollToExercise(tester, 'Shoulder press');
     await tester.tap(find.text('Shoulder press'));
     await settle(tester);
     await tester.tap(find.byType(BackButton));
@@ -978,14 +1010,16 @@ void main() {
     await tester.pumpWidget(buildApp());
     await settle(tester);
 
-    final giorno2 = find.widgetWithText(
-      Card,
-      'Giorno 2 — Schiena, Bicipiti, Addominali',
-    );
-    expect(find.text('Prossimo'), findsOneWidget);
+    // The next day is the hero card under `Prossimo allenamento`: its title
+    // is the bare day name, while the other days show `name — focus`.
+    expect(find.text('Prossimo allenamento'), findsOneWidget);
+    final giorno2 = find.text('Giorno 2');
+    expect(giorno2, findsOneWidget);
+    final giorno1 = find.textContaining('Giorno 1');
+    await tester.scrollUntilVisible(giorno1, 100);
     expect(
-      find.descendant(of: giorno2, matching: find.text('Prossimo')),
-      findsOneWidget,
+      tester.getTopLeft(giorno2).dy,
+      lessThan(tester.getTopLeft(giorno1).dy),
     );
     await unmount(tester);
   });
@@ -1039,8 +1073,7 @@ void main() {
       'allenamento below the set panel', (tester) async {
     await startGiorno1(tester, WorkoutLayout.cards);
     await whileAppRuns(tester, completeOpenWorkout);
-    await tester.ensureVisible(find.text(lastExercise));
-    await settle(tester);
+    await scrollToExercise(tester, lastExercise);
 
     await tester.tap(find.text(lastExercise));
     await settle(tester);
