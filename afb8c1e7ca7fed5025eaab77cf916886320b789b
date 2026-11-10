@@ -1,0 +1,57 @@
+{
+  "schema_version": "ai-attribution/1.2.0",
+  "base_commit_sha": "1ec701b558465a421d2dc455f5b4434fcb6e4206",
+  "sessions": {
+    "01a1ba47-7947-7675-9e53-50e8448893cd": {
+      "agent": {
+        "tool": "omp",
+        "model": "anthropic/claude-opus-5-5"
+      },
+      "human_author": "Carlo Bertini \u003cwaydotnet@gmail.com\u003e"
+    }
+  },
+  "files": {
+    "lib/theme/app_theme.dart": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::00c1938b1023": [
+        "5-7",
+        "18-19"
+      ],
+      "01a1ba47-7947-7675-9e53-50e8448893cd::9cdcec12592f": [
+        "90-91",
+        93
+      ]
+    },
+    "lib/theme/muscle_colors.dart": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::7b42c6585696": [
+        "21-26"
+      ]
+    }
+  },
+  "deletions": {
+    "lib/theme/app_theme.dart": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::00c1938b1023": {
+        "total": 5
+      },
+      "01a1ba47-7947-7675-9e53-50e8448893cd::9cdcec12592f": {
+        "total": 1
+      }
+    },
+    "lib/theme/muscle_colors.dart": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::7b42c6585696": {
+        "total": 6,
+        "human": 1
+      }
+    }
+  },
+  "turns": {
+    "01a1ba47-7947-7675-9e53-50e8448893cd::00c1938b1023": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1ba47-7947-7675-9e53-50e8448893cd::7b42c6585696": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1ba47-7947-7675-9e53-50e8448893cd::9cdcec12592f": {
+      "model": "anthropic/claude-opus-5-5"
+    }
+  }
+}
