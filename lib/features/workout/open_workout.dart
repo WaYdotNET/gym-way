@@ -14,8 +14,8 @@ Future<void> openWorkout(BuildContext context, int sessionId) =>
       ),
     );
 
-/// `⏱ Recupero 00:59 · Chest press` while a rest of [session] runs, else
-/// `null`.
+/// `⏱ Recupero 00:59 · Chest press` while a rest of [session] runs, the
+/// paused text with a pause icon while it is paused, else `null`.
 Widget? restLine(
   BuildContext context,
   WorkoutSession session,
@@ -23,13 +23,14 @@ Widget? restLine(
   Duration left,
 ) {
   if (rest == null || rest.sessionId != session.id) return null;
-  final text = context.l10n.workoutRestLeft(
-    formatCountdown(left),
-    rest.exerciseName,
-  );
+  final l10n = context.l10n;
+  final time = formatCountdown(left);
+  final text = rest.isPaused
+      ? l10n.workoutRestPausedLeft(time, rest.exerciseName)
+      : l10n.workoutRestLeft(time, rest.exerciseName);
   return Row(
     children: [
-      const Icon(Icons.timer_outlined, size: 18),
+      Icon(rest.isPaused ? Icons.pause : Icons.timer_outlined, size: 18),
       const SizedBox(width: 4),
       Flexible(child: Text(text, overflow: TextOverflow.ellipsis)),
     ],

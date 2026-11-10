@@ -1,7 +1,12 @@
-// Writes assets/muscles/muscle_<key>.svg and muscle_<key>_female.svg from
-// the MuscleMap body diagrams (https://github.com/Jsplice/MuscleMap, MIT).
-// Each map shows the front and the back of the body side by side, with the
-// muscles of one catalog muscle group in the color of its badge.
+// Writes the muscle maps of assets/muscles from the MuscleMap body diagrams
+// (https://github.com/Jsplice/MuscleMap, MIT). Each map shows the front and
+// the back of the body side by side:
+// - muscle_body.svg and muscle_body_female.svg: the grey body, every muscle
+//   in the neutral fill.
+// - muscle_<key>.svg and muscle_<key>_female.svg: only the muscles of one
+//   catalog muscle group, in the color of its badge, on a transparent
+//   background. The app draws them on top of the body.
+// All the files have the same viewBox and transforms, so the layers align.
 //
 // Usage:
 //   git clone --depth 1 https://github.com/Jsplice/MuscleMap /tmp/MuscleMap
@@ -102,27 +107,33 @@ function mirrored(path: { d: string; side: string }, id: string, centerX: number
   return `${left}<use href="#${id}" transform="matrix(-1 0 0 1 ${2 * centerX} 0)"/>`;
 }
 
-function figure(diagram: BodyDiagram, view: View, wanted: string[], color: string): string {
+/** The body outline plus every muscle in the neutral fill. */
+function bodyFigure(diagram: BodyDiagram, view: View): string {
   const prefix = view === "FRONT" ? "f" : "b";
   const body = `fill="${BODY_FILL}" stroke="${BODY_STROKE}" stroke-width="3"`;
+  const muscle = `fill="${MUSCLE_FILL}" stroke="${MUSCLE_STROKE}" stroke-width="1.5"`;
   const outline = diagram.outline
     .map((p, i) => mirrored(p, `${prefix}o${i}`, diagram.centerX, body))
     .join("");
   const muscles = diagram.muscles
-    .map((p, i) => {
-      const on = isHighlighted(p.group, view, wanted);
-      const style = on
-        ? `fill="${color}" stroke="${color}" stroke-width="2"`
-        : `fill="${MUSCLE_FILL}" stroke="${MUSCLE_STROKE}" stroke-width="1.5"`;
-      return mirrored(p, `${prefix}m${i}`, diagram.centerX, style);
-    })
+    .map((p, i) => mirrored(p, `${prefix}m${i}`, diagram.centerX, muscle))
     .join("");
   return outline + muscles;
 }
 
-function svg(front: BodyDiagram, back: BodyDiagram, key: string): string {
-  const wanted = GROUPS[key];
+/** Only the muscles of [key], in its color. */
+function overlayFigure(diagram: BodyDiagram, view: View, key: string): string {
+  const prefix = view === "FRONT" ? "f" : "b";
   const color = COLORS[key];
+  const style = `fill="${color}" stroke="${color}" stroke-width="2"`;
+  return diagram.muscles
+    .map((p, i) => ({ p, i }))
+    .filter(({ p }) => isHighlighted(p.group, view, GROUPS[key]))
+    .map(({ p, i }) => mirrored(p, `${prefix}m${i}`, diagram.centerX, style))
+    .join("");
+}
+
+function svg(front: string, back: string): string {
   const scale = ((SIZE - 2 * GAP) / CROP.height).toFixed(4);
   const figureWidth = CROP.width * Number(scale);
   const left = Math.round((SIZE - 2 * figureWidth - GAP) / 2);
@@ -131,10 +142,15 @@ function svg(front: BodyDiagram, back: BodyDiagram, key: string): string {
     `translate(${x} ${GAP}) scale(${scale}) translate(${-CROP.x} ${-CROP.y})`;
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SIZE} ${SIZE}">`,
-    `<g transform="${place(left)}">${figure(front, "FRONT", wanted, color)}</g>`,
-    `<g transform="${place(right)}">${figure(back, "BACK", wanted, color)}</g>`,
+    `<g transform="${place(left)}">${front}</g>`,
+    `<g transform="${place(right)}">${back}</g>`,
     `</svg>`,
   ].join("");
+}
+
+function write(path: string, content: string): void {
+  writeFileSync(path, content);
+  console.log(path);
 }
 
 async function diagram(repo: string, name: string): Promise<BodyDiagram> {
@@ -154,10 +170,15 @@ async function main(): Promise<void> {
   for (const body of bodies) {
     const front = await diagram(repo, body.front);
     const back = await diagram(repo, body.back);
+    write(
+      `assets/muscles/muscle_body${body.suffix}.svg`,
+      svg(bodyFigure(front, "FRONT"), bodyFigure(back, "BACK")),
+    );
     for (const key of Object.keys(GROUPS)) {
-      const out = `assets/muscles/muscle_${key}${body.suffix}.svg`;
-      writeFileSync(out, svg(front, back, key));
-      console.log(out);
+      write(
+        `assets/muscles/muscle_${key}${body.suffix}.svg`,
+        svg(overlayFigure(front, "FRONT", key), overlayFigure(back, "BACK", key)),
+      );
     }
   }
 }

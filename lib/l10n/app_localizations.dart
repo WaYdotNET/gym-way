@@ -1215,6 +1215,12 @@ abstract class AppLocalizations {
   /// **'Principale'**
   String get exerciseMusclePrimary;
 
+  /// Legend label of the secondary muscles in the Muscoli tab.
+  ///
+  /// In it, this message translates to:
+  /// **'Secondari'**
+  String get exerciseMuscleSecondary;
+
   /// No description provided for @exerciseSectionExecution.
   ///
   /// In it, this message translates to:
@@ -1256,6 +1262,30 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Recupero'**
   String get workoutRestLabel;
+
+  /// Tooltip of the button of the rest timer bar that pauses the running rest.
+  ///
+  /// In it, this message translates to:
+  /// **'Pausa recupero'**
+  String get workoutPauseRest;
+
+  /// Tooltip of the button of the rest timer bar that restarts the paused rest.
+  ///
+  /// In it, this message translates to:
+  /// **'Riprendi recupero'**
+  String get workoutResumeRest;
+
+  /// Label above the frozen countdown of the rest timer bar while the rest is paused.
+  ///
+  /// In it, this message translates to:
+  /// **'In pausa'**
+  String get workoutRestPaused;
+
+  /// Paused rest outside the workout screen: frozen time left and the exercise of the rest.
+  ///
+  /// In it, this message translates to:
+  /// **'Recupero in pausa {time} · {exercise}'**
+  String workoutRestPausedLeft(String time, String exercise);
 }
 
 class _AppLocalizationsDelegate

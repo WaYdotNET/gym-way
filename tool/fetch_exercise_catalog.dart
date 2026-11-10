@@ -48,11 +48,20 @@ Future<void> _writeCatalog(List<Map<String, dynamic>> entries) async {
         'id': e['id'],
         'name': e['name'],
         'muscle': (e['primaryMuscles'] as List).first,
+        'secondary': _secondaryMuscles(e),
         'equipment': e['equipment'],
         'description': (e['instructions'] as List).join('\n'),
       },
   ];
   await File(_catalogFile).writeAsString(jsonEncode(compact));
+}
+
+/// The secondary muscle keys of [entry] in source order, once each and
+/// without the primary muscle.
+List<String> _secondaryMuscles(Map<String, dynamic> entry) {
+  final primary = (entry['primaryMuscles'] as List).first;
+  final secondary = (entry['secondaryMuscles'] as List).cast<String>();
+  return secondary.where((m) => m != primary).toSet().toList();
 }
 
 /// Downloads the start and end images of every entry with [_concurrency]

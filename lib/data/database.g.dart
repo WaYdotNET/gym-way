@@ -88,6 +88,17 @@ class $ExercisesTable extends Exercises
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _secondaryMusclesMeta = const VerificationMeta(
+    'secondaryMuscles',
+  );
+  @override
+  late final GeneratedColumn<String> secondaryMuscles = GeneratedColumn<String>(
+    'secondary_muscles',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -97,6 +108,7 @@ class $ExercisesTable extends Exercises
     equipment,
     photoFile,
     description,
+    secondaryMuscles,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -157,6 +169,15 @@ class $ExercisesTable extends Exercises
         ),
       );
     }
+    if (data.containsKey('secondary_muscles')) {
+      context.handle(
+        _secondaryMusclesMeta,
+        secondaryMuscles.isAcceptableOrUnknown(
+          data['secondary_muscles']!,
+          _secondaryMusclesMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -194,6 +215,10 @@ class $ExercisesTable extends Exercises
         DriftSqlType.string,
         data['${effectivePrefix}description'],
       ),
+      secondaryMuscles: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}secondary_muscles'],
+      ),
     );
   }
 
@@ -225,6 +250,12 @@ class Exercise extends DataClass implements Insertable<Exercise> {
   /// from the catalog. An empty string is a description that the user
   /// cleared, and the app keeps it empty.
   final String? description;
+
+  /// free-exercise-db keys of the secondary muscles, joined by
+  /// [muscleKeySeparator]. Read it with [ExerciseMuscles.secondaryMuscleKeys].
+  /// Null means "never set", so the app can fill it from the catalog. An
+  /// empty string means no secondary muscles.
+  final String? secondaryMuscles;
   const Exercise({
     required this.id,
     required this.name,
@@ -233,6 +264,7 @@ class Exercise extends DataClass implements Insertable<Exercise> {
     this.equipment,
     this.photoFile,
     this.description,
+    this.secondaryMuscles,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -253,6 +285,9 @@ class Exercise extends DataClass implements Insertable<Exercise> {
     }
     if (!nullToAbsent || description != null) {
       map['description'] = Variable<String>(description);
+    }
+    if (!nullToAbsent || secondaryMuscles != null) {
+      map['secondary_muscles'] = Variable<String>(secondaryMuscles);
     }
     return map;
   }
@@ -276,6 +311,9 @@ class Exercise extends DataClass implements Insertable<Exercise> {
       description: description == null && nullToAbsent
           ? const Value.absent()
           : Value(description),
+      secondaryMuscles: secondaryMuscles == null && nullToAbsent
+          ? const Value.absent()
+          : Value(secondaryMuscles),
     );
   }
 
@@ -292,6 +330,7 @@ class Exercise extends DataClass implements Insertable<Exercise> {
       equipment: serializer.fromJson<String?>(json['equipment']),
       photoFile: serializer.fromJson<String?>(json['photoFile']),
       description: serializer.fromJson<String?>(json['description']),
+      secondaryMuscles: serializer.fromJson<String?>(json['secondaryMuscles']),
     );
   }
   @override
@@ -305,6 +344,7 @@ class Exercise extends DataClass implements Insertable<Exercise> {
       'equipment': serializer.toJson<String?>(equipment),
       'photoFile': serializer.toJson<String?>(photoFile),
       'description': serializer.toJson<String?>(description),
+      'secondaryMuscles': serializer.toJson<String?>(secondaryMuscles),
     };
   }
 
@@ -316,6 +356,7 @@ class Exercise extends DataClass implements Insertable<Exercise> {
     Value<String?> equipment = const Value.absent(),
     Value<String?> photoFile = const Value.absent(),
     Value<String?> description = const Value.absent(),
+    Value<String?> secondaryMuscles = const Value.absent(),
   }) => Exercise(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -326,6 +367,9 @@ class Exercise extends DataClass implements Insertable<Exercise> {
     equipment: equipment.present ? equipment.value : this.equipment,
     photoFile: photoFile.present ? photoFile.value : this.photoFile,
     description: description.present ? description.value : this.description,
+    secondaryMuscles: secondaryMuscles.present
+        ? secondaryMuscles.value
+        : this.secondaryMuscles,
   );
   Exercise copyWithCompanion(ExercisesCompanion data) {
     return Exercise(
@@ -340,6 +384,9 @@ class Exercise extends DataClass implements Insertable<Exercise> {
       description: data.description.present
           ? data.description.value
           : this.description,
+      secondaryMuscles: data.secondaryMuscles.present
+          ? data.secondaryMuscles.value
+          : this.secondaryMuscles,
     );
   }
 
@@ -352,7 +399,8 @@ class Exercise extends DataClass implements Insertable<Exercise> {
           ..write('primaryMuscle: $primaryMuscle, ')
           ..write('equipment: $equipment, ')
           ..write('photoFile: $photoFile, ')
-          ..write('description: $description')
+          ..write('description: $description, ')
+          ..write('secondaryMuscles: $secondaryMuscles')
           ..write(')'))
         .toString();
   }
@@ -366,6 +414,7 @@ class Exercise extends DataClass implements Insertable<Exercise> {
     equipment,
     photoFile,
     description,
+    secondaryMuscles,
   );
   @override
   bool operator ==(Object other) =>
@@ -377,7 +426,8 @@ class Exercise extends DataClass implements Insertable<Exercise> {
           other.primaryMuscle == this.primaryMuscle &&
           other.equipment == this.equipment &&
           other.photoFile == this.photoFile &&
-          other.description == this.description);
+          other.description == this.description &&
+          other.secondaryMuscles == this.secondaryMuscles);
 }
 
 class ExercisesCompanion extends UpdateCompanion<Exercise> {
@@ -388,6 +438,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
   final Value<String?> equipment;
   final Value<String?> photoFile;
   final Value<String?> description;
+  final Value<String?> secondaryMuscles;
   const ExercisesCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
@@ -396,6 +447,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     this.equipment = const Value.absent(),
     this.photoFile = const Value.absent(),
     this.description = const Value.absent(),
+    this.secondaryMuscles = const Value.absent(),
   });
   ExercisesCompanion.insert({
     this.id = const Value.absent(),
@@ -405,6 +457,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     this.equipment = const Value.absent(),
     this.photoFile = const Value.absent(),
     this.description = const Value.absent(),
+    this.secondaryMuscles = const Value.absent(),
   }) : name = Value(name);
   static Insertable<Exercise> custom({
     Expression<int>? id,
@@ -414,6 +467,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     Expression<String>? equipment,
     Expression<String>? photoFile,
     Expression<String>? description,
+    Expression<String>? secondaryMuscles,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -423,6 +477,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
       if (equipment != null) 'equipment': equipment,
       if (photoFile != null) 'photo_file': photoFile,
       if (description != null) 'description': description,
+      if (secondaryMuscles != null) 'secondary_muscles': secondaryMuscles,
     });
   }
 
@@ -434,6 +489,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     Value<String?>? equipment,
     Value<String?>? photoFile,
     Value<String?>? description,
+    Value<String?>? secondaryMuscles,
   }) {
     return ExercisesCompanion(
       id: id ?? this.id,
@@ -443,6 +499,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
       equipment: equipment ?? this.equipment,
       photoFile: photoFile ?? this.photoFile,
       description: description ?? this.description,
+      secondaryMuscles: secondaryMuscles ?? this.secondaryMuscles,
     );
   }
 
@@ -470,6 +527,9 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     if (description.present) {
       map['description'] = Variable<String>(description.value);
     }
+    if (secondaryMuscles.present) {
+      map['secondary_muscles'] = Variable<String>(secondaryMuscles.value);
+    }
     return map;
   }
 
@@ -482,7 +542,8 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
           ..write('primaryMuscle: $primaryMuscle, ')
           ..write('equipment: $equipment, ')
           ..write('photoFile: $photoFile, ')
-          ..write('description: $description')
+          ..write('description: $description, ')
+          ..write('secondaryMuscles: $secondaryMuscles')
           ..write(')'))
         .toString();
   }
@@ -3440,6 +3501,7 @@ typedef $$ExercisesTableCreateCompanionBuilder = ExercisesCompanion Function({
   Value<String?> equipment,
   Value<String?> photoFile,
   Value<String?> description,
+  Value<String?> secondaryMuscles,
 });
 typedef $$ExercisesTableUpdateCompanionBuilder = ExercisesCompanion Function({
   Value<int> id,
@@ -3449,6 +3511,7 @@ typedef $$ExercisesTableUpdateCompanionBuilder = ExercisesCompanion Function({
   Value<String?> equipment,
   Value<String?> photoFile,
   Value<String?> description,
+  Value<String?> secondaryMuscles,
 });
 
 final class $$ExercisesTableReferences
@@ -3535,6 +3598,11 @@ class $$ExercisesTableFilterComposer
 
   ColumnFilters<String> get description => $composableBuilder(
     column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get secondaryMuscles => $composableBuilder(
+    column: $table.secondaryMuscles,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3632,6 +3700,11 @@ class $$ExercisesTableOrderingComposer
     column: $table.description,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get secondaryMuscles => $composableBuilder(
+    column: $table.secondaryMuscles,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ExercisesTableAnnotationComposer
@@ -3665,6 +3738,11 @@ class $$ExercisesTableAnnotationComposer
 
   GeneratedColumn<String> get description => $composableBuilder(
     column: $table.description,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get secondaryMuscles => $composableBuilder(
+    column: $table.secondaryMuscles,
     builder: (column) => column,
   );
 
@@ -3757,6 +3835,7 @@ class $$ExercisesTableTableManager
                 Value<String?> equipment = const Value.absent(),
                 Value<String?> photoFile = const Value.absent(),
                 Value<String?> description = const Value.absent(),
+                Value<String?> secondaryMuscles = const Value.absent(),
               }) => ExercisesCompanion(
                 id: id,
                 name: name,
@@ -3765,6 +3844,7 @@ class $$ExercisesTableTableManager
                 equipment: equipment,
                 photoFile: photoFile,
                 description: description,
+                secondaryMuscles: secondaryMuscles,
               ),
           createCompanionCallback:
               ({
@@ -3775,6 +3855,7 @@ class $$ExercisesTableTableManager
                 Value<String?> equipment = const Value.absent(),
                 Value<String?> photoFile = const Value.absent(),
                 Value<String?> description = const Value.absent(),
+                Value<String?> secondaryMuscles = const Value.absent(),
               }) => ExercisesCompanion.insert(
                 id: id,
                 name: name,
@@ -3783,6 +3864,7 @@ class $$ExercisesTableTableManager
                 equipment: equipment,
                 photoFile: photoFile,
                 description: description,
+                secondaryMuscles: secondaryMuscles,
               ),
           withReferenceMapper: (p0) => p0
               .map(

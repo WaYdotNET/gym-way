@@ -5,7 +5,8 @@ import 'package:flutter/foundation.dart';
 
 import 'rest_alarm.dart';
 
-/// One running rest, started by a logged set.
+/// One rest, started by a logged set. It runs until [endsAt], or it stands
+/// still with [pausedLeft] to run.
 @immutable
 class RestState {
   const RestState({
@@ -14,14 +15,45 @@ class RestState {
     required this.exerciseName,
     required this.endsAt,
     required this.totalSeconds,
+    this.pausedLeft,
   });
 
   final int sessionId;
   final int sessionExerciseId;
   final String exerciseName;
+
+  /// The end of the rest while it runs. A paused rest ignores it.
   final DateTime endsAt;
   final int totalSeconds;
+
+  /// The time left when the user paused the rest, or `null` while it runs.
+  final Duration? pausedLeft;
+
+  bool get isPaused => pausedLeft != null;
+
+  /// This rest, stopped with [left] still to run.
+  RestState pausedWith(Duration left) => RestState(
+    sessionId: sessionId,
+    sessionExerciseId: sessionExerciseId,
+    exerciseName: exerciseName,
+    endsAt: endsAt,
+    totalSeconds: totalSeconds,
+    pausedLeft: left,
+  );
+
+  /// This rest, running until [end].
+  RestState runningUntil(DateTime end) => RestState(
+    sessionId: sessionId,
+    sessionExerciseId: sessionExerciseId,
+    exerciseName: exerciseName,
+    endsAt: end,
+    totalSeconds: totalSeconds,
+  );
 }
+
+/// The texts and the alert kind of the alarm of a rest, kept to schedule
+/// the alarm again when a paused rest restarts.
+typedef _AlarmSetup = ({RestAlarmText text, bool sound, bool vibration});
 
 /// The rest countdown of the app. It lives above every screen, so a rest
 /// goes on when the user leaves the workout or the app goes to background.
@@ -38,15 +70,19 @@ class RestTimer extends ChangeNotifier {
   final DateTime Function() _now;
   Timer? _end;
   RestState? _rest;
+  _AlarmSetup? _alarmSetup;
   bool _permissionAsked = false;
 
-  /// The running rest, or `null`.
+  /// The running or paused rest, or `null`.
   RestState? get rest => _rest;
 
-  /// The time left of the running rest; zero when no rest runs.
+  /// The time left of the rest: frozen while it is paused, zero when no rest
+  /// runs.
   Duration get left {
     final rest = _rest;
     if (rest == null) return Duration.zero;
+    final paused = rest.pausedLeft;
+    if (paused != null) return paused;
     final left = rest.endsAt.difference(_now());
     return left.isNegative ? Duration.zero : left;
   }
@@ -70,7 +106,33 @@ class RestTimer extends ChangeNotifier {
       totalSeconds: seconds,
     );
     _rest = rest;
-    unawaited(_alarm.schedule(rest.endsAt, alarm, sound: sound, vibration: vibration));
+    _alarmSetup = (text: alarm, sound: sound, vibration: vibration);
+    _scheduleAlarm(rest.endsAt);
+    _schedule();
+    notifyListeners();
+  }
+
+  /// Stops the countdown of the running rest at its time left and removes
+  /// its alarm. A paused or ended rest stays as it is.
+  void pause() {
+    final rest = _rest;
+    final left = this.left;
+    if (rest == null || rest.isPaused || left == Duration.zero) return;
+    _end?.cancel();
+    _rest = rest.pausedWith(left);
+    unawaited(_alarm.cancel());
+    notifyListeners();
+  }
+
+  /// Restarts a paused rest from its time left and schedules its alarm at
+  /// the new end.
+  void resume() {
+    final rest = _rest;
+    final left = rest?.pausedLeft;
+    if (rest == null || left == null) return;
+    final running = rest.runningUntil(_now().add(left));
+    _rest = running;
+    _scheduleAlarm(running.endsAt);
     _schedule();
     notifyListeners();
   }
@@ -101,12 +163,27 @@ class RestTimer extends ChangeNotifier {
   /// The [Timer] uses a clock that stops while the phone sleeps, so after a
   /// resume the end time is checked again against the wall clock.
   void resync() {
-    if (_rest != null) _schedule();
+    final rest = _rest;
+    if (rest == null || rest.isPaused) return;
+    _schedule();
   }
 
   void _schedule() {
     _end?.cancel();
     _end = Timer(left, _finish);
+  }
+
+  void _scheduleAlarm(DateTime at) {
+    final setup = _alarmSetup;
+    if (setup == null) return;
+    unawaited(
+      _alarm.schedule(
+        at,
+        setup.text,
+        sound: setup.sound,
+        vibration: setup.vibration,
+      ),
+    );
   }
 
   /// The alarm rings by itself at the end, so it stays scheduled.

@@ -48,6 +48,10 @@ Future<void> main() async {
     db,
     loadCatalog: () => rootBundle.loadString(catalogAsset),
   );
+  await fillMissingSecondaryMuscles(
+    db,
+    loadCatalog: () => rootBundle.loadString(catalogAsset),
+  );
   final restAlarm = await DeviceRestAlarm.create();
   runApp(
     AppScope(

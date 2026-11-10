@@ -32,9 +32,15 @@ String muscleLabel(AppLocalizations l10n, String? muscle) =>
 String equipmentLabel(AppLocalizations l10n, String? equipment) =>
     l10n.equipmentName(_selectKey(equipment ?? 'other'));
 
-/// Front and back body map of a catalog muscle on [figure], written by
-/// `tool/render_muscle_maps.ts`.
-String muscleMapAsset(String muscle, BodyFigure figure) {
-  final suffix = figure == BodyFigure.female ? '_female' : '';
-  return 'assets/muscles/muscle_${_selectKey(muscle)}$suffix.svg';
-}
+/// Front and back body map with only the muscles of a catalog [muscle] on
+/// [figure], over a transparent background. It goes on top of
+/// [muscleBodyAsset]. `tool/render_muscle_maps.ts` writes both.
+String muscleMapAsset(String muscle, BodyFigure figure) =>
+    'assets/muscles/muscle_${_selectKey(muscle)}${_figureSuffix(figure)}.svg';
+
+/// Front and back grey body of [figure], every muscle in the neutral fill.
+String muscleBodyAsset(BodyFigure figure) =>
+    'assets/muscles/muscle_body${_figureSuffix(figure)}.svg';
+
+String _figureSuffix(BodyFigure figure) =>
+    figure == BodyFigure.female ? '_female' : '';

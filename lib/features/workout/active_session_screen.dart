@@ -108,7 +108,7 @@ class _ActiveSessionScreenState extends State<ActiveSessionScreen> {
           RestCountdown(
             builder: (context, rest, left) =>
                 _showsRestInAppBar(layout, exercises, rest)
-                ? _appBarCountdown(context, left)
+                ? _appBarCountdown(context, rest!, left)
                 : const SizedBox.shrink(),
           ),
           _layoutToggle(context, layout),
@@ -250,15 +250,12 @@ class _ActiveSessionScreenState extends State<ActiveSessionScreen> {
     });
   }
 
+  /// The set panel hides its rest slot while this exercise rests, and shows
+  /// the rest timer bar instead.
   Widget _panel(BuildContext context, SessionExerciseWithSets exercise) {
     return SetPanel(
       exercise: exercise,
-      rest: RestCountdown(
-        builder: (context, rest, left) =>
-            rest?.sessionExerciseId == exercise.target.id
-            ? _panelCountdown(context, rest!, left)
-            : _restTime(context, exercise),
-      ),
+      rest: _restTime(context, exercise),
       onLogged: _onSetLogged,
     );
   }
@@ -312,45 +309,11 @@ class _ActiveSessionScreenState extends State<ActiveSessionScreen> {
     await sessions.updateRestSeconds(target.id, choice.seconds);
   }
 
-  /// A tap skips the rest.
-  Widget _panelCountdown(BuildContext context, RestState rest, Duration left) {
-    final theme = Theme.of(context);
-    final style = theme.textTheme.titleLarge?.copyWith(
-      color: theme.colorScheme.primary,
-      fontWeight: FontWeight.bold,
-    );
-    final total = rest.totalSeconds * Duration.millisecondsPerSecond;
-    return Tooltip(
-      message: context.l10n.workoutSkipRest,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(8),
-        onTap: _restTimer.skip,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SizedBox.square(
-                dimension: 24,
-                child: CircularProgressIndicator(
-                  value: total == 0 ? 0 : left.inMilliseconds / total,
-                  strokeWidth: 3,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(formatCountdown(left), style: style),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   /// The countdown while no set panel of the resting exercise is on screen.
-  /// A tap skips the rest.
-  Widget _appBarCountdown(BuildContext context, Duration left) {
+  /// A tap skips the rest. A paused rest shows a pause icon.
+  Widget _appBarCountdown(BuildContext context, RestState rest, Duration left) {
     return ActionChip(
-      avatar: const Icon(Icons.timer_outlined),
+      avatar: Icon(rest.isPaused ? Icons.pause : Icons.timer_outlined),
       label: Text(formatCountdown(left)),
       tooltip: context.l10n.workoutSkipRest,
       onPressed: _restTimer.skip,

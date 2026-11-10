@@ -17,8 +17,12 @@ you can add a language with one more ARB file.
 ## Exercise catalog
 
 The exercise catalog and its thumbnails come from
-[free-exercise-db](https://github.com/yuhonas/free-exercise-db) (Unlicense,
-public domain). The files are in `assets/`. To refresh them, run:
+[free-exercise-db](https://github.com/yuhonas/free-exercise-db). The catalog
+data is under the Unlicense. The images are not: the upstream project
+[wrkout/exercises.json](https://github.com/wrkout/exercises.json) states that
+they were collected from the internet and that their copyright is unknown.
+Replace them before any commercial use. The files are in `assets/`. To
+refresh them, run:
 
 ```sh
 dart run tool/fetch_exercise_catalog.dart

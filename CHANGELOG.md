@@ -12,8 +12,10 @@ this file.
 
 ### Changed
 
-- New "Minimal" interface on Material 3, with a blue primary color and a
-  color for each muscle group. Every exercise shows a muscle group badge.
+- New "Minimal" interface on Material 3, with the blue of the logo as the
+  primary color and a different color for each muscle group. Every exercise
+  shows a muscle group badge.
+- The app name is `GymWay`.
 - Home shows the active plan, the next day and one primary button
   `Inizia` / `Riprendi`, with the last workouts below.
 - The workout list shows thumbnail, muscle badge, target and set progress
@@ -34,6 +36,8 @@ this file.
 
 - Theme setting: system, light or dark.
 - Body setting for the muscle maps: male or female.
+- Pause and resume for the rest timer. A paused rest keeps its time left
+  and does not ring.
 
 ### Fixed
 

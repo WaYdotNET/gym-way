@@ -701,6 +701,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get exerciseMusclePrimary => 'Principale';
 
   @override
+  String get exerciseMuscleSecondary => 'Secondari';
+
+  @override
   String get exerciseSectionExecution => 'Esecuzione';
 
   @override
@@ -724,4 +727,18 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get workoutRestLabel => 'Recupero';
+
+  @override
+  String get workoutPauseRest => 'Pausa recupero';
+
+  @override
+  String get workoutResumeRest => 'Riprendi recupero';
+
+  @override
+  String get workoutRestPaused => 'In pausa';
+
+  @override
+  String workoutRestPausedLeft(String time, String exercise) {
+    return 'Recupero in pausa $time · $exercise';
+  }
 }

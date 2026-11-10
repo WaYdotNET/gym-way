@@ -114,6 +114,84 @@ void main() {
     expect(missing, isEmpty);
   });
 
+  test('the bundled squat lists its secondary muscles', () async {
+    final json = await File(catalogAsset).readAsString();
+    final entries = (jsonDecode(json) as List).cast<Map<String, dynamic>>();
+
+    final squat = entries.singleWhere((e) => e['id'] == 'Barbell_Squat');
+
+    expect(squat['secondary'], [
+      'calves',
+      'glutes',
+      'hamstrings',
+      'lower back',
+    ]);
+  });
+
+  test('a new catalog entry is inserted with its secondary muscles', () async {
+    final json = jsonEncode([
+      {
+        'id': 'Pushups',
+        'name': 'Pushups',
+        'muscle': 'chest',
+        'secondary': ['shoulders', 'triceps'],
+      },
+    ]);
+
+    await insertCatalog(db, json);
+
+    final row = await _byName(db, 'Pushups');
+    expect(row?.secondaryMuscleKeys, ['shoulders', 'triceps']);
+  });
+
+  group('fillMissingSecondaryMuscles', () {
+    final catalogJson = jsonEncode([
+      {
+        'id': 'Leverage_Chest_Press',
+        'secondary': ['shoulders', 'triceps'],
+      },
+      {'id': 'Seated_Cable_Rows', 'secondary': <String>[]},
+    ]);
+
+    Future<String> loadCatalog() async => catalogJson;
+
+    test('sets the catalog keys on a seed exercise', () async {
+      await fillMissingSecondaryMuscles(db, loadCatalog: loadCatalog);
+
+      final row = await _byName(db, 'Chest press');
+      expect(row?.secondaryMuscleKeys, ['shoulders', 'triceps']);
+    });
+
+    test('stores an empty list as an empty value, not NULL', () async {
+      await fillMissingSecondaryMuscles(db, loadCatalog: loadCatalog);
+
+      expect((await _byName(db, 'Pulley'))?.secondaryMuscles, '');
+    });
+
+    test('keeps NULL on an exercise that the user creates', () async {
+      await PlanRepository(db).createExercise(name: 'Hip thrust');
+
+      await fillMissingSecondaryMuscles(db, loadCatalog: loadCatalog);
+
+      expect((await _byName(db, 'Hip thrust'))?.secondaryMuscles, isNull);
+    });
+
+    test('does not load the catalog again after a fill', () async {
+      await fillMissingSecondaryMuscles(db, loadCatalog: loadCatalog);
+      var loads = 0;
+
+      await fillMissingSecondaryMuscles(
+        db,
+        loadCatalog: () async {
+          loads++;
+          return catalogJson;
+        },
+      );
+
+      expect(loads, 0);
+    });
+  });
+
   group('fillMissingDescriptions', () {
     final catalogJson = _catalog([
       {'id': 'Leverage_Chest_Press', 'description': 'Sit down.'},

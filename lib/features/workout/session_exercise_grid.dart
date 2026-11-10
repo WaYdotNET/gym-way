@@ -105,6 +105,8 @@ class SessionExerciseGrid extends StatelessWidget {
     );
   }
 
+  /// The name takes the free space, so the badge row and the target line
+  /// sit at the same height in every card, with one or two name lines.
   Widget _details(BuildContext context, SessionExerciseWithSets item) {
     final textTheme = Theme.of(context).textTheme;
     return Padding(
@@ -112,11 +114,13 @@ class SessionExerciseGrid extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            item.exercise.name,
-            style: textTheme.titleSmall,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
+          Expanded(
+            child: Text(
+              item.exercise.name,
+              style: textTheme.titleSmall,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
           const SizedBox(height: 6),
           Row(
@@ -132,13 +136,11 @@ class SessionExerciseGrid extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 6),
-          Expanded(
-            child: Text(
-              exerciseTargetLine(context, item.target),
-              style: textTheme.bodySmall,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
+          Text(
+            exerciseTargetLine(context, item.target),
+            style: textTheme.bodySmall,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),

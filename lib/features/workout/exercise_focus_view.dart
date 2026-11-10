@@ -520,8 +520,13 @@ class _ExerciseImagesState extends State<_ExerciseImages> {
   }
 }
 
-/// The muscle map of the primary muscle at its own aspect ratio, with a
-/// textual legend below, so the color never carries the meaning alone.
+/// Opacity of the secondary muscles on the map and of their legend dots, so
+/// the primary muscle stands out.
+const _secondaryMuscleOpacity = 0.45;
+
+/// The body map with the primary muscle in full color and the secondary
+/// muscles faded, at its own aspect ratio, with a textual legend below, so
+/// the color never carries the meaning alone.
 class _MusclesTab extends StatelessWidget {
   const _MusclesTab(this.exercise);
 
@@ -531,6 +536,12 @@ class _MusclesTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final muscle = exercise.primaryMuscle;
     if (muscle == null) return const _MuscleMapMissing();
+    // The user can change the primary muscle to one of the catalog
+    // secondaries, and a muscle shows in one role only.
+    final secondary = [
+      for (final key in exercise.secondaryMuscleKeys)
+        if (key != muscle) key,
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -539,22 +550,59 @@ class _MusclesTab extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             child: ValueListenableBuilder<BodyFigure>(
               valueListenable: AppScope.of(context).settings.bodyFigure,
-              builder: (context, figure, _) => SvgPicture.asset(
-                muscleMapAsset(muscle, figure),
-                fit: BoxFit.contain,
-                errorBuilder: (context, error, stack) =>
-                    const _MuscleMapMissing(),
+              builder: (context, figure, _) => _MuscleMap(
+                figure: figure,
+                primary: muscle,
+                secondary: secondary,
               ),
             ),
           ),
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          child: _MuscleLegendCard(muscle),
+          child: _MuscleLegendCard(primary: muscle, secondary: secondary),
         ),
       ],
     );
   }
+}
+
+/// The grey body, the faded [secondary] overlays and the [primary] overlay
+/// on top. Every layer has the same viewBox, so the layers align.
+class _MuscleMap extends StatelessWidget {
+  const _MuscleMap({
+    required this.figure,
+    required this.primary,
+    required this.secondary,
+  });
+
+  final BodyFigure figure;
+  final String primary;
+  final List<String> secondary;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        SvgPicture.asset(
+          muscleBodyAsset(figure),
+          fit: BoxFit.contain,
+          errorBuilder: (context, error, stack) => const _MuscleMapMissing(),
+        ),
+        for (final muscle in secondary)
+          Opacity(opacity: _secondaryMuscleOpacity, child: _overlay(muscle)),
+        _overlay(primary),
+      ],
+    );
+  }
+
+  /// A muscle key without a map draws nothing, so the body stays visible.
+  Widget _overlay(String muscle) => SvgPicture.asset(
+    muscleMapAsset(muscle, figure),
+    fit: BoxFit.contain,
+    errorBuilder: (context, error, stack) => const SizedBox.shrink(),
+  );
 }
 
 class _MuscleMapMissing extends StatelessWidget {
@@ -585,45 +633,108 @@ class _MuscleMapMissing extends StatelessWidget {
   }
 }
 
-/// `Principale · Petto` with the color dot of the muscle.
+/// `Principale · Petto` with the color dot of the muscle, plus a
+/// `Secondari` row when the exercise has secondary muscles.
 class _MuscleLegendCard extends StatelessWidget {
-  const _MuscleLegendCard(this.muscle);
+  const _MuscleLegendCard({required this.primary, required this.secondary});
 
-  final String muscle;
+  final String primary;
+  final List<String> secondary;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final color = MuscleColors.getMuscleColor(muscle);
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(16),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            DecoratedBox(
-              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-              child: const SizedBox.square(dimension: 14),
-            ),
-            const SizedBox(width: 12),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  context.l10n.exerciseMusclePrimary,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                Text(
-                  muscleLabel(context.l10n, muscle),
-                  style: theme.textTheme.titleMedium,
-                ),
-              ],
-            ),
+            _primaryRow(context),
+            if (secondary.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              _secondaryRow(context),
+            ],
           ],
         ),
       ),
+    );
+  }
+
+  Widget _primaryRow(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      children: [
+        _MuscleDot(MuscleColors.getMuscleColor(primary), size: 14),
+        const SizedBox(width: 12),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _rowLabel(context, context.l10n.exerciseMusclePrimary),
+            Text(
+              muscleLabel(context.l10n, primary),
+              style: theme.textTheme.titleMedium,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _secondaryRow(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _rowLabel(context, context.l10n.exerciseMuscleSecondary),
+        const SizedBox(height: 4),
+        Wrap(
+          spacing: 16,
+          runSpacing: 4,
+          children: [
+            for (final muscle in secondary) _secondaryEntry(context, muscle),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _secondaryEntry(BuildContext context, String muscle) {
+    final color = MuscleColors.getMuscleColor(muscle);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _MuscleDot(color.withValues(alpha: _secondaryMuscleOpacity), size: 10),
+        const SizedBox(width: 6),
+        Text(
+          muscleLabel(context.l10n, muscle),
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+      ],
+    );
+  }
+
+  Widget _rowLabel(BuildContext context, String text) {
+    final theme = Theme.of(context);
+    return Text(
+      text,
+      style: theme.textTheme.labelMedium?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+      ),
+    );
+  }
+}
+
+class _MuscleDot extends StatelessWidget {
+  const _MuscleDot(this.color, {required this.size});
+
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+      child: SizedBox.square(dimension: size),
     );
   }
 }

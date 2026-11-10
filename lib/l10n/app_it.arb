@@ -648,6 +648,10 @@
   "@exerciseMusclePrimary": {
     "description": "Legend label of the primary muscle in the Muscoli tab."
   },
+  "exerciseMuscleSecondary": "Secondari",
+  "@exerciseMuscleSecondary": {
+    "description": "Legend label of the secondary muscles in the Muscoli tab."
+  },
   "exerciseSectionExecution": "Esecuzione",
   "exerciseSectionTips": "Consigli",
   "exerciseSectionMistakes": "Errori comuni",
@@ -679,5 +683,29 @@
   "workoutRestLabel": "Recupero",
   "@workoutRestLabel": {
     "description": "Label above the countdown of the rest timer bar."
+  },
+  "workoutPauseRest": "Pausa recupero",
+  "@workoutPauseRest": {
+    "description": "Tooltip of the button of the rest timer bar that pauses the running rest."
+  },
+  "workoutResumeRest": "Riprendi recupero",
+  "@workoutResumeRest": {
+    "description": "Tooltip of the button of the rest timer bar that restarts the paused rest."
+  },
+  "workoutRestPaused": "In pausa",
+  "@workoutRestPaused": {
+    "description": "Label above the frozen countdown of the rest timer bar while the rest is paused."
+  },
+  "workoutRestPausedLeft": "Recupero in pausa {time} · {exercise}",
+  "@workoutRestPausedLeft": {
+    "description": "Paused rest outside the workout screen: frozen time left and the exercise of the rest.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "exercise": {
+        "type": "String"
+      }
+    }
   }
 }

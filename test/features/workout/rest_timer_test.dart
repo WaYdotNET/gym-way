@@ -93,6 +93,111 @@ void main() {
     });
   });
 
+  test('a paused rest keeps its time left as time passes', () {
+    fakeAsync((async) {
+      final timer = timerOn(async);
+      startChestPress(timer);
+      async.elapse(const Duration(seconds: 15));
+
+      timer.pause();
+      async.elapse(const Duration(seconds: 100));
+
+      expect(timer.left, const Duration(seconds: 45));
+      expect(timer.rest!.isPaused, isTrue);
+    });
+  });
+
+  test('a paused rest removes the alarm', () {
+    fakeAsync((async) {
+      final timer = timerOn(async);
+      startChestPress(timer);
+      async.elapse(const Duration(seconds: 15));
+
+      timer.pause();
+
+      expect(alarm.calls, ['schedule', 'cancel']);
+      expect(alarm.scheduled, isNull);
+    });
+  });
+
+  test('a resumed rest runs on from its time left', () {
+    fakeAsync((async) {
+      final timer = timerOn(async);
+      startChestPress(timer);
+      async.elapse(const Duration(seconds: 15));
+      timer.pause();
+      async.elapse(const Duration(seconds: 30));
+
+      timer.resume();
+      async.elapse(const Duration(seconds: 5));
+
+      expect(timer.left, const Duration(seconds: 40));
+      expect(timer.rest!.isPaused, isFalse);
+    });
+  });
+
+  test('a resumed rest ends when its time left runs out', () {
+    fakeAsync((async) {
+      final timer = timerOn(async);
+      startChestPress(timer);
+      async.elapse(const Duration(seconds: 15));
+      timer.pause();
+      async.elapse(const Duration(seconds: 30));
+      timer.resume();
+
+      async.elapse(const Duration(seconds: 45));
+
+      expect(timer.rest, isNull);
+    });
+  });
+
+  test('a resumed rest schedules the alarm at its new end', () {
+    fakeAsync((async) {
+      final timer = timerOn(async);
+      startChestPress(timer);
+      async.elapse(const Duration(seconds: 15));
+      timer.pause();
+      async.elapse(const Duration(seconds: 30));
+
+      timer.resume();
+
+      expect(alarm.calls, ['schedule', 'cancel', 'schedule']);
+      expect(alarm.scheduled?.at, DateTime(2026, 10, 4, 18, 1, 30));
+      expect(alarm.scheduled?.text, chestPressText);
+    });
+  });
+
+  test('a skipped paused rest is cleared', () {
+    fakeAsync((async) {
+      final timer = timerOn(async);
+      startChestPress(timer);
+      timer.pause();
+
+      timer.skip();
+
+      expect(timer.rest, isNull);
+      expect(timer.left, Duration.zero);
+      expect(alarm.scheduled, isNull);
+    });
+  });
+
+  test('after an app resume a paused rest stays paused', () {
+    fakeAsync((async) {
+      var slept = Duration.zero;
+      final timer = timerOn(async, sleep: () => slept);
+      startChestPress(timer);
+      async.elapse(const Duration(seconds: 15));
+      timer.pause();
+
+      slept = const Duration(minutes: 10);
+      timer.resync();
+      async.elapse(Duration.zero);
+
+      expect(timer.left, const Duration(seconds: 45));
+      expect(alarm.calls, ['schedule', 'cancel']);
+    });
+  });
+
   test('a new rest moves the alarm to its own end', () {
     fakeAsync((async) {
       final timer = timerOn(async);

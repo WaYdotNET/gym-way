@@ -99,12 +99,16 @@ class SetPanel extends StatelessWidget {
     return RestCountdown(
       builder: (context, state, left) {
         if (!_isResting(state)) return const SizedBox.shrink();
+        final timer = AppScope.of(context).restTimer;
         return Padding(
           padding: const EdgeInsets.only(top: 12),
           child: RestTimerBar(
             left: left,
             total: Duration(seconds: state!.totalSeconds),
-            onSkip: AppScope.of(context).restTimer.skip,
+            paused: state.isPaused,
+            onPause: timer.pause,
+            onResume: timer.resume,
+            onSkip: timer.skip,
           ),
         );
       },
