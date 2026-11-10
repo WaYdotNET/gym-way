@@ -97,7 +97,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In it, this message translates to:
-  /// **'gym-way'**
+  /// **'GymWay'**
   String get appTitle;
 
   /// No description provided for @navWorkout.

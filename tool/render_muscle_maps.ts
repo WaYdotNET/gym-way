@@ -46,8 +46,8 @@ const GROUPS: Record<string, string[]> = {
 /** Same values as `MuscleColors.muscleColorMap` in lib/theme/muscle_colors.dart. */
 const COLORS: Record<string, string> = {
   abdominals: "#FF5722",
-  abductors: "#00BCD4",
-  adductors: "#3F51B5",
+  abductors: "#FFB300",
+  adductors: "#9E9D24",
   biceps: "#9C27B0",
   calves: "#607D8B",
   chest: "#2196F3",
@@ -55,12 +55,12 @@ const COLORS: Record<string, string> = {
   glutes: "#E91E63",
   hamstrings: "#8BC34A",
   lats: "#00BCD4",
-  lower_back: "#795548",
+  lower_back: "#F44336",
   middle_back: "#009688",
-  neck: "#455A64",
+  neck: "#880E4F",
   quadriceps: "#4CAF50",
   shoulders: "#FF9800",
-  traps: "#607D8B",
+  traps: "#3F51B5",
   triceps: "#673AB7",
 };
 

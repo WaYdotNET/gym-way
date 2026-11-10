@@ -32,7 +32,7 @@ class SessionExerciseGrid extends StatelessWidget {
   /// Height of the card text at the normal text size: two lines of name,
   /// the badge row with the progress ring and one line of target. It scales
   /// with the text size.
-  static const _textHeight = 104.0;
+  static const _textHeight = 80.0;
 
   /// Outer padding and the gaps between the rows. They do not scale.
   static const _textPadding = 28.0;

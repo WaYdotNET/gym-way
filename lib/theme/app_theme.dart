@@ -2,10 +2,9 @@ import 'package:flutter/material.dart';
 
 /// GymWay Material 3 theme with dynamic color support
 class AppTheme {
-  // Primary colors
-  static const Color primaryLight = Color(0xFF2196F3);
-  static const Color primaryDark = Color(0xFF64B5F6);
-  static const Color secondaryLight = Color(0xFFFF9800);
+  /// Logo blue. The fidelity variant keeps the primary color on it, where
+  /// the default variant would shift it to a darker tone.
+  static const Color brandBlue = Color(0xFF006EEC);
   
   // Surface colors
   static const Color surfaceLight = Color(0xFFFFFFFF);
@@ -16,7 +15,8 @@ class AppTheme {
   /// Light theme
   static ThemeData lightTheme(ColorScheme? dynamicColorScheme) {
     final colorScheme = dynamicColorScheme ?? ColorScheme.fromSeed(
-      seedColor: primaryLight,
+      seedColor: brandBlue,
+      dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
       brightness: Brightness.light,
     );
     
@@ -87,8 +87,10 @@ class AppTheme {
   
   /// Dark theme
   static ThemeData darkTheme(ColorScheme? dynamicColorScheme) {
+    // The default variant gives a light tone of the logo blue, which keeps
+    // the contrast on the dark background.
     final colorScheme = dynamicColorScheme ?? ColorScheme.fromSeed(
-      seedColor: primaryDark,
+      seedColor: brandBlue,
       brightness: Brightness.dark,
     );
     

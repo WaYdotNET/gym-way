@@ -18,12 +18,12 @@ class MuscleColors {
     'glutes': Color(0xFFE91E63),       // Glutei - Pink
     'calves': Color(0xFF607D8B),       // Polpacci - Blue Grey
     'forearms': Color(0xFF795548),     // Avambracci - Brown
-    'traps': Color(0xFF607D8B),        // Trapezio - Blue Grey
-    'lower_back': Color(0xFF795548),   // Lower Back - Brown
-    'middle_back': Color(0xFF009688),  // Middle Back - Teal
-    'neck': Color(0xFF455A64),         // Neck - Blue Grey 700
-    'adductors': Color(0xFF3F51B5),    // Adductors - Indigo
-    'abductors': Color(0xFF00BCD4),    // Abductors - Cyan
+    'traps': Color(0xFF3F51B5),        // Trapezi - Indigo
+    'lower_back': Color(0xFFF44336),   // Lombari - Red
+    'middle_back': Color(0xFF009688),  // Dorsali centrali - Teal
+    'neck': Color(0xFF880E4F),         // Collo - Dark Pink
+    'adductors': Color(0xFF9E9D24),    // Adduttori - Lime 800
+    'abductors': Color(0xFFFFB300),    // Abduttori - Amber 600
   };
   
   /// Get color for a muscle group, returns grey if not found
