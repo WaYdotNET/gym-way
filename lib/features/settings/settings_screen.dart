@@ -3,6 +3,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../app_scope.dart';
 import '../../data/app_settings.dart';
+import '../../domain/format.dart';
 import '../../l10n/l10n.dart';
 import 'backup_screen.dart';
 import 'whats_new.dart';
@@ -41,6 +42,8 @@ class SettingsScreen extends StatelessWidget {
           _themeChoice(context, settings),
           _fieldLabel(context, l10n.settingsBodyFigure),
           _bodyFigureChoice(context, settings),
+          _fieldLabel(context, l10n.settingsWeightStep),
+          _weightStepChoice(settings),
           const Divider(height: 32),
           _sectionTitle(context, l10n.settingsNotifications),
           _notificationToggles(context, settings),
@@ -104,6 +107,26 @@ class SettingsScreen extends StatelessWidget {
           selected: {scale},
           onSelectionChanged: (selected) =>
               settings.setTextScale(selected.single),
+        ),
+      ),
+    );
+  }
+
+  /// The steps in kg, it-IT formatted: `1`, `1,25`, `2,5`, `5`.
+  Widget _weightStepChoice(AppSettings settings) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: ValueListenableBuilder<double>(
+        valueListenable: settings.weightStep,
+        builder: (context, step, _) => SegmentedButton<double>(
+          showSelectedIcon: false,
+          segments: [
+            for (final value in AppSettings.weightSteps)
+              ButtonSegment(value: value, label: Text(formatNumber(value))),
+          ],
+          selected: {step},
+          onSelectionChanged: (selected) =>
+              settings.setWeightStep(selected.single),
         ),
       ),
     );

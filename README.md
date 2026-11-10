@@ -105,25 +105,41 @@ APK cannot update the installed app.
 
 ## Release
 
-The `Flutter` workflow in `.github/workflows/flutter.yml` runs the analyzer
-and the tests on every pull request and every push to `main`. After a green
-push to `main`, it builds the release APK and publishes the GitHub release
-`v<version>`. The version comes from `version` in `pubspec.yaml`, and the
-release notes come from the section of that version in `CHANGELOG.md`.
+A release is the GitHub release `v<version>` with the signed APK
+`gym-way-v<version>.apk`. The version comes from `version` in `pubspec.yaml`,
+and the release notes come from the section of that version in
+`CHANGELOG.md`. There are two ways to make a release:
+
+- **CI.** The `Flutter` workflow in `.github/workflows/flutter.yml` runs the
+  analyzer and the tests on every pull request and every push to `main`.
+  After a green push to `main`, it builds the release APK and publishes the
+  release.
+- **Local.** On a clean `main` that is in sync with `origin/main`, run
+  `tool/release.sh`. The script does the same checks, runs the analyzer and
+  the tests, builds the APK with the key in `android/key.properties`, verifies
+  the signature with `apksigner` and publishes the release with `gh`. To do
+  all the steps except the publication, run `tool/release.sh --dry-run`.
 
 To install the newest APK on the phone, open
 <https://github.com/WaYdotNET/gym-way/releases/latest> and download
 `gym-way-v<version>.apk`.
 
-Each merge to `main` publishes a new version. Before you merge a pull request,
-do these steps:
+Each release needs a new version. Before you merge a pull request into
+`main`, do these steps:
 
-1. Increase `version` in `pubspec.yaml` (for example `0.6.0+1` to `0.7.0+1`).
-   CI sets the build number, so only the part before `+` matters.
+1. Increase `version` in `pubspec.yaml` (for example `0.13.0+1300` to
+   `0.14.0+1400`). Use `MAJOR.MINOR.PATCH`, with `MINOR` and `PATCH` below
+   100.
 2. Add a `## [<version>] - YYYY-MM-DD` section to `CHANGELOG.md` with the
    changes for the user.
 
-The `Check version and changelog` step fails the pull request if the tag
-`v<version>` already exists or if `CHANGELOG.md` has no section for the
-version. The app shows its version and build number at the bottom of the
-`Impostazioni` screen.
+The build number (the Android version code) comes from the version:
+`major*10000 + minor*100 + patch`. For example, `0.13.0` gets `1300` and
+`1.2.3` gets `10203`. Both release paths use this formula, so the build number
+always grows with the version and Android accepts each APK as an update. The
+part after `+` in `pubspec.yaml` is not used by the release builds.
+
+The `Check version and changelog` step fails the pull request if the version
+has the wrong format, if the tag `v<version>` already exists or if
+`CHANGELOG.md` has no section for the version. The app shows its version and
+build number at the bottom of the `Impostazioni` screen.

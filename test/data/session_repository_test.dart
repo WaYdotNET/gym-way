@@ -62,11 +62,28 @@ void main() {
     return id;
   }
 
-  Future<SetSuggestion> suggest(int sessionId, int workSetIndex) async {
+  Future<SetSuggestion> suggest(
+    int sessionId,
+    int workSetIndex, {
+    double weightStep = 2.5,
+  }) async {
     return sessions.suggestionFor(
       target: await chestPress(sessionId),
       workSetIndex: workSetIndex,
       currentSessionId: sessionId,
+      weightStep: weightStep,
+    );
+  }
+
+  /// Sets the plan target of chest press to 3x10 @ 30 kg.
+  Future<void> targetThreeByTen() async {
+    final planExercise =
+        (await plans.watchDayExercises((await firstDay()).id).first).first;
+    await plans.savePlanExercise(
+      dayId: planExercise.target.dayId,
+      id: planExercise.target.id,
+      exerciseId: planExercise.exercise.id,
+      target: const ExerciseTarget(sets: 3, reps: 10, weightKg: 30),
     );
   }
 
@@ -194,6 +211,73 @@ void main() {
       final suggestion = await suggest(current, 1);
 
       expect((suggestion.weightKg, suggestion.reps), (35.0, 10));
+    });
+
+    group('progression', () {
+      setUp(targetThreeByTen);
+
+      test('adds the step when every set reached the target', () async {
+        await finishedSession([_set30x10, _set30x10, _set30x10]);
+        final current = await startDayOne();
+
+        final suggestion = await suggest(current, 0);
+
+        expect(
+          (suggestion.weightKg, suggestion.reps, suggestion.isProgression),
+          (32.5, 10, true),
+        );
+      });
+
+      test('uses the configured weight step', () async {
+        await finishedSession([_set30x10, _set30x10, _set30x10]);
+        final current = await startDayOne();
+
+        final suggestion = await suggest(current, 0, weightStep: 5);
+
+        expect(suggestion.weightKg, 35.0);
+      });
+
+      test('does not fire when one set missed the target reps', () async {
+        await finishedSession([_set30x10, (weight: 30.0, reps: 9), _set30x10]);
+        final current = await startDayOne();
+
+        final suggestion = await suggest(current, 0);
+
+        expect(
+          (suggestion.weightKg, suggestion.reps, suggestion.isProgression),
+          (30.0, 10, false),
+        );
+      });
+
+      test('does not fire for the sets after the first', () async {
+        await finishedSession([_set30x10, _set30x10, _set30x10]);
+        final current = await startDayOne();
+
+        final suggestion = await suggest(current, 1);
+
+        expect(
+          (suggestion.weightKg, suggestion.reps, suggestion.isProgression),
+          (30.0, 10, false),
+        );
+      });
+
+      test('does not fire with fewer sets than the target', () async {
+        await finishedSession([_set30x10, _set30x10]);
+        final current = await startDayOne();
+
+        final suggestion = await suggest(current, 0);
+
+        expect(suggestion.isProgression, isFalse);
+      });
+
+      test('does not fire when the sets used different weights', () async {
+        await finishedSession([_set30x10, _set30x10, _set20x10]);
+        final current = await startDayOne();
+
+        final suggestion = await suggest(current, 0);
+
+        expect(suggestion.isProgression, isFalse);
+      });
     });
   });
 

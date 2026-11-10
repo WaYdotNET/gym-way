@@ -10,6 +10,8 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../app_scope.dart';
 import '../../data/backup_service.dart';
+import '../../data/csv_export.dart';
+import '../exercises/labels.dart';
 import '../../l10n/l10n.dart';
 
 class BackupScreen extends StatelessWidget {
@@ -25,6 +27,12 @@ class BackupScreen extends StatelessWidget {
             leading: const Icon(Icons.upload_file),
             title: Text(context.l10n.backupExport),
             onTap: () => _export(context),
+          ),
+          ListTile(
+            leading: const Icon(Icons.table_chart_outlined),
+            title: Text(context.l10n.backupExportCsv),
+            subtitle: Text(context.l10n.backupExportCsvSubtitle),
+            onTap: () => _exportCsv(context),
           ),
           ListTile(
             leading: const Icon(Icons.download),
@@ -58,6 +66,33 @@ class BackupScreen extends StatelessWidget {
     await SharePlus.instance.share(
       ShareParams(files: [XFile(file.path)], subject: subject),
     );
+  }
+
+  /// Writes the set history as CSV to the temp dir and shares it.
+  Future<void> _exportCsv(BuildContext context) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final exporter = CsvExporter(
+      AppScope.of(context).db,
+      muscleLabel: (muscle) => muscleLabel(l10n, muscle),
+    );
+    try {
+      final csv = await exporter.exportCsv();
+      final dir = await getTemporaryDirectory();
+      final stamp = DateFormat('yyyyMMdd-HHmm').format(DateTime.now());
+      final file = File('${dir.path}/gym-way-storico-$stamp.csv');
+      await file.writeAsString(csv);
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(file.path, mimeType: 'text/csv')],
+          subject: l10n.backupCsvShareSubject,
+        ),
+      );
+    } on Object catch (e) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.backupExportFailed(e.toString()))),
+      );
+    }
   }
 
   /// Picks a backup file, shows what it holds against the current data,

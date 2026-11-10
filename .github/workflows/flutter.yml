@@ -29,6 +29,10 @@ jobs:
             echo "::error file=pubspec.yaml::Cannot read the version from pubspec.yaml."
             exit 1
           fi
+          if ! echo "$version" | grep -Eq '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]?)\.(0|[1-9][0-9]?)$'; then
+            echo "::error file=pubspec.yaml::Version $version must be MAJOR.MINOR.PATCH, with MINOR and PATCH below 100. The build number comes from it."
+            exit 1
+          fi
           if git ls-remote --tags origin "refs/tags/v$version" | grep -q .; then
             echo "::error file=pubspec.yaml::Version $version is already released (tag v$version exists). Increase the version in pubspec.yaml."
             exit 1
@@ -92,7 +96,21 @@ jobs:
             echo "::error file=pubspec.yaml::Version $version is already released (tag v$version exists). Increase the version in pubspec.yaml and add a CHANGELOG.md section."
             exit 1
           fi
+          # The version code must grow with every release, also across local
+          # releases that have no run number, so it comes from the version:
+          # major*10000 + minor*100 + patch (0.13.0 -> 1300). tool/release.sh
+          # uses the same formula.
+          if ! echo "$version" | grep -Eq '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]?)\.(0|[1-9][0-9]?)$'; then
+            echo "::error file=pubspec.yaml::Version $version must be MAJOR.MINOR.PATCH, with MINOR and PATCH below 100."
+            exit 1
+          fi
+          major=${version%%.*}
+          rest=${version#*.}
+          minor=${rest%%.*}
+          patch=${rest#*.}
+          build_number=$((major * 10000 + minor * 100 + patch))
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "build_number=$build_number" >> "$GITHUB_OUTPUT"
 
       - name: Write the release notes
         env:
@@ -142,11 +160,14 @@ jobs:
             echo "keyPassword=$KEYSTORE_PASSWORD"
           } > android/key.properties
 
-      # The version code is the run number, so every APK installs over the
-      # previous one. The APK holds only the arm64 code, which every
-      # supported phone runs, so the file is smaller.
+      # The version code comes from the version (see "Read the version"), so
+      # every APK installs over the previous one, also over a local release.
+      # The APK holds only the arm64 code, which every supported phone runs,
+      # so the file is smaller.
       - name: Build release APK
-        run: flutter build apk --release --target-platform android-arm64 --build-number=${{ github.run_number }}
+        env:
+          BUILD_NUMBER: ${{ steps.version.outputs.build_number }}
+        run: flutter build apk --release --target-platform android-arm64 --build-number="$BUILD_NUMBER"
 
       - name: Publish the release
         env:

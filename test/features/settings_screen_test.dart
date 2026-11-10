@@ -122,4 +122,16 @@ void main() {
     expect(find.text('[0.9.0] - 2026-10-04'), findsOneWidget);
     expect(find.text('Intro text about the format.'), findsNothing);
   });
+
+  testWidgets('Incremento peso stores the chosen weight step', (tester) async {
+    await tester.pumpWidget(buildSettings());
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('5'), 100);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('5'));
+    await tester.pumpAndSettle();
+
+    expect(settings.weightStep.value, 5.0);
+  });
 }
