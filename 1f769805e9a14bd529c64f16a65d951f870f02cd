@@ -1,0 +1,182 @@
+{
+  "schema_version": "ai-attribution/1.2.0",
+  "base_commit_sha": "81c55bda2c610b5561a7ab48396b5ca05bbe4b1b",
+  "sessions": {
+    "01a1c529-d18e-705b-84e9-226fbced7aeb": {
+      "agent": {
+        "tool": "omp",
+        "model": "anthropic/claude-opus-5-5"
+      },
+      "human_author": "Carlo Bertini \u003cwaydotnet@gmail.com\u003e"
+    }
+  },
+  "files": {
+    "README.md": {
+      "01a1c529-d18e-705b-84e9-226fbced7aeb::0fb91a85d09b": [
+        "38-39"
+      ],
+      "01a1c529-d18e-705b-84e9-226fbced7aeb::73b5e87b8ee4": [
+        "31-33",
+        "36-37",
+        "40-65"
+      ],
+      "01a1c529-d18e-705b-84e9-226fbced7aeb::cb7d4bfa5f16": [
+        "34-35"
+      ]
+    },
+    "lib/data/illustrations.dart": {
+      "01a1c529-d18e-705b-84e9-226fbced7aeb::4dcd5542bfda": [
+        1,
+        6
+      ]
+    },
+    "lib/features/settings/credits_screen.dart": {
+      "01a1c529-d18e-705b-84e9-226fbced7aeb::b9c760f0c003": [
+        "1-95"
+      ]
+    },
+    "lib/features/settings/settings_screen.dart": {
+      "01a1c529-d18e-705b-84e9-226fbced7aeb::7f5efe423cfd": [
+        8,
+        19,
+        "64-66",
+        "68-71"
+      ],
+      "01a1c529-d18e-705b-84e9-226fbced7aeb::cca79a14faac": [
+        67
+      ]
+    },
+    "lib/l10n/app_it.arb": {
+      "01a1c529-d18e-705b-84e9-226fbced7aeb::93cbea2879f1": [
+        "580-584",
+        "586-601"
+      ]
+    },
+    "test/data/catalog_test.dart": {
+      "01a1c529-d18e-705b-84e9-226fbced7aeb::287ae1784f5c": [
+        10
+      ],
+      "01a1c529-d18e-705b-84e9-226fbced7aeb::cca79a14faac": [
+        9
+      ]
+    },
+    "test/data/illustrations_test.dart": {
+      "01a1c529-d18e-705b-84e9-226fbced7aeb::7ca17481a24d": [
+        3,
+        "5-21",
+        "30-31"
+      ],
+      "01a1c529-d18e-705b-84e9-226fbced7aeb::d067589b416a": [
+        "1-2",
+        4,
+        "22-29"
+      ]
+    },
+    "test/features/credits_screen_test.dart": {
+      "01a1c529-d18e-705b-84e9-226fbced7aeb::de536d18f26a": [
+        "1-26"
+      ]
+    },
+    "tool/fetch_exercise_catalog.dart": {
+      "01a1c529-d18e-705b-84e9-226fbced7aeb::4bca3176b97a": [
+        9,
+        27,
+        "67-75"
+      ]
+    },
+    "tool/import_illustrations.dart": {
+      "01a1c529-d18e-705b-84e9-226fbced7aeb::15b1ac354c5f": [
+        "1-92",
+        "94-222",
+        "226-252",
+        257,
+        "262-276"
+      ]
+    }
+  },
+  "deletions": {
+    "README.md": {
+      "01a1c529-d18e-705b-84e9-226fbced7aeb::0fb91a85d09b": {
+        "total": 2
+      },
+      "01a1c529-d18e-705b-84e9-226fbced7aeb::cb7d4bfa5f16": {
+        "total": 2
+      }
+    },
+    "lib/data/illustrations.dart": {
+      "01a1c529-d18e-705b-84e9-226fbced7aeb::4dcd5542bfda": {
+        "total": 8
+      }
+    },
+    "lib/features/settings/settings_screen.dart": {
+      "01a1c529-d18e-705b-84e9-226fbced7aeb::7f5efe423cfd": {
+        "total": 1
+      },
+      "01a1c529-d18e-705b-84e9-226fbced7aeb::cca79a14faac": {
+        "total": 1
+      }
+    },
+    "lib/l10n/app_it.arb": {
+      "01a1c529-d18e-705b-84e9-226fbced7aeb::93cbea2879f1": {
+        "total": 1
+      }
+    },
+    "test/data/catalog_test.dart": {
+      "01a1c529-d18e-705b-84e9-226fbced7aeb::287ae1784f5c": {
+        "total": 1
+      },
+      "01a1c529-d18e-705b-84e9-226fbced7aeb::cca79a14faac": {
+        "total": 3
+      }
+    },
+    "tool/fetch_exercise_catalog.dart": {
+      "01a1c529-d18e-705b-84e9-226fbced7aeb::4bca3176b97a": {
+        "total": 1
+      }
+    }
+  },
+  "turns": {
+    "01a1c529-d18e-705b-84e9-226fbced7aeb::0fb91a85d09b": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1c529-d18e-705b-84e9-226fbced7aeb::15b1ac354c5f": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1c529-d18e-705b-84e9-226fbced7aeb::287ae1784f5c": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1c529-d18e-705b-84e9-226fbced7aeb::4bca3176b97a": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1c529-d18e-705b-84e9-226fbced7aeb::4dcd5542bfda": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1c529-d18e-705b-84e9-226fbced7aeb::73b5e87b8ee4": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1c529-d18e-705b-84e9-226fbced7aeb::7ca17481a24d": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1c529-d18e-705b-84e9-226fbced7aeb::7f5efe423cfd": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1c529-d18e-705b-84e9-226fbced7aeb::93cbea2879f1": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1c529-d18e-705b-84e9-226fbced7aeb::b9c760f0c003": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1c529-d18e-705b-84e9-226fbced7aeb::cb7d4bfa5f16": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1c529-d18e-705b-84e9-226fbced7aeb::cca79a14faac": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1c529-d18e-705b-84e9-226fbced7aeb::d067589b416a": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1c529-d18e-705b-84e9-226fbced7aeb::de536d18f26a": {
+      "model": "anthropic/claude-opus-5-5"
+    }
+  }
+}
