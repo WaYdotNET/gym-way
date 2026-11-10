@@ -1,0 +1,416 @@
+{
+  "schema_version": "ai-attribution/1.2.0",
+  "base_commit_sha": "afb8c1e7ca7fed5025eaab77cf916886320b789b",
+  "sessions": {
+    "01a1ba47-7947-7675-9e53-50e8448893cd": {
+      "agent": {
+        "tool": "omp",
+        "model": "anthropic/claude-opus-5-5"
+      },
+      "human_author": "Carlo Bertini \u003cwaydotnet@gmail.com\u003e"
+    },
+    "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2": {
+      "agent": {
+        "tool": "omp",
+        "model": "anthropic/claude-opus-5-5"
+      },
+      "human_author": "Carlo Bertini \u003cwaydotnet@gmail.com\u003e"
+    },
+    "01a1c4e9-e82c-753f-9cb1-d10da8dd9efb": {
+      "agent": {
+        "tool": "omp",
+        "model": "anthropic/claude-opus-5-5"
+      },
+      "human_author": "Carlo Bertini \u003cwaydotnet@gmail.com\u003e"
+    }
+  },
+  "files": {
+    "CHANGELOG.md": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::dde496a477cb": [
+        "15-18",
+        "39-40"
+      ]
+    },
+    "README.md": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::ce19f88b7f79": [
+        "20-25"
+      ]
+    },
+    "lib/data/catalog.dart": {
+      "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2::433260d45c29": [
+        "20-21",
+        42,
+        "88-137"
+      ]
+    },
+    "lib/data/database.dart": {
+      "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2::a8a1dc845e97": [
+        "28-33",
+        "35-40",
+        "43-52",
+        146,
+        157
+      ]
+    },
+    "lib/features/exercises/labels.dart": {
+      "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2::ecc4e0a86407": [
+        "35-46"
+      ]
+    },
+    "lib/features/workout/active_session_screen.dart": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::86ad2f3d16b5": [
+        "253-254",
+        258
+      ],
+      "01a1c4e9-e82c-753f-9cb1-d10da8dd9efb::af00631f97d4": [
+        111,
+        "313-314",
+        316
+      ]
+    },
+    "lib/features/workout/exercise_focus_view.dart": {
+      "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2::6450693b35ac": [
+        "523-529",
+        "539-544",
+        "553-556",
+        563,
+        "570-593",
+        "595-607",
+        "636-637",
+        639,
+        "641-642",
+        "650-651",
+        "653-676",
+        "680-721",
+        "723-737"
+      ]
+    },
+    "lib/features/workout/open_workout.dart": {
+      "01a1c4e9-e82c-753f-9cb1-d10da8dd9efb::17316cdac620": [
+        "17-18",
+        "26-30",
+        33
+      ]
+    },
+    "lib/features/workout/rest_countdown.dart": {
+      "01a1c4e9-e82c-753f-9cb1-d10da8dd9efb::dc8735da9cf1": [
+        "8-9",
+        "13-14",
+        "45-46",
+        "49-50"
+      ]
+    },
+    "lib/features/workout/rest_timer.dart": {
+      "01a1c4e9-e82c-753f-9cb1-d10da8dd9efb::c8886795e4f5": [
+        "8-9",
+        18,
+        "24-25",
+        "28-51",
+        "54-57",
+        73,
+        76,
+        "79-80",
+        "84-85",
+        "109-135",
+        "166-168",
+        "174-186"
+      ]
+    },
+    "lib/features/workout/session_exercise_grid.dart": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::96149b395826": [
+        "108-109",
+        "117-123",
+        "139-143"
+      ]
+    },
+    "lib/features/workout/set_panel.dart": {
+      "01a1c4e9-e82c-753f-9cb1-d10da8dd9efb::df57b4a6ebb2": [
+        102,
+        "108-111"
+      ]
+    },
+    "lib/l10n/app_it.arb": {
+      "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2::6ce1c291ff5e": [
+        "651-654"
+      ],
+      "01a1c4e9-e82c-753f-9cb1-d10da8dd9efb::5cfe7b82659a": [
+        "686-709"
+      ]
+    },
+    "lib/main.dart": {
+      "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2::c31d0012478e": [
+        "51-54"
+      ]
+    },
+    "lib/shared/widgets/rest_timer_bar.dart": {
+      "01a1c4e9-e82c-753f-9cb1-d10da8dd9efb::6da0baa658a4": [
+        "6-11",
+        "17-19",
+        "25-27",
+        "44-45",
+        "55-57",
+        62,
+        66,
+        "80-91",
+        "97-107"
+      ]
+    },
+    "test/data/backup_service_test.dart": {
+      "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2::2d7bcab2e493": [
+        145,
+        147,
+        154
+      ]
+    },
+    "test/data/catalog_test.dart": {
+      "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2::444a48afaedc": [
+        "117-122",
+        "129-194"
+      ]
+    },
+    "test/data/migration_test.dart": {
+      "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2::dd8b75813cfb": [
+        "1-2",
+        6,
+        "19-29",
+        "42-52",
+        "63-67",
+        78,
+        "106-107",
+        "126-168"
+      ]
+    },
+    "test/features/workout/muscles_tab_test.dart": {
+      "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2::3808627c88d1": [
+        130
+      ],
+      "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2::616b451f66c4": [
+        129
+      ],
+      "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2::67ea46667889": [
+        "1-128",
+        "131-150",
+        "152-157"
+      ]
+    },
+    "test/features/workout/rest_timer_test.dart": {
+      "01a1c4e9-e82c-753f-9cb1-d10da8dd9efb::a6eaddd0acbc": [
+        "96-200"
+      ]
+    },
+    "tool/fetch_exercise_catalog.dart": {
+      "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2::e1c1c2652511": [
+        51,
+        "57-64"
+      ]
+    },
+    "tool/render_muscle_maps.ts": {
+      "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2::71be601dc82e": [
+        "1-9",
+        "110-111",
+        114,
+        119,
+        "124-126",
+        "128-136",
+        "145-146",
+        "151-155",
+        "173-176",
+        "178-181"
+      ]
+    }
+  },
+  "deletions": {
+    "CHANGELOG.md": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::dde496a477cb": {
+        "total": 2
+      }
+    },
+    "README.md": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::ce19f88b7f79": {
+        "total": 2
+      }
+    },
+    "lib/data/catalog.dart": {
+      "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2::433260d45c29": {
+        "total": 1
+      }
+    },
+    "lib/data/database.dart": {
+      "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2::a8a1dc845e97": {
+        "total": 1
+      }
+    },
+    "lib/features/exercises/labels.dart": {
+      "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2::ecc4e0a86407": {
+        "total": 6
+      }
+    },
+    "lib/features/workout/active_session_screen.dart": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::13bbb4808816": {
+        "total": 1
+      },
+      "01a1ba47-7947-7675-9e53-50e8448893cd::86ad2f3d16b5": {
+        "total": 39
+      },
+      "01a1c4e9-e82c-753f-9cb1-d10da8dd9efb::af00631f97d4": {
+        "total": 4
+      }
+    },
+    "lib/features/workout/exercise_focus_view.dart": {
+      "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2::6450693b35ac": {
+        "total": 33
+      }
+    },
+    "lib/features/workout/open_workout.dart": {
+      "01a1c4e9-e82c-753f-9cb1-d10da8dd9efb::17316cdac620": {
+        "total": 7
+      }
+    },
+    "lib/features/workout/rest_countdown.dart": {
+      "01a1c4e9-e82c-753f-9cb1-d10da8dd9efb::dc8735da9cf1": {
+        "total": 5
+      }
+    },
+    "lib/features/workout/rest_timer.dart": {
+      "01a1c4e9-e82c-753f-9cb1-d10da8dd9efb::c8886795e4f5": {
+        "total": 5
+      }
+    },
+    "lib/features/workout/session_exercise_grid.dart": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::96149b395826": {
+        "total": 12
+      }
+    },
+    "lib/features/workout/set_panel.dart": {
+      "01a1c4e9-e82c-753f-9cb1-d10da8dd9efb::df57b4a6ebb2": {
+        "total": 1
+      }
+    },
+    "lib/shared/widgets/rest_timer_bar.dart": {
+      "01a1c4e9-e82c-753f-9cb1-d10da8dd9efb::6da0baa658a4": {
+        "total": 5
+      }
+    },
+    "test/data/backup_service_test.dart": {
+      "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2::c0073bc25cb4": {
+        "total": 5
+      },
+      "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2::fe2d9cf77d04": {
+        "total": 3
+      }
+    },
+    "test/data/migration_test.dart": {
+      "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2::5f166c8f8e7c": {
+        "total": 4
+      },
+      "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2::dd8b75813cfb": {
+        "total": 1
+      }
+    },
+    "test/features/workout/muscles_tab_test.dart": {
+      "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2::3808627c88d1": {
+        "total": 1
+      },
+      "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2::616b451f66c4": {
+        "total": 1
+      }
+    },
+    "tool/render_muscle_maps.ts": {
+      "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2::71be601dc82e": {
+        "total": 19
+      }
+    }
+  },
+  "turns": {
+    "01a1ba47-7947-7675-9e53-50e8448893cd::13bbb4808816": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1ba47-7947-7675-9e53-50e8448893cd::86ad2f3d16b5": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1ba47-7947-7675-9e53-50e8448893cd::96149b395826": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1ba47-7947-7675-9e53-50e8448893cd::ce19f88b7f79": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1ba47-7947-7675-9e53-50e8448893cd::dde496a477cb": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2::2d7bcab2e493": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2::3808627c88d1": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2::433260d45c29": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2::444a48afaedc": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2::5f166c8f8e7c": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2::616b451f66c4": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2::6450693b35ac": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2::67ea46667889": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2::6ce1c291ff5e": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2::71be601dc82e": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2::a8a1dc845e97": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2::c0073bc25cb4": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2::c31d0012478e": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2::dd8b75813cfb": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2::e1c1c2652511": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2::ecc4e0a86407": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1c4e9-e82a-715e-8b9f-e3646f3abaa2::fe2d9cf77d04": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1c4e9-e82c-753f-9cb1-d10da8dd9efb::17316cdac620": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1c4e9-e82c-753f-9cb1-d10da8dd9efb::5cfe7b82659a": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1c4e9-e82c-753f-9cb1-d10da8dd9efb::6da0baa658a4": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1c4e9-e82c-753f-9cb1-d10da8dd9efb::a6eaddd0acbc": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1c4e9-e82c-753f-9cb1-d10da8dd9efb::af00631f97d4": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1c4e9-e82c-753f-9cb1-d10da8dd9efb::c8886795e4f5": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1c4e9-e82c-753f-9cb1-d10da8dd9efb::dc8735da9cf1": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1c4e9-e82c-753f-9cb1-d10da8dd9efb::df57b4a6ebb2": {
+      "model": "anthropic/claude-opus-5-5"
+    }
+  }
+}
