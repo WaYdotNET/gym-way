@@ -20,6 +20,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   flutter_markdown_plus: ^1.0.12
+  flutter_svg: ^2.2.3
   form_builder_validators: ^11.3.0
   grouped_list: ^6.0.0
   image_picker: ^1.2.3

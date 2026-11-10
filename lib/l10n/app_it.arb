@@ -569,6 +569,12 @@
   "settingsThemeSystem": "Sistema",
   "settingsThemeLight": "Chiaro",
   "settingsThemeDark": "Scuro",
+  "settingsBodyFigure": "Figura nella mappa muscoli",
+  "@settingsBodyFigure": {
+    "description": "Label of the choice between the male and the female body in the muscle maps."
+  },
+  "settingsBodyFigureMale": "Uomo",
+  "settingsBodyFigureFemale": "Donna",
   "settingsData": "Dati",
   "@settingsData": {
     "description": "Section title for backup, what's new and version."

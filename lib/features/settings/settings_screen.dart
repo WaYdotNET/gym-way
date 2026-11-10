@@ -39,6 +39,8 @@ class SettingsScreen extends StatelessWidget {
           _layoutChoice(context, settings),
           _fieldLabel(context, l10n.settingsTheme),
           _themeChoice(context, settings),
+          _fieldLabel(context, l10n.settingsBodyFigure),
+          _bodyFigureChoice(context, settings),
           const Divider(height: 32),
           _sectionTitle(context, l10n.settingsNotifications),
           _notificationToggles(context, settings),
@@ -163,6 +165,34 @@ class SettingsScreen extends StatelessWidget {
           selected: {mode},
           onSelectionChanged: (selected) =>
               settings.setThemeMode(selected.single),
+        ),
+      ),
+    );
+  }
+
+  Widget _bodyFigureChoice(BuildContext context, AppSettings settings) {
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: ValueListenableBuilder<BodyFigure>(
+        valueListenable: settings.bodyFigure,
+        builder: (context, figure, _) => SegmentedButton<BodyFigure>(
+          showSelectedIcon: false,
+          segments: [
+            ButtonSegment(
+              value: BodyFigure.male,
+              icon: const Icon(Icons.man),
+              label: Text(l10n.settingsBodyFigureMale),
+            ),
+            ButtonSegment(
+              value: BodyFigure.female,
+              icon: const Icon(Icons.woman),
+              label: Text(l10n.settingsBodyFigureFemale),
+            ),
+          ],
+          selected: {figure},
+          onSelectionChanged: (selected) =>
+              settings.setBodyFigure(selected.single),
         ),
       ),
     );

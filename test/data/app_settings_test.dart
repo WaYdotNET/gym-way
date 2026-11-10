@@ -62,4 +62,20 @@ void main() {
     expect(settings.lastSeenVersion, '0.9.0');
     expect(reloaded.lastSeenVersion, '0.9.0');
   });
+
+  test('the muscle maps show the male body when nothing is stored', () async {
+    final settings = await AppSettings.load(prefs);
+
+    expect(settings.bodyFigure.value, BodyFigure.male);
+  });
+
+  test('a chosen body figure is kept after a new load', () async {
+    final settings = await AppSettings.load(prefs);
+
+    await settings.setBodyFigure(BodyFigure.female);
+    final reloaded = await AppSettings.load(prefs);
+
+    expect(settings.bodyFigure.value, BodyFigure.female);
+    expect(reloaded.bodyFigure.value, BodyFigure.female);
+  });
 }

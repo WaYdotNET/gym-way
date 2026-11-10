@@ -635,6 +635,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsThemeDark => 'Scuro';
 
   @override
+  String get settingsBodyFigure => 'Figura nella mappa muscoli';
+
+  @override
+  String get settingsBodyFigureMale => 'Uomo';
+
+  @override
+  String get settingsBodyFigureFemale => 'Donna';
+
+  @override
   String get settingsData => 'Dati';
 
   @override

@@ -1107,6 +1107,24 @@ abstract class AppLocalizations {
   /// **'Scuro'**
   String get settingsThemeDark;
 
+  /// Label of the choice between the male and the female body in the muscle maps.
+  ///
+  /// In it, this message translates to:
+  /// **'Figura nella mappa muscoli'**
+  String get settingsBodyFigure;
+
+  /// No description provided for @settingsBodyFigureMale.
+  ///
+  /// In it, this message translates to:
+  /// **'Uomo'**
+  String get settingsBodyFigureMale;
+
+  /// No description provided for @settingsBodyFigureFemale.
+  ///
+  /// In it, this message translates to:
+  /// **'Donna'**
+  String get settingsBodyFigureFemale;
+
   /// Section title for backup, what's new and version.
   ///
   /// In it, this message translates to:

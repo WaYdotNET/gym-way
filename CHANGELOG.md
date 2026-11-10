@@ -23,15 +23,20 @@ this file.
 - Progress shows max weight and volume with the change from the previous
   session. A chart appears only with two or more sessions.
 - Settings are grouped in `Visualizzazione`, `Notifiche`, `Dati`.
+- New muscle maps from MuscleMap (MIT): front and back of the body side by
+  side, with the muscle group in the color of its badge. The maps are SVG
+  files, about a third of the size of the old PNG images.
 
 ### Added
 
 - Theme setting: system, light or dark.
+- Body setting for the muscle maps: male or female.
 
 ### Fixed
 
 - Exercises without a generated image showed the placeholder icon. They
   show the catalog photo again.
+- The `Lombari` and `Dorsali centrali` exercises did not show a muscle map.
 
 ## [0.11.0] - 2026-11-08
 

@@ -11,6 +11,9 @@ enum WorkoutLayout {
   cards,
 }
 
+/// The body of the muscle maps.
+enum BodyFigure { male, female }
+
 /// User preferences that live outside the database, so a backup import does
 /// not reset them.
 class AppSettings {
@@ -22,11 +25,13 @@ class AppSettings {
     bool alarmSound,
     bool alarmVibration,
     ThemeMode themeMode,
+    BodyFigure figure,
   ) : workoutLayout = ValueNotifier(layout),
       textScale = ValueNotifier(scale),
       alarmSound = ValueNotifier(alarmSound),
       alarmVibration = ValueNotifier(alarmVibration),
-      themeMode = ValueNotifier(themeMode);
+      themeMode = ValueNotifier(themeMode),
+      bodyFigure = ValueNotifier(figure);
 
   static const _layoutKey = 'workoutLayout';
   static const _textScaleKey = 'textScale';
@@ -34,6 +39,7 @@ class AppSettings {
   static const _alarmSoundKey = 'alarmSound';
   static const _alarmVibrationKey = 'alarmVibration';
   static const _themeModeKey = 'themeMode';
+  static const _bodyFigureKey = 'bodyFigure';
 
   /// Text size choices, as factors of the system text size.
   static const textScales = [1.0, 1.2, 1.4];
@@ -44,6 +50,7 @@ class AppSettings {
   final ValueNotifier<bool> alarmSound;
   final ValueNotifier<bool> alarmVibration;
   final ValueNotifier<ThemeMode> themeMode;
+  final ValueNotifier<BodyFigure> bodyFigure;
   String? _lastSeenVersion;
 
   /// The app version of the last `Novità` check. Null on a fresh install.
@@ -59,6 +66,9 @@ class AppSettings {
     final vibration = await prefs.getBool(_alarmVibrationKey) ?? true;
     final storedTheme = await prefs.getString(_themeModeKey);
     final theme = ThemeMode.values.asNameMap()[storedTheme] ?? ThemeMode.system;
+    final storedFigure = await prefs.getString(_bodyFigureKey);
+    final figure =
+        BodyFigure.values.asNameMap()[storedFigure] ?? BodyFigure.male;
     return AppSettings._(
       prefs,
       layout,
@@ -67,6 +77,7 @@ class AppSettings {
       sound,
       vibration,
       theme,
+      figure,
     );
   }
 
@@ -79,6 +90,12 @@ class AppSettings {
     themeMode.value = mode;
     await _prefs.setString(_themeModeKey, mode.name);
   }
+
+  Future<void> setBodyFigure(BodyFigure figure) async {
+    bodyFigure.value = figure;
+    await _prefs.setString(_bodyFigureKey, figure.name);
+  }
+
   Future<void> setAlarmSound(bool enabled) async {
     alarmSound.value = enabled;
     await _prefs.setBool(_alarmSoundKey, enabled);

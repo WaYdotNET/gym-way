@@ -21,7 +21,7 @@ class MuscleColors {
     'traps': Color(0xFF607D8B),        // Trapezio - Blue Grey
     'lower_back': Color(0xFF795548),   // Lower Back - Brown
     'middle_back': Color(0xFF009688),  // Middle Back - Teal
-    'neck': Color(0xFF9E9E9E),         // Neck - Grey
+    'neck': Color(0xFF455A64),         // Neck - Blue Grey 700
     'adductors': Color(0xFF3F51B5),    // Adductors - Indigo
     'abductors': Color(0xFF00BCD4),    // Abductors - Cyan
   };

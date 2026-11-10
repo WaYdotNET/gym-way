@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../app_scope.dart';
+import '../../data/app_settings.dart';
 import '../../data/catalog.dart';
 import '../../data/database.dart';
 import '../../domain/format.dart';
@@ -534,11 +537,14 @@ class _MusclesTab extends StatelessWidget {
         Expanded(
           child: Padding(
             padding: const EdgeInsets.all(16),
-            child: Image.asset(
-              'assets/muscles/muscle_$muscle.png',
-              fit: BoxFit.contain,
-              errorBuilder: (context, error, stack) =>
-                  const _MuscleMapMissing(),
+            child: ValueListenableBuilder<BodyFigure>(
+              valueListenable: AppScope.of(context).settings.bodyFigure,
+              builder: (context, figure, _) => SvgPicture.asset(
+                muscleMapAsset(muscle, figure),
+                fit: BoxFit.contain,
+                errorBuilder: (context, error, stack) =>
+                    const _MuscleMapMissing(),
+              ),
             ),
           ),
         ),
