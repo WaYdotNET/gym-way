@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/logo/logo-512.png" width="160" alt="gym-way logo"></p>
+<p align="center"><img src="assets/logo/logo-wordmark.png" width="360" alt="GymWay logo"></p>
 
 # gym-way
 
@@ -28,9 +28,10 @@ The user can replace a thumbnail with a photo from the camera or the gallery.
 
 ## Logo
 
-The source of the logo is `assets/logo/gym-way.svg`. The CSS files in the same
-folder make the variants: `rounded.css` for the README and the app bar,
-`foreground.css` for the Android adaptive icon. The launcher icon settings are
+The source of the logo mark is `assets/logo/gym-way.svg`. The CSS files in the
+same folder make the variants: `mark.css` for the app bar, `foreground.css` for
+the Android adaptive icon. The wordmark for this README is
+`assets/logo/logo-wordmark.png`. The launcher icon settings are
 in `flutter_launcher_icons.yaml`. If you change the SVG, run this script. It
 needs `rsvg-convert` (Homebrew package `librsvg`):
 
@@ -41,7 +42,8 @@ tool/render_logo.sh
 The script renders the PNG files in `assets/logo/` and regenerates the Android
 and iOS launcher icons.
 
-The native splash screen shows the white mark on the logo orange. The
+The native splash screen shows the colored mark on white, and on the dark
+background color in dark mode. The
 settings are in `flutter_native_splash.yaml`. If you change the logo or the
 settings, regenerate the Android and iOS splash files:
 

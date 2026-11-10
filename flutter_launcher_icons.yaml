@@ -4,8 +4,8 @@ flutter_launcher_icons:
   android: true
   ios: true
   remove_alpha_ios: true
-  background_color_ios: "#FF5722"
-  adaptive_icon_background: "#FF5722"
+  background_color_ios: "#FFFFFF"
+  adaptive_icon_background: "#FFFFFF"
   adaptive_icon_foreground: "assets/logo/icon-foreground-1024.png"
   # The foreground PNG already keeps the mark inside the safe zone.
   adaptive_icon_foreground_inset: 0

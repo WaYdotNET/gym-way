@@ -1,0 +1,11 @@
+/*
+ * App bar mark: the colored mark alone, on the app bar color, as wide as
+ * the image, so it reads at 32 dp.
+ */
+#background {
+  display: none;
+}
+
+#mark-frame {
+  transform: translate(512px, 512px) scale(1.3) translate(-512px, -512px);
+}

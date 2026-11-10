@@ -26,6 +26,9 @@ this file.
 - New muscle maps from MuscleMap (MIT): front and back of the body side by
   side, with the muscle group in the color of its badge. The maps are SVG
   files, about a third of the size of the old PNG images.
+- New logo: a blue dumbbell with an orange arrow. The launcher icon and the
+  splash screen use a white background instead of the orange-red one, and
+  the splash screen is dark in dark mode.
 
 ### Added
 
