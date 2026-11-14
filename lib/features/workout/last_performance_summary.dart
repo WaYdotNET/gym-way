@@ -20,13 +20,8 @@ Future<WeightTrend?> _loadWeightTrend(
   );
 }
 
-/// The history of [target] under its target line, in up to two lines:
-///
-/// - `Ultima volta (dom 8 nov): 30×10 · 30×10`: the sets of the last
-///   finished session with this exercise.
-/// - The [weightAdvice] of the progression rule, with its icon.
-///
-/// Nothing without a finished session.
+/// `Ultima volta (dom 8 nov): 30×10 · 30×10`: the sets of the last finished
+/// session with [target]. Nothing without a finished session.
 class LastPerformanceSummary extends StatefulWidget {
   const LastPerformanceSummary(this.target, {super.key});
 
@@ -37,29 +32,20 @@ class LastPerformanceSummary extends StatefulWidget {
 }
 
 class _LastPerformanceSummaryState extends State<LastPerformanceSummary> {
-  late final Future<(LastPerformance?, WeightTrend?)> _history = (
-    AppScope.of(context).sessions.lastPerformance(
-      exerciseId: widget.target.exerciseId,
-      currentSessionId: widget.target.sessionId,
-    ),
-    _loadWeightTrend(context, widget.target),
-  ).wait;
+  late final Future<LastPerformance?> _last = AppScope.of(context).sessions
+      .lastPerformance(
+        exerciseId: widget.target.exerciseId,
+        currentSessionId: widget.target.sessionId,
+      );
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<(LastPerformance?, WeightTrend?)>(
-      future: _history,
+    return FutureBuilder<LastPerformance?>(
+      future: _last,
       builder: (context, snapshot) {
-        final (last, trend) = snapshot.data ?? (null, null);
+        final last = snapshot.data;
         if (last == null) return const SizedBox.shrink();
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(_lastTimeText(context.l10n, last)),
-            if (trend != null) ?_adviceRow(context, trend),
-          ],
-        );
+        return Text(_lastTimeText(context.l10n, last));
       },
     );
   }
@@ -77,19 +63,64 @@ class _LastPerformanceSummaryState extends State<LastPerformanceSummary> {
     final date = DateFormat('EEE d MMM').format(last.date);
     return l10n.workoutLastTime(date, sets);
   }
+}
 
-  /// The advice after its icon, so that it does not rely on color. Null
-  /// when the rule has no target to check.
-  Widget? _adviceRow(BuildContext context, WeightTrend trend) {
-    final advice = weightAdvice(context.l10n, trend);
-    if (advice == null) return null;
+/// The [weightAdvice] for the first set of [target] in a tinted box, with
+/// its icon so that it does not rely on color. It sits under the set rows,
+/// next to the fields where the weight goes. Nothing when the rule has no
+/// target to check.
+class WeightAdviceBanner extends StatefulWidget {
+  const WeightAdviceBanner(this.target, {super.key});
+
+  final SessionExercise target;
+
+  @override
+  State<WeightAdviceBanner> createState() => _WeightAdviceBannerState();
+}
+
+class _WeightAdviceBannerState extends State<WeightAdviceBanner> {
+  late final Future<WeightTrend?> _trend = _loadWeightTrend(
+    context,
+    widget.target,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<WeightTrend?>(
+      future: _trend,
+      builder: (context, snapshot) {
+        final trend = snapshot.data;
+        final advice = trend == null ? null : weightAdvice(context.l10n, trend);
+        if (advice == null) return const SizedBox.shrink();
+        return _box(context, advice);
+      },
+    );
+  }
+
+  Widget _box(BuildContext context, (IconData, String) advice) {
     final (icon, text) = advice;
-    return Row(
-      children: [
-        Icon(icon, size: 16),
-        const SizedBox(width: 4),
-        Flexible(child: Text(text)),
-      ],
+    final colors = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.secondaryContainer,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          children: [
+            Icon(icon, color: colors.onSecondaryContainer),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                text,
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: colors.onSecondaryContainer),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

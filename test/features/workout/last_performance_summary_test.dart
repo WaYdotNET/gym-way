@@ -18,18 +18,7 @@ void main() {
 
   tearDown(() => history.db.close());
 
-  /// The text lines of the summary, top to bottom.
-  List<String?> summaryLines(WidgetTester tester) => tester
-      .widgetList<Text>(
-        find.descendant(
-          of: find.byType(LastPerformanceSummary),
-          matching: find.byType(Text),
-        ),
-      )
-      .map((text) => text.data)
-      .toList();
-
-  testWidgets('a missed top set shows the last time and says to hold', (
+  testWidgets('the summary shows only the sets of the last time', (
     tester,
   ) async {
     final target = await tester.runAsync(() async {
@@ -40,10 +29,29 @@ void main() {
 
     await history.pump(tester, LastPerformanceSummary(target!));
 
-    expect(summaryLines(tester), [
+    final lines = tester.widgetList<Text>(
+      find.descendant(
+        of: find.byType(LastPerformanceSummary),
+        matching: find.byType(Text),
+      ),
+    );
+    expect(lines.map((text) => text.data), [
       'Ultima volta (dom 8 nov): 32,5×8 · 30×10 · 30×9',
-      'Prima serie a 32,5 kg: punta a 10 ripetizioni (ultima: 8)',
     ]);
+  });
+
+  testWidgets('a missed top set says to hold the weight', (tester) async {
+    final target = await tester.runAsync(() async {
+      await history.finishChestPress(8, [(32.5, 8), (30, 10), (30, 9)]);
+      return history.startChestPress(14);
+    });
+
+    await history.pump(tester, WeightAdviceBanner(target!));
+
+    expect(
+      find.text('Prima serie a 32,5 kg: punta a 10 ripetizioni (ultima: 8)'),
+      findsOneWidget,
+    );
     expect(find.byIcon(Icons.pause_circle_outline), findsOneWidget);
   });
 
@@ -55,7 +63,7 @@ void main() {
       return history.startChestPress(14);
     });
 
-    await history.pump(tester, LastPerformanceSummary(target!));
+    await history.pump(tester, WeightAdviceBanner(target!));
 
     expect(
       find.text('Prima serie: prova 35 kg (la volta scorsa 32,5×10)'),
@@ -72,7 +80,7 @@ void main() {
       return history.startChestPress(8);
     });
 
-    await history.pump(tester, LastPerformanceSummary(target!));
+    await history.pump(tester, WeightAdviceBanner(target!));
 
     expect(
       find.text(
@@ -82,5 +90,14 @@ void main() {
       findsOneWidget,
     );
     expect(find.byIcon(Icons.flag_outlined), findsOneWidget);
+  });
+
+  testWidgets('without history there is no advice', (tester) async {
+    final target = await tester.runAsync(() => history.startChestPress(14));
+
+    await history.pump(tester, WeightAdviceBanner(target!));
+
+    expect(find.byType(Icon), findsNothing);
+    expect(find.byType(Text), findsNothing);
   });
 }

@@ -132,6 +132,11 @@ class _SessionExerciseListState extends State<SessionExerciseList> {
             child: ExerciseDescriptionRow(item.exercise),
           ),
         for (final set in item.sets) SetLogTile(set),
+        if (expanded && item.sets.isEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            child: WeightAdviceBanner(item.target),
+          ),
         if (expanded)
           KeyedSubtree(key: _panelKey, child: widget.buildPanel(context, item)),
       ],

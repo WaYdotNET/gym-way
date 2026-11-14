@@ -220,6 +220,12 @@ class _SetsTabState extends State<_SetsTab> with AutomaticKeepAliveClientMixin {
               _ExerciseHeader(widget.item),
               const SizedBox(height: 12),
               ..._SetRows.of(context, widget.item),
+              // The advice is about the first set, so it goes away once
+              // that set is logged.
+              if (widget.item.sets.isEmpty) ...[
+                const SizedBox(height: 4),
+                WeightAdviceBanner(widget.item.target),
+              ],
             ],
           ),
         ),

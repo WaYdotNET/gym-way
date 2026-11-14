@@ -16,10 +16,11 @@ this file.
   today, the weight of the first set and since when, its last increase,
   the last 8 workouts of the exercise with a mark on each increase, and a
   short guide to the reverse pyramid.
-- The `Serie` tab has one reminder line under the last performance: try a
-  heavier first set, aim for the target reps at the same weight, or keep
-  the weight after 3 workouts without progress. In the grid, an arrow
-  marks the exercises whose first set is ready for more weight.
+- The `Serie` tab has a reminder box under the set rows until the first
+  set is logged: try a heavier first set, aim for the target reps at the
+  same weight, or keep the weight after 3 workouts without progress. In
+  the grid, an arrow marks the exercises whose first set is ready for more
+  weight.
 
 ### Changed
 
