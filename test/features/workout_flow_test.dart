@@ -846,6 +846,27 @@ void main() {
     await unmount(tester);
   });
 
+  // The advice line shows only before the first set, so the panel is taller
+  // only until the first set is logged.
+  testWidgets('the set panel with the advice line stays within 230 points', (
+    tester,
+  ) async {
+    await tester.runAsync(
+      () => finishGiorno1At(DateTime(2026, 11, 1, 18), [(30, 10), (30, 10)]),
+    );
+    await startGiorno1(tester, WorkoutLayout.cards);
+    usePhoneScreen(tester);
+    await tester.tap(find.text('Chest press').first);
+    await settle(tester);
+
+    expect(find.text('+2,5 kg (ultima 30×10)'), findsOneWidget);
+    expect(
+      tester.getSize(find.byType(SetPanel)).height,
+      lessThanOrEqualTo(230),
+    );
+    await unmount(tester);
+  });
+
   Finder finishButton() =>
       find.widgetWithText(FilledButton, 'Termina allenamento');
 
