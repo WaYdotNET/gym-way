@@ -10,8 +10,10 @@ import '../../data/database.dart';
 import '../../data/session_repository.dart';
 import '../../domain/format.dart';
 import '../../domain/models.dart';
+import '../../domain/weight_trend.dart';
 import '../../l10n/l10n.dart';
 import '../../shared/widgets/rest_timer_bar.dart';
+import 'last_performance_summary.dart';
 import 'rest_countdown.dart';
 import 'rest_timer.dart';
 import 'session_exercise_parts.dart';
@@ -71,9 +73,14 @@ class SetPanel extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          // A new state, and a new suggestion, after each logged set.
+          // A new state, a new suggestion and a new advice after each
+          // logged set and after a swap.
           _SetEntryRow(
-            key: ValueKey((exercise.target.id, exercise.sets.length)),
+            key: ValueKey((
+              exercise.target.id,
+              exercise.target.exerciseId,
+              exercise.sets.length,
+            )),
             panel: context,
             exercise: exercise,
             onLogged: onLogged,
@@ -187,6 +194,10 @@ class _SetEntryRowState extends State<_SetEntryRow> {
 
   bool get _isDuration => _target.targetDurationSeconds != null;
 
+  /// The trend of the exercise, for the advice under the weight of the
+  /// first set. Null until loaded, and for the following sets.
+  WeightTrend? _trend;
+
   @override
   void initState() {
     super.initState();
@@ -201,6 +212,13 @@ class _SetEntryRowState extends State<_SetEntryRow> {
           )
           .then(_applySuggestion),
     );
+    if (widget.exercise.sets.isEmpty) {
+      unawaited(loadWeightTrend(context, _target).then(_applyTrend));
+    }
+  }
+
+  void _applyTrend(WeightTrend? trend) {
+    if (mounted) setState(() => _trend = trend);
   }
 
   /// The form starts from the plan target, which is also the suggestion
@@ -243,10 +261,38 @@ class _SetEntryRowState extends State<_SetEntryRow> {
         l10n.setWeightLabel,
         (text) => isValidWeight(text) ? null : l10n.setInvalidWeight,
         decimal: true,
+        helper: _weightHelper(context),
       ),
       const SizedBox(width: 12),
       _field('reps', l10n.setRepsLabel, _integerBetween(1, 200)),
     ];
+  }
+
+  /// The short advice of the progression rule, with an icon so that it
+  /// does not rely on color. Null when the rule has no advice.
+  Widget? _weightHelper(BuildContext context) {
+    final trend = _trend;
+    final advice = trend == null ? null : _shortAdvice(context.l10n, trend);
+    if (advice == null) return null;
+    final (icon, text) = advice;
+    final theme = Theme.of(context);
+    final color = icon == Icons.trending_up
+        ? theme.colorScheme.primary
+        : theme.colorScheme.onSurfaceVariant;
+    return Row(
+      children: [
+        Icon(icon, size: 14, color: color),
+        const SizedBox(width: 4),
+        Expanded(
+          child: Text(
+            text,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall?.copyWith(color: color),
+          ),
+        ),
+      ],
+    );
   }
 
   /// Disabled while the set is saved, so a second tap cannot log it twice.
@@ -269,6 +315,7 @@ class _SetEntryRowState extends State<_SetEntryRow> {
     String label,
     FormFieldValidator<String> validator, {
     bool decimal = false,
+    Widget? helper,
   }) {
     return Expanded(
       child: FormBuilderTextField(
@@ -276,6 +323,7 @@ class _SetEntryRowState extends State<_SetEntryRow> {
         decoration: InputDecoration(
           labelText: label,
           border: const OutlineInputBorder(),
+          helper: helper,
         ),
         keyboardType: TextInputType.numberWithOptions(decimal: decimal),
         textInputAction: TextInputAction.done,
@@ -410,6 +458,30 @@ class _SetEntryRowState extends State<_SetEntryRow> {
 }
 
 String _fieldText(num? value) => value == null ? '' : formatNumber(value);
+
+/// The advice of the progression rule for the first set, short enough for
+/// one line under the weight field. Null when the rule has no target.
+(IconData, String)? _shortAdvice(AppLocalizations l10n, WeightTrend trend) {
+  return switch (trend.readiness) {
+    ReadyToIncrease(:final nextKg, :final topKg, :final topReps) => (
+      Icons.trending_up,
+      l10n.setHelperReady(
+        formatNumber(nextKg - topKg),
+        formatNumber(topKg),
+        topReps,
+      ),
+    ),
+    HoldWeight(:final targetReps, :final topReps) => (
+      Icons.pause_circle_outline,
+      l10n.setHelperHold(targetReps, topReps),
+    ),
+    Stalled(:final workouts) => (
+      Icons.flag_outlined,
+      l10n.setHelperStalled(workouts),
+    ),
+    UnknownReadiness() => null,
+  };
+}
 
 FormFieldValidator<String> _integerBetween(int min, int max) {
   return FormBuilderValidators.compose([

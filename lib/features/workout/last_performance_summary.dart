@@ -9,7 +9,7 @@ import '../../domain/weight_trend.dart';
 import '../../l10n/l10n.dart';
 
 /// The weight trend of [target], with the weight step of the settings.
-Future<WeightTrend?> _loadWeightTrend(
+Future<WeightTrend?> loadWeightTrend(
   BuildContext context,
   SessionExercise target,
 ) {
@@ -65,66 +65,6 @@ class _LastPerformanceSummaryState extends State<LastPerformanceSummary> {
   }
 }
 
-/// The [weightAdvice] for the first set of [target] in a tinted box, with
-/// its icon so that it does not rely on color. It sits under the set rows,
-/// next to the fields where the weight goes. Nothing when the rule has no
-/// target to check.
-class WeightAdviceBanner extends StatefulWidget {
-  const WeightAdviceBanner(this.target, {super.key});
-
-  final SessionExercise target;
-
-  @override
-  State<WeightAdviceBanner> createState() => _WeightAdviceBannerState();
-}
-
-class _WeightAdviceBannerState extends State<WeightAdviceBanner> {
-  late final Future<WeightTrend?> _trend = _loadWeightTrend(
-    context,
-    widget.target,
-  );
-
-  @override
-  Widget build(BuildContext context) {
-    return FutureBuilder<WeightTrend?>(
-      future: _trend,
-      builder: (context, snapshot) {
-        final trend = snapshot.data;
-        final advice = trend == null ? null : weightAdvice(context.l10n, trend);
-        if (advice == null) return const SizedBox.shrink();
-        return _box(context, advice);
-      },
-    );
-  }
-
-  Widget _box(BuildContext context, (IconData, String) advice) {
-    final (icon, text) = advice;
-    final colors = Theme.of(context).colorScheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.secondaryContainer,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Row(
-          children: [
-            Icon(icon, color: colors.onSecondaryContainer),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                text,
-                style: Theme.of(context).textTheme.bodyMedium
-                    ?.copyWith(color: colors.onSecondaryContainer),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 /// What the progression rule says about the first set today, with an icon:
 /// go up, hold the weight, or hold it after a stall. Null when the rule
 /// has no target to check.
@@ -158,7 +98,7 @@ class ReadyToIncreaseIcon extends StatefulWidget {
 }
 
 class _ReadyToIncreaseIconState extends State<ReadyToIncreaseIcon> {
-  late final Future<WeightTrend?> _trend = _loadWeightTrend(
+  late final Future<WeightTrend?> _trend = loadWeightTrend(
     context,
     widget.target,
   );

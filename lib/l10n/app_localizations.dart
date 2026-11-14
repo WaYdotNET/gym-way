@@ -1874,6 +1874,24 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Backup automatico non riuscito: {error}'**
   String autoBackupFailed(String error);
+
+  /// Helper line under the weight field of the first set: the last top set reached the target reps, so the weight goes up by step. step and weight are numbers, e.g. `2,5` and `30`.
+  ///
+  /// In it, this message translates to:
+  /// **'+{step} kg (ultima {weight}×{reps})'**
+  String setHelperReady(String step, String weight, int reps);
+
+  /// Helper line under the weight field of the first set: the last top set missed the target reps, so the weight stays.
+  ///
+  /// In it, this message translates to:
+  /// **'Punta a {target} rip. (ultima {reps})'**
+  String setHelperHold(int target, int reps);
+
+  /// Helper line under the weight field of the first set: the top set missed the target reps for three or more workouts at the same weight.
+  ///
+  /// In it, this message translates to:
+  /// **'Ferma da {count} volte: tieni il peso'**
+  String setHelperStalled(int count);
 }
 
 class _AppLocalizationsDelegate
