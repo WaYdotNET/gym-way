@@ -1,0 +1,86 @@
+{
+  "schema_version": "ai-attribution/1.2.0",
+  "base_commit_sha": "97008a583f0584ca3bc16aa964071462bd3b7347",
+  "sessions": {
+    "01a1ba47-7947-7675-9e53-50e8448893cd": {
+      "agent": {
+        "tool": "omp",
+        "model": "anthropic/claude-opus-5-5"
+      },
+      "human_author": "Carlo Bertini \u003cwaydotnet@gmail.com\u003e"
+    }
+  },
+  "files": {
+    "CHANGELOG.md": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::e6ed40683532": [
+        "32-34"
+      ]
+    },
+    "lib/data/app_settings.dart": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::e6ed40683532": [
+        "50-51"
+      ]
+    },
+    "lib/features/workout/set_panel.dart": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::e6ed40683532": [
+        "159-160"
+      ]
+    },
+    "lib/l10n/app_it.arb": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::e5d4c2fa1546": [
+        716
+      ]
+    },
+    "test/features/workout/set_panel_test.dart": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::d708bf8aca09": [
+        118,
+        122
+      ]
+    }
+  },
+  "deletions": {
+    "lib/data/app_settings.dart": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::e6ed40683532": {
+        "total": 1
+      }
+    },
+    "lib/features/workout/set_panel.dart": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::4e56a10315eb": {
+        "total": 32
+      },
+      "01a1ba47-7947-7675-9e53-50e8448893cd::64fe9db4b67a": {
+        "total": 35
+      },
+      "01a1ba47-7947-7675-9e53-50e8448893cd::e6ed40683532": {
+        "total": 3
+      }
+    },
+    "lib/l10n/app_it.arb": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::e5d4c2fa1546": {
+        "total": 14
+      }
+    },
+    "test/features/workout/set_panel_test.dart": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::d708bf8aca09": {
+        "total": 26
+      }
+    }
+  },
+  "turns": {
+    "01a1ba47-7947-7675-9e53-50e8448893cd::4e56a10315eb": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1ba47-7947-7675-9e53-50e8448893cd::64fe9db4b67a": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1ba47-7947-7675-9e53-50e8448893cd::d708bf8aca09": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1ba47-7947-7675-9e53-50e8448893cd::e5d4c2fa1546": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1ba47-7947-7675-9e53-50e8448893cd::e6ed40683532": {
+      "model": "anthropic/claude-opus-5-5"
+    }
+  }
+}
