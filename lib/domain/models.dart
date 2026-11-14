@@ -38,14 +38,10 @@ class SessionExerciseWithSets {
 }
 
 class SetSuggestion {
-  const SetSuggestion({this.weightKg, this.reps, this.isProgression = false});
+  const SetSuggestion({this.weightKg, this.reps});
 
   final double? weightKg;
   final int? reps;
-
-  /// True when the weight is one step above the last session, because that
-  /// session reached the target reps in every set.
-  final bool isProgression;
 }
 
 /// The sets of one exercise in the latest finished session that has them.

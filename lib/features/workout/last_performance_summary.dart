@@ -20,14 +20,11 @@ Future<WeightTrend?> _loadWeightTrend(
   );
 }
 
-/// The history of [target] under its target line, in up to three lines:
+/// The history of [target] under its target line, in up to two lines:
 ///
 /// - `Ultima volta (dom 8 nov): 30×10 · 30×10`: the sets of the last
 ///   finished session with this exercise.
-/// - `Peso aumentato a 30 kg il 3 nov (da 27,5) · 2 allenamenti a questo
-///   peso`, or `30 kg da 4 allenamenti` when the weight never went up.
-/// - `Oggi puoi salire a 32,5 kg: …` or `Resta a 30 kg finché non …`, with
-///   an icon, from the progression rule.
+/// - The [weightAdvice] of the progression rule, with its icon.
 ///
 /// Nothing without a finished session.
 class LastPerformanceSummary extends StatefulWidget {
@@ -60,8 +57,7 @@ class _LastPerformanceSummaryState extends State<LastPerformanceSummary> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(_lastTimeText(context.l10n, last)),
-            if (trend != null) Text(_weightText(context.l10n, trend)),
-            if (trend != null) ?_readinessRow(context, trend),
+            if (trend != null) ?_adviceRow(context, trend),
           ],
         );
       },
@@ -82,24 +78,10 @@ class _LastPerformanceSummaryState extends State<LastPerformanceSummary> {
     return l10n.workoutLastTime(date, sets);
   }
 
-  String _weightText(AppLocalizations l10n, WeightTrend trend) {
-    final weight = formatWeight(trend.currentKg);
-    final increase = trend.lastIncrease;
-    if (increase == null) {
-      return l10n.workoutWeightSteady(weight, trend.sessionsAtCurrent);
-    }
-    return l10n.workoutWeightIncreased(
-      weight,
-      DateFormat('d MMM').format(increase.date),
-      formatNumber(increase.fromKg),
-      trend.sessionsAtCurrent,
-    );
-  }
-
-  /// The advice of the progression rule after an icon, so that it does not
-  /// rely on color. Null when the rule has no target to check.
-  Widget? _readinessRow(BuildContext context, WeightTrend trend) {
-    final advice = _advice(context.l10n, trend);
+  /// The advice after its icon, so that it does not rely on color. Null
+  /// when the rule has no target to check.
+  Widget? _adviceRow(BuildContext context, WeightTrend trend) {
+    final advice = weightAdvice(context.l10n, trend);
     if (advice == null) return null;
     final (icon, text) = advice;
     return Row(
@@ -110,27 +92,35 @@ class _LastPerformanceSummaryState extends State<LastPerformanceSummary> {
       ],
     );
   }
-
-  (IconData, String)? _advice(AppLocalizations l10n, WeightTrend trend) {
-    return switch (trend.readiness) {
-      ReadyToIncrease(:final nextKg, :final goal) => (
-        Icons.trending_up,
-        l10n.workoutWeightReady(formatWeight(nextKg), _goalText(goal)),
-      ),
-      HoldWeight(:final goal, :final lastReps) => (
-        Icons.pause_circle_outline,
-        l10n.workoutWeightHold(
-          formatWeight(trend.currentKg),
-          _goalText(goal),
-          lastReps.map((reps) => '${reps ?? '—'}').join(' · '),
-        ),
-      ),
-      UnknownReadiness() => null,
-    };
-  }
-
-  static String _goalText(RepGoal goal) => '${goal.sets}×${goal.reps}';
 }
+
+/// What the progression rule says to do today, with an icon: go up, hold
+/// the weight, or go down after a plateau. Null when the rule has no
+/// target to check.
+(IconData, String)? weightAdvice(AppLocalizations l10n, WeightTrend trend) {
+  final weight = formatWeight(trend.currentKg);
+  return switch (trend.readiness) {
+    ReadyToIncrease(:final nextKg, :final goal) => (
+      Icons.trending_up,
+      l10n.workoutWeightReady(formatWeight(nextKg), _goalText(goal)),
+    ),
+    HoldWeight(:final goal) => (
+      Icons.pause_circle_outline,
+      l10n.workoutWeightHold(weight, _goalText(goal)),
+    ),
+    Plateau(:final deloadKg) => (
+      Icons.trending_down,
+      l10n.workoutWeightPlateau(
+        weight,
+        trend.sessionsAtCurrent,
+        formatWeight(deloadKg),
+      ),
+    ),
+    UnknownReadiness() => null,
+  };
+}
+
+String _goalText(RepGoal goal) => '${goal.sets}×${goal.reps}';
 
 /// A trending up icon when the progression rule says that [target] can go
 /// up in weight today, else nothing.

@@ -222,10 +222,7 @@ void main() {
 
         final suggestion = await suggest(current, 0);
 
-        expect(
-          (suggestion.weightKg, suggestion.reps, suggestion.isProgression),
-          (32.5, 10, true),
-        );
+        expect((suggestion.weightKg, suggestion.reps), (32.5, 10));
       });
 
       test('uses the configured weight step', () async {
@@ -243,10 +240,7 @@ void main() {
 
         final suggestion = await suggest(current, 0);
 
-        expect(
-          (suggestion.weightKg, suggestion.reps, suggestion.isProgression),
-          (30.0, 10, false),
-        );
+        expect((suggestion.weightKg, suggestion.reps), (30.0, 10));
       });
 
       test('does not fire for the sets after the first', () async {
@@ -255,10 +249,7 @@ void main() {
 
         final suggestion = await suggest(current, 1);
 
-        expect(
-          (suggestion.weightKg, suggestion.reps, suggestion.isProgression),
-          (30.0, 10, false),
-        );
+        expect((suggestion.weightKg, suggestion.reps), (30.0, 10));
       });
 
       test('does not fire with fewer sets than the target', () async {
@@ -267,7 +258,7 @@ void main() {
 
         final suggestion = await suggest(current, 0);
 
-        expect(suggestion.isProgression, isFalse);
+        expect(suggestion.weightKg, 30.0);
       });
 
       test('does not fire when the sets used different weights', () async {
@@ -276,7 +267,7 @@ void main() {
 
         final suggestion = await suggest(current, 0);
 
-        expect(suggestion.isProgression, isFalse);
+        expect(suggestion.weightKg, 30.0);
       });
     });
   });

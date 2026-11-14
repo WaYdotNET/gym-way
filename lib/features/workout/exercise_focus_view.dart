@@ -13,13 +13,14 @@ import '../../theme/muscle_colors.dart';
 import '../exercises/description_editor.dart';
 import '../exercises/exercise_thumbnail.dart';
 import '../exercises/labels.dart';
+import 'exercise_trend_tab.dart';
 import 'last_performance_summary.dart';
 import 'session_exercise_parts.dart';
 import 'set_edit_sheet.dart';
 
 /// Cards layout of the active workout, one exercise at a time. A swipe
 /// moves to the previous or next exercise; the tabs of each page switch
-/// between the sets, the muscle map and the description.
+/// between the sets, the muscle map, the description and the weight trend.
 class ExerciseFocusView extends StatefulWidget {
   const ExerciseFocusView({
     super.key,
@@ -114,7 +115,7 @@ class _ExerciseFocusViewState extends State<ExerciseFocusView> {
   }
 }
 
-/// One exercise: the position in the workout, the three tabs, and their
+/// One exercise: the position in the workout, the four tabs, and their
 /// content. The tabs change only by tap, so the horizontal swipe stays with
 /// the page view of the exercises.
 class ExerciseFocusPage extends StatelessWidget {
@@ -135,7 +136,7 @@ class ExerciseFocusPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return DefaultTabController(
-      length: 3,
+      length: 4,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -161,6 +162,10 @@ class ExerciseFocusPage extends StatelessWidget {
                 icon: const Icon(Icons.description_outlined),
                 text: l10n.exerciseTabDescription,
               ),
+              Tab(
+                icon: const Icon(Icons.insights),
+                text: l10n.exerciseTabTrend,
+              ),
             ],
           ),
           Expanded(
@@ -170,6 +175,7 @@ class ExerciseFocusPage extends StatelessWidget {
                 _SetsTab(item: item, panel: panel, footer: footer),
                 _MusclesTab(item.exercise),
                 _DescriptionTab(item),
+                ExerciseTrendTab(item.target),
               ],
             ),
           ),

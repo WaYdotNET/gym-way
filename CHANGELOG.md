@@ -12,14 +12,19 @@ this file.
 
 ### Added
 
-- During a workout, each exercise shows when its weight went up the last
-  time (from how many kg, on which day) and how many workouts used the
-  current weight.
-- Each exercise also says whether to increase the weight today. If every
-  work set of the last time reached the target reps, it suggests the next
-  weight. If not, it says to stay at the same weight and shows the reps of
-  the last time. In the grid, an arrow marks the exercises that are ready
-  for more weight.
+- The exercise view has a new tab `Andamento`. It gives the advice for
+  today, the current weight and since when, the last weight increase, the
+  last 8 workouts of the exercise with a mark on each increase, and a short
+  guide on when to increase the weight.
+- The `Serie` tab has one reminder line under the last performance:
+  increase today, stay at the same weight, or go down about 10% after 3
+  workouts at the same weight without the target reps. In the grid, an
+  arrow marks the exercises that are ready for more weight.
+
+### Changed
+
+- The reminder in the `Serie` tab replaces the progression hint above the
+  weight and reps fields.
 
 ## [0.13.0] - 2026-11-10
 

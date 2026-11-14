@@ -755,11 +755,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsWeightStep => 'Incremento peso';
 
   @override
-  String setProgressionHint(String weight) {
-    return 'Hai completato tutte le ripetizioni: prova $weight kg';
-  }
-
-  @override
   String setWeightIncrease(String step) {
     return 'Aumenta peso di $step kg';
   }
@@ -845,42 +840,97 @@ class AppLocalizationsIt extends AppLocalizations {
       'Una sola sessione in questo periodo: il grafico compare dalla seconda.';
 
   @override
-  String workoutWeightIncreased(
-    String weight,
-    String date,
-    String fromWeight,
-    int count,
-  ) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count allenamenti',
-      one: '1 allenamento',
-    );
-    return 'Peso aumentato a $weight il $date (da $fromWeight) · $_temp0 a questo peso';
-  }
-
-  @override
-  String workoutWeightSteady(String weight, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count allenamenti',
-      one: '1 allenamento',
-    );
-    return '$weight da $_temp0';
-  }
-
-  @override
   String workoutWeightReady(String weight, String goal) {
-    return 'Oggi puoi salire a $weight: la volta scorsa hai completato $goal';
+    return 'Oggi sali a $weight: la volta scorsa hai completato $goal';
   }
 
   @override
-  String workoutWeightHold(String weight, String goal, String reps) {
-    return 'Resta a $weight finché non completi $goal (ultima: $reps)';
+  String workoutWeightHold(String weight, String goal) {
+    return 'Resta a $weight finché non completi $goal';
   }
 
   @override
   String get workoutReadyToIncrease => 'Pronto ad aumentare il peso';
+
+  @override
+  String workoutWeightPlateau(String weight, int count, String deloadWeight) {
+    return 'Fermo a $weight da $count allenamenti: prova $deloadWeight e risali';
+  }
+
+  @override
+  String get exerciseTabTrend => 'Andamento';
+
+  @override
+  String get trendAdviceTitle => 'Consiglio per oggi';
+
+  @override
+  String trendWhyReady(String reps) {
+    return 'La volta scorsa: $reps. Hai completato ogni serie con le ripetizioni previste.';
+  }
+
+  @override
+  String trendWhyHold(String reps) {
+    return 'La volta scorsa: $reps';
+  }
+
+  @override
+  String trendWhyPlateau(String reps, int count) {
+    return 'La volta scorsa: $reps. Dopo $count allenamenti allo stesso peso, scendere di circa il 10% aiuta a ripartire.';
+  }
+
+  @override
+  String get trendHistoryTitle => 'Andamento';
+
+  @override
+  String trendCurrentWeight(String weight, String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count allenamenti',
+      one: '1 allenamento',
+    );
+    return 'Peso attuale $weight dal $date · $_temp0';
+  }
+
+  @override
+  String trendLastIncrease(String date, String fromWeight, String toWeight) {
+    return 'Ultimo aumento: $date, da $fromWeight a $toWeight';
+  }
+
+  @override
+  String trendNeverIncreased(String date) {
+    return 'Mai aumentato dal $date';
+  }
+
+  @override
+  String get trendIncreaseMarker => 'Aumento';
+
+  @override
+  String get trendEmpty =>
+      'Ancora nessun allenamento con peso per questo esercizio';
+
+  @override
+  String get trendHowTitle => 'Come funziona';
+
+  @override
+  String trendHowRule(String step) {
+    return 'GymWay usa la doppia progressione: quando completi tutte le serie di lavoro con le ripetizioni previste, la volta dopo aggiungi $step kg. Finché non ci riesci, resta allo stesso peso e prova a fare qualche ripetizione in più.';
+  }
+
+  @override
+  String get trendHowFrequency =>
+      'Ogni quanto salire: se sei all\'inizio, negli esercizi multiarticolari e alle macchine di solito aumenti ogni 1–2 settimane. Negli esercizi di isolamento (curl, alzate, polpacci) sali più piano, ogni 2–4 settimane, meglio con un incremento più piccolo (1–1,25 kg).';
+
+  @override
+  String get trendHowLater =>
+      'Dopo il primo anno i progressi rallentano: un aumento circa una volta al mese è normale.';
+
+  @override
+  String trendHowPlateau(int count) {
+    return 'Stallo: se per $count allenamenti di fila resti allo stesso peso senza completare le ripetizioni, scendi di circa il 10% e risali.';
+  }
+
+  @override
+  String get trendHowDisclaimer =>
+      'Sono indicazioni generali, non regole fisse: adatta i tempi alle tue sensazioni.';
 }

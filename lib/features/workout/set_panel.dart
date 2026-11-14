@@ -180,9 +180,6 @@ class _SetEntryRowState extends State<_SetEntryRow> {
   final _formKey = GlobalKey<FormBuilderState>();
   bool _saving = false;
 
-  /// The suggested weight when the progression rule fired, else null.
-  double? _progressionKg;
-
   /// Height at the bottom of the content that a floating snack bar takes.
   static const _snackBarZone = 96.0;
 
@@ -215,21 +212,16 @@ class _SetEntryRowState extends State<_SetEntryRow> {
       'weight': _fieldText(suggestion.weightKg),
       'reps': _fieldText(suggestion.reps),
     });
-    if (suggestion.isProgression) {
-      setState(() => _progressionKg = suggestion.weightKg);
-    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final progressionKg = _progressionKg;
     return FormBuilder(
       key: _formKey,
       initialValue: _initialValues(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (progressionKg != null) _ProgressionHint(progressionKg),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: _fields(context),
@@ -412,34 +404,6 @@ class _SetEntryRowState extends State<_SetEntryRow> {
       sessionExerciseId: _target.id,
       reps: int.parse((values['reps'] as String).trim()),
       weightKg: parseWeight(values['weight'] as String?),
-    );
-  }
-}
-
-/// `Hai completato tutte le ripetizioni: prova 32,5 kg` above the fields.
-class _ProgressionHint extends StatelessWidget {
-  const _ProgressionHint(this.weightKg);
-
-  final double weightKg;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final color = theme.colorScheme.primary;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        children: [
-          Icon(Icons.trending_up, size: 18, color: color),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              context.l10n.setProgressionHint(formatNumber(weightKg)),
-              style: theme.textTheme.bodyMedium?.copyWith(color: color),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

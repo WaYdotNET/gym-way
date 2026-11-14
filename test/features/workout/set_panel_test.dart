@@ -150,27 +150,18 @@ void main() {
     expect(field('35'), findsOneWidget);
   });
 
-  testWidgets('a reached target suggests the next weight with a hint', (
-    tester,
-  ) async {
+  testWidgets('a reached target suggests the next weight', (tester) async {
     await tester.runAsync(finishFourByTen);
     final exercise = await tester.runAsync(startChestPress);
     await pumpPanel(tester, exercise!);
 
-    expect(
-      find.text('Hai completato tutte le ripetizioni: prova 32,5 kg'),
-      findsOneWidget,
-    );
     expect(field('32,5'), findsOneWidget);
   });
 
-  testWidgets('without history the panel shows no progression hint', (
-    tester,
-  ) async {
+  testWidgets('without history the weight is the plan target', (tester) async {
     final exercise = await tester.runAsync(startChestPress);
     await pumpPanel(tester, exercise!);
 
-    expect(find.textContaining('Hai completato'), findsNothing);
     expect(field('30'), findsOneWidget);
   });
 }

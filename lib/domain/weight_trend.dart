@@ -64,13 +64,30 @@ final class ReadyToIncrease extends WeightReadiness {
   final RepGoal goal;
 }
 
-/// The latest session missed [goal]: [lastReps] are its reps, set by set.
+/// The latest session missed [goal]: keep the weight.
 final class HoldWeight extends WeightReadiness {
-  const HoldWeight({required this.goal, required this.lastReps});
+  const HoldWeight({required this.goal});
 
   final RepGoal goal;
-  final List<int?> lastReps;
 }
+
+/// The latest [plateauSessions] or more sessions stayed at the current
+/// weight and the latest one missed [goal]: go down to [deloadKg] and
+/// climb again.
+final class Plateau extends WeightReadiness {
+  const Plateau({required this.deloadKg, required this.goal});
+
+  final double deloadKg;
+  final RepGoal goal;
+}
+
+/// The latest consecutive full workouts at one weight, each with a missed
+/// rep target, that make a plateau. A workout with fewer sets than the
+/// target does not count: it was cut short, not failed.
+const plateauSessions = 3;
+
+/// The share of the current weight that a plateau goes down to.
+const _deloadRatio = 0.9;
 
 /// No target reps, or no weight in the latest session.
 final class UnknownReadiness extends WeightReadiness {
@@ -81,6 +98,7 @@ final class UnknownReadiness extends WeightReadiness {
 class WeightTrend {
   const WeightTrend({
     required this.currentKg,
+    required this.currentSince,
     required this.lastIncrease,
     required this.sessionsAtCurrent,
     required this.readiness,
@@ -88,6 +106,9 @@ class WeightTrend {
 
   /// The work weight of the latest session with a weight.
   final double currentKg;
+
+  /// The date of the first of the [sessionsAtCurrent] sessions.
+  final DateTime currentSince;
 
   /// Null when the work weight never went up.
   final WeightIncrease? lastIncrease;
@@ -98,7 +119,28 @@ class WeightTrend {
   final WeightReadiness readiness;
 }
 
-typedef _WorkWeight = ({DateTime date, double kg});
+/// One finished session with a weight, as a row of the trend list.
+class WeightEntry {
+  const WeightEntry({
+    required this.date,
+    required this.workKg,
+    required this.reps,
+    required this.isIncrease,
+  });
+
+  final DateTime date;
+
+  /// The heaviest set of the session.
+  final double workKg;
+
+  /// The reps of the sets, set by set.
+  final List<int?> reps;
+
+  /// True when [workKg] is above the work weight of the session before.
+  final bool isIncrease;
+}
+
+typedef _WorkWeight = ({DateTime date, double kg, bool missedFull});
 
 /// The trend of [sessions], oldest first, against [target]. The work weight
 /// of a session is its heaviest set. Sessions without a weight do not count
@@ -109,23 +151,68 @@ WeightTrend? weightTrendOf(
   required SessionExercise target,
   required double weightStep,
 }) {
-  final weights = _workWeights(sessions);
+  final weights = _workWeights(sessions, target);
   if (weights.isEmpty) return null;
-  final currentKg = weights.last.kg;
+  final atCurrent = _atCurrentWeight(weights);
+  final readiness = _readiness(target, sessions.last.sets, weightStep);
   return WeightTrend(
-    currentKg: currentKg,
+    currentKg: atCurrent.first.kg,
+    currentSince: atCurrent.last.date,
     lastIncrease: _lastIncrease(weights),
-    sessionsAtCurrent: weights.reversed
-        .takeWhile((w) => w.kg == currentKg)
-        .length,
-    readiness: _readiness(target, sessions.last.sets, weightStep),
+    sessionsAtCurrent: atCurrent.length,
+    readiness: _withPlateau(readiness, atCurrent, weightStep),
   );
 }
 
-List<_WorkWeight> _workWeights(List<ExerciseSession> sessions) => [
+/// One entry for each session of [sessions] with a weight, newest first.
+/// [sessions] are oldest first, as for [weightTrendOf].
+List<WeightEntry> weightHistoryOf(List<ExerciseSession> sessions) {
+  final entries = <WeightEntry>[];
+  double? previousKg;
+  for (final session in sessions) {
+    final kg = _maxWeight(session.sets);
+    if (kg == null) continue;
+    entries.add(_entry(session, kg, previousKg));
+    previousKg = kg;
+  }
+  return entries.reversed.toList();
+}
+
+WeightEntry _entry(ExerciseSession session, double kg, double? previousKg) {
+  return WeightEntry(
+    date: session.date,
+    workKg: kg,
+    reps: [for (final set in session.sets) set.reps],
+    isIncrease: previousKg != null && kg > previousKg,
+  );
+}
+
+List<_WorkWeight> _workWeights(
+  List<ExerciseSession> sessions,
+  SessionExercise target,
+) => [
   for (final session in sessions)
-    if (_maxWeight(session.sets) case final kg?) (date: session.date, kg: kg),
+    if (_maxWeight(session.sets) case final kg?)
+      (
+        date: session.date,
+        kg: kg,
+        missedFull: _missedFullWorkout(session.sets, target),
+      ),
 ];
+
+/// True when [sets] has at least the target sets and one of them has fewer
+/// reps than the target.
+bool _missedFullWorkout(List<SetLog> sets, SessionExercise target) {
+  final reps = target.targetReps;
+  if (reps == null || sets.length < _requiredSets(target)) return false;
+  return sets.any((set) => (set.reps ?? 0) < reps);
+}
+
+/// The latest consecutive [weights] at the latest weight, newest first.
+List<_WorkWeight> _atCurrentWeight(List<_WorkWeight> weights) {
+  final currentKg = weights.last.kg;
+  return weights.reversed.takeWhile((w) => w.kg == currentKg).toList();
+}
 
 double? _maxWeight(List<SetLog> sets) {
   final weights = sets.map((set) => set.weightKg).nonNulls;
@@ -159,8 +246,35 @@ WeightReadiness _readiness(
   final goal = (sets: _requiredSets(target), reps: reps);
   final nextKg = progressionWeight(target, lastSets, weightStep: weightStep);
   if (nextKg != null) return ReadyToIncrease(nextKg: nextKg, goal: goal);
-  return HoldWeight(
-    goal: goal,
-    lastReps: [for (final set in lastSets) set.reps],
-  );
+  return HoldWeight(goal: goal);
+}
+
+/// [readiness] as a [Plateau] when it holds the weight after
+/// [plateauSessions] or more full workouts in [atCurrent] that missed the
+/// reps, and a lighter weight exists; else [readiness] as is.
+WeightReadiness _withPlateau(
+  WeightReadiness readiness,
+  List<_WorkWeight> atCurrent,
+  double weightStep,
+) {
+  final missed = atCurrent.takeWhile((w) => w.missedFull).length;
+  if (readiness is! HoldWeight || missed < plateauSessions) {
+    return readiness;
+  }
+  final deloadKg = _deloadWeight(atCurrent.first.kg, weightStep);
+  if (deloadKg == null) return readiness;
+  return Plateau(deloadKg: deloadKg, goal: readiness.goal);
+}
+
+/// About 10% below [currentKg], rounded to the nearest multiple of
+/// [weightStep]. When the rounding gives the current weight or more, one
+/// grid step below the current weight. Every result is a multiple of
+/// [weightStep], because machines and plates move in those steps. Null
+/// when that weight is not above zero.
+double? _deloadWeight(double currentKg, double weightStep) {
+  final rounded = (currentKg * _deloadRatio / weightStep).round() * weightStep;
+  final deloadKg = rounded < currentKg
+      ? rounded
+      : ((currentKg / weightStep).ceil() - 1) * weightStep;
+  return deloadKg > 0 ? deloadKg : null;
 }

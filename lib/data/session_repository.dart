@@ -291,11 +291,7 @@ class SessionRepository {
         ? progressionWeight(target, history, weightStep: weightStep)
         : null;
     if (nextKg != null) {
-      return SetSuggestion(
-        weightKg: nextKg,
-        reps: target.targetReps,
-        isProgression: true,
-      );
+      return SetSuggestion(weightKg: nextKg, reps: target.targetReps);
     }
     final suggestion = _historySuggestion(target, history, workSetIndex);
     final changedWeight = await _weightChangedInSession(target, history);
@@ -364,13 +360,19 @@ class SessionRepository {
     return LastPerformance(date: session.startedAt, sets: sets);
   }
 
-  /// The weight trend of [target] over the finished sessions of its
-  /// exercise, without the session of [target]. Null when no such session
-  /// has a set with a weight.
+  /// The weight trend of [target] over [exerciseSessions]. Null when no
+  /// such session has a set with a weight.
   Future<WeightTrend?> weightTrend({
     required SessionExercise target,
     required double weightStep,
   }) async {
+    final history = await exerciseSessions(target);
+    return weightTrendOf(history, target: target, weightStep: weightStep);
+  }
+
+  /// The sets of the exercise of [target] in each finished session, oldest
+  /// first, without the session of [target].
+  Future<List<ExerciseSession>> exerciseSessions(SessionExercise target) async {
     final query = _workSetsQuery()
       ..where(
         _exercises.exerciseId.equals(target.exerciseId) &
@@ -382,11 +384,10 @@ class SessionRepository {
         OrderingTerm.asc(_exercises.position),
         OrderingTerm.asc(_sets.setNumber),
       ]);
-    final history = [
+    return [
       for (final (session, sets) in _groupBySession(await query.get()))
         (date: session.startedAt, sets: sets),
     ];
-    return weightTrendOf(history, target: target, weightStep: weightStep);
   }
 
   /// Sets of finished sessions, joined with their exercise and session.
