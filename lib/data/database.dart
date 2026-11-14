@@ -109,6 +109,11 @@ class SessionExercises extends Table {
   IntColumn get restSeconds => integer().nullable()();
   RealColumn get targetWeightKg => real().nullable()();
   TextColumn get notes => text().withDefault(const Constant(''))();
+
+  /// The planned exercise that this row stands in for, in this session
+  /// only, when the user swapped a busy machine. Null for a planned row.
+  IntColumn get replacesExerciseId =>
+      integer().nullable().references(Exercises, #id)();
 }
 
 class SetLogs extends Table {
@@ -123,6 +128,13 @@ class SetLogs extends Table {
   RealColumn get weightKg => real().nullable()();
   IntColumn get durationSeconds => integer().nullable()();
   DateTimeColumn get completedAt => dateTime()();
+
+  /// Rate of perceived exertion of the set, from 1 to 10 in steps of 0.5.
+  /// Null when the user did not give it.
+  RealColumn get rpe => real().nullable()();
+
+  /// A short note on the set, for example `sedile 4`. Null when empty.
+  TextColumn get note => text().nullable()();
 }
 
 @DriftDatabase(
@@ -143,7 +155,7 @@ class AppDatabase extends _$AppDatabase {
   final Future<void> Function(AppDatabase db)? onFirstCreate;
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -153,10 +165,25 @@ class AppDatabase extends _$AppDatabase {
     },
     onUpgrade: (m, from, to) async {
       if (from < 2) await m.addColumn(exercises, exercises.description);
-      if (from < 3) await m.alterTable(TableMigration(setLogs));
+      if (from < 3) await m.alterTable(_rebuildSetLogs);
       if (from < 4) await m.addColumn(exercises, exercises.secondaryMuscles);
+      if (from < 5) await _addVersion5Columns(m, from);
     },
     // SQLite ships with foreign keys off; the cascades need them on.
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );
+
+  /// The v3 step rebuilds `set_logs` with the current columns. The old
+  /// table has no `rpe` and `note`, so the rebuild must not copy them.
+  TableMigration get _rebuildSetLogs =>
+      TableMigration(setLogs, newColumns: [setLogs.rpe, setLogs.note]);
+
+  /// A database older than v3 already got `rpe` and `note` from the v3
+  /// rebuild of `set_logs`.
+  Future<void> _addVersion5Columns(Migrator m, int from) async {
+    await m.addColumn(sessionExercises, sessionExercises.replacesExerciseId);
+    if (from < 3) return;
+    await m.addColumn(setLogs, setLogs.rpe);
+    await m.addColumn(setLogs, setLogs.note);
+  }
 }
