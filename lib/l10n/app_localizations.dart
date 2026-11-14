@@ -1448,6 +1448,41 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Una sola sessione in questo periodo: il grafico compare dalla seconda.'**
   String get progressPeriodSingleSession;
+
+  /// Under the last time line: when the work weight last went up, from which weight, and the workouts done at the current weight.
+  ///
+  /// In it, this message translates to:
+  /// **'Peso aumentato a {weight} il {date} (da {fromWeight}) · {count, plural, =1{1 allenamento} other{{count} allenamenti}} a questo peso'**
+  String workoutWeightIncreased(
+    String weight,
+    String date,
+    String fromWeight,
+    int count,
+  );
+
+  /// Under the last time line when the work weight never went up: the weight and the workouts done at it.
+  ///
+  /// In it, this message translates to:
+  /// **'{weight} da {count, plural, =1{1 allenamento} other{{count} allenamenti}}'**
+  String workoutWeightSteady(String weight, int count);
+
+  /// The last session reached the target sets and reps, e.g. goal `3×10`: the next weight.
+  ///
+  /// In it, this message translates to:
+  /// **'Oggi puoi salire a {weight}: la volta scorsa hai completato {goal}'**
+  String workoutWeightReady(String weight, String goal);
+
+  /// The last session missed the target: keep the weight. reps are the reps of the last session, e.g. `10 · 9 · 8`.
+  ///
+  /// In it, this message translates to:
+  /// **'Resta a {weight} finché non completi {goal} (ultima: {reps})'**
+  String workoutWeightHold(String weight, String goal, String reps);
+
+  /// Screen reader label of the trending up icon on a grid card.
+  ///
+  /// In it, this message translates to:
+  /// **'Pronto ad aumentare il peso'**
+  String get workoutReadyToIncrease;
 }
 
 class _AppLocalizationsDelegate

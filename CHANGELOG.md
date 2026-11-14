@@ -8,6 +8,19 @@ Each merge to `main` publishes the version in `pubspec.yaml` as a GitHub
 release with the APK. The release notes are the section of that version in
 this file.
 
+## [0.14.0] - 2026-11-14
+
+### Added
+
+- During a workout, each exercise shows when its weight went up the last
+  time (from how many kg, on which day) and how many workouts used the
+  current weight.
+- Each exercise also says whether to increase the weight today. If every
+  work set of the last time reached the target reps, it suggests the next
+  weight. If not, it says to stay at the same weight and shows the reps of
+  the last time. In the grid, an arrow marks the exercises that are ready
+  for more weight.
+
 ## [0.13.0] - 2026-11-10
 
 ### Added

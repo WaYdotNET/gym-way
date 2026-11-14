@@ -13,6 +13,7 @@ import '../../theme/muscle_colors.dart';
 import '../exercises/description_editor.dart';
 import '../exercises/exercise_thumbnail.dart';
 import '../exercises/labels.dart';
+import 'last_performance_summary.dart';
 import 'session_exercise_parts.dart';
 import 'set_edit_sheet.dart';
 
@@ -256,7 +257,7 @@ class _ExerciseHeader extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(exerciseTargetLine(context, item.target)),
-                        LastPerformanceLine(item.target),
+                        LastPerformanceSummary(item.target),
                       ],
                     ),
                   ),

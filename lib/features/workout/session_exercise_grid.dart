@@ -4,6 +4,7 @@ import '../../domain/models.dart';
 import '../../shared/widgets/muscle_badge.dart';
 import '../exercises/exercise_actions_sheet.dart';
 import '../exercises/exercise_thumbnail.dart';
+import 'last_performance_summary.dart';
 import 'session_exercise_parts.dart';
 
 /// Cards layout of the active workout: a progress header, then a grid with
@@ -132,6 +133,7 @@ class SessionExerciseGrid extends StatelessWidget {
                 ),
               ),
               const Spacer(),
+              ReadyToIncreaseIcon(item.target),
               exerciseProgress(item, compact: true),
             ],
           ),

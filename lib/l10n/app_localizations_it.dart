@@ -843,4 +843,44 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get progressPeriodSingleSession =>
       'Una sola sessione in questo periodo: il grafico compare dalla seconda.';
+
+  @override
+  String workoutWeightIncreased(
+    String weight,
+    String date,
+    String fromWeight,
+    int count,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count allenamenti',
+      one: '1 allenamento',
+    );
+    return 'Peso aumentato a $weight il $date (da $fromWeight) · $_temp0 a questo peso';
+  }
+
+  @override
+  String workoutWeightSteady(String weight, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count allenamenti',
+      one: '1 allenamento',
+    );
+    return '$weight da $_temp0';
+  }
+
+  @override
+  String workoutWeightReady(String weight, String goal) {
+    return 'Oggi puoi salire a $weight: la volta scorsa hai completato $goal';
+  }
+
+  @override
+  String workoutWeightHold(String weight, String goal, String reps) {
+    return 'Resta a $weight finché non completi $goal (ultima: $reps)';
+  }
+
+  @override
+  String get workoutReadyToIncrease => 'Pronto ad aumentare il peso';
 }

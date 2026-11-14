@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../domain/models.dart';
+import '../domain/weight_trend.dart';
 import 'database.dart';
 import 'plan_repository.dart';
 
@@ -286,43 +287,20 @@ class SessionRepository {
       currentSessionId: currentSessionId,
     );
     final history = last?.sets ?? const <SetLog>[];
-    final progression = workSetIndex == 0
-        ? _progression(target, history, weightStep)
+    final nextKg = workSetIndex == 0
+        ? progressionWeight(target, history, weightStep: weightStep)
         : null;
-    if (progression != null) return progression;
+    if (nextKg != null) {
+      return SetSuggestion(
+        weightKg: nextKg,
+        reps: target.targetReps,
+        isProgression: true,
+      );
+    }
     final suggestion = _historySuggestion(target, history, workSetIndex);
     final changedWeight = await _weightChangedInSession(target, history);
     if (changedWeight == null) return suggestion;
     return SetSuggestion(weightKg: changedWeight, reps: suggestion.reps);
-  }
-
-  /// One [weightStep] above the last session, when that session did at
-  /// least the target sets, all with one weight and at least the target
-  /// reps; else null.
-  SetSuggestion? _progression(
-    SessionExercise target,
-    List<SetLog> history,
-    double weightStep,
-  ) {
-    final reps = target.targetReps;
-    final weight = _sharedWeight(history);
-    if (reps == null || weight == null) return null;
-    final enoughSets = history.length >= (target.targetSets ?? 1);
-    final allReached = history.every((set) => (set.reps ?? 0) >= reps);
-    if (!enoughSets || !allReached) return null;
-    return SetSuggestion(
-      weightKg: weight + weightStep,
-      reps: reps,
-      isProgression: true,
-    );
-  }
-
-  /// The weight of every set in [sets], or null when the sets have no
-  /// weight or more than one weight.
-  static double? _sharedWeight(List<SetLog> sets) {
-    final weight = sets.firstOrNull?.weightKg;
-    final isShared = sets.every((set) => set.weightKg == weight);
-    return isShared ? weight : null;
   }
 
   SetSuggestion _historySuggestion(
@@ -384,6 +362,31 @@ class SessionRepository {
     if (latest == null) return null;
     final (session, sets) = latest;
     return LastPerformance(date: session.startedAt, sets: sets);
+  }
+
+  /// The weight trend of [target] over the finished sessions of its
+  /// exercise, without the session of [target]. Null when no such session
+  /// has a set with a weight.
+  Future<WeightTrend?> weightTrend({
+    required SessionExercise target,
+    required double weightStep,
+  }) async {
+    final query = _workSetsQuery()
+      ..where(
+        _exercises.exerciseId.equals(target.exerciseId) &
+            _sessions.id.equals(target.sessionId).not(),
+      )
+      ..orderBy([
+        OrderingTerm.asc(_sessions.startedAt),
+        OrderingTerm.asc(_sessions.id),
+        OrderingTerm.asc(_exercises.position),
+        OrderingTerm.asc(_sets.setNumber),
+      ]);
+    final history = [
+      for (final (session, sets) in _groupBySession(await query.get()))
+        (date: session.startedAt, sets: sets),
+    ];
+    return weightTrendOf(history, target: target, weightStep: weightStep);
   }
 
   /// Sets of finished sessions, joined with their exercise and session.

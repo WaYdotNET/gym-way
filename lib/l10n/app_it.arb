@@ -798,5 +798,66 @@
   "progressPeriodYear": "1 anno",
   "progressPeriodAll": "Tutto",
   "progressPeriodEmpty": "Nessuna sessione in questo periodo. Scegli un periodo più lungo.",
-  "progressPeriodSingleSession": "Una sola sessione in questo periodo: il grafico compare dalla seconda."
+  "progressPeriodSingleSession": "Una sola sessione in questo periodo: il grafico compare dalla seconda.",
+  "workoutWeightIncreased": "Peso aumentato a {weight} il {date} (da {fromWeight}) · {count, plural, =1{1 allenamento} other{{count} allenamenti}} a questo peso",
+  "@workoutWeightIncreased": {
+    "description": "Under the last time line: when the work weight last went up, from which weight, and the workouts done at the current weight.",
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "fromWeight": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutWeightSteady": "{weight} da {count, plural, =1{1 allenamento} other{{count} allenamenti}}",
+  "@workoutWeightSteady": {
+    "description": "Under the last time line when the work weight never went up: the weight and the workouts done at it.",
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutWeightReady": "Oggi puoi salire a {weight}: la volta scorsa hai completato {goal}",
+  "@workoutWeightReady": {
+    "description": "The last session reached the target sets and reps, e.g. goal `3×10`: the next weight.",
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutWeightHold": "Resta a {weight} finché non completi {goal} (ultima: {reps})",
+  "@workoutWeightHold": {
+    "description": "The last session missed the target: keep the weight. reps are the reps of the last session, e.g. `10 · 9 · 8`.",
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      },
+      "reps": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutReadyToIncrease": "Pronto ad aumentare il peso",
+  "@workoutReadyToIncrease": {
+    "description": "Screen reader label of the trending up icon on a grid card."
+  }
 }

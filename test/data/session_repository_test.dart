@@ -314,6 +314,27 @@ void main() {
     });
   });
 
+  group('weightTrend', () {
+    test('orders the other sessions by start and skips the current', () async {
+      final moved = await finishedSession([_set32x8]);
+      await finishedSession([_set30x10]);
+      final current = await finishedSession([(weight: 40.0, reps: 10)]);
+      await sessions.shiftSessionDate(moved, DateTime(2026, 9, 10));
+
+      final trend = await sessions.weightTrend(
+        target: await chestPress(current),
+        weightStep: 2.5,
+      );
+
+      final increase = trend!.lastIncrease!;
+      expect(
+        (increase.date, increase.fromKg, increase.toKg),
+        (DateTime(2026, 9, 10, 18), 30.0, 32.5),
+      );
+      expect((trend.currentKg, trend.sessionsAtCurrent), (32.5, 1));
+    });
+  });
+
   test('deleting a set renumbers the remaining sets in time order', () async {
     final id = await startDayOne();
     await logSets(id, [_set30x10, _set32x8, _set20x10]);

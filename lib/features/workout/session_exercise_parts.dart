@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import '../../app_scope.dart';
 import '../../data/database.dart';
 import '../../domain/format.dart';
 import '../../domain/models.dart';
@@ -110,50 +109,5 @@ class SetLogTile extends StatelessWidget {
       onTap: () => showSetEditSheet(context, set),
       onLongPress: () => showSetEditSheet(context, set),
     );
-  }
-}
-
-/// `Ultima volta (lun 29 set): 30×10 · 30×10 · 32,5×8`: the sets of the
-/// last finished session with this exercise. Nothing without one.
-class LastPerformanceLine extends StatefulWidget {
-  const LastPerformanceLine(this.target, {super.key});
-
-  final SessionExercise target;
-
-  @override
-  State<LastPerformanceLine> createState() => _LastPerformanceLineState();
-}
-
-class _LastPerformanceLineState extends State<LastPerformanceLine> {
-  late final Future<LastPerformance?> _last = AppScope.of(context).sessions
-      .lastPerformance(
-        exerciseId: widget.target.exerciseId,
-        currentSessionId: widget.target.sessionId,
-      );
-
-  @override
-  Widget build(BuildContext context) {
-    return FutureBuilder<LastPerformance?>(
-      future: _last,
-      builder: (context, snapshot) {
-        final last = snapshot.data;
-        if (last == null) return const SizedBox.shrink();
-        return Text(_line(context, last));
-      },
-    );
-  }
-
-  String _line(BuildContext context, LastPerformance last) {
-    final sets = last.sets
-        .map(
-          (s) => formatSetShort(
-            weightKg: s.weightKg,
-            reps: s.reps,
-            durationSeconds: s.durationSeconds,
-          ),
-        )
-        .join(' · ');
-    final date = DateFormat('EEE d MMM').format(last.date);
-    return context.l10n.workoutLastTime(date, sets);
   }
 }
