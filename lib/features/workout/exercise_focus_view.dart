@@ -13,12 +13,14 @@ import '../../theme/muscle_colors.dart';
 import '../exercises/description_editor.dart';
 import '../exercises/exercise_thumbnail.dart';
 import '../exercises/labels.dart';
+import 'exercise_trend_tab.dart';
+import 'last_performance_summary.dart';
 import 'session_exercise_parts.dart';
 import 'set_edit_sheet.dart';
 
 /// Cards layout of the active workout, one exercise at a time. A swipe
 /// moves to the previous or next exercise; the tabs of each page switch
-/// between the sets, the muscle map and the description.
+/// between the sets, the muscle map, the description and the weight trend.
 class ExerciseFocusView extends StatefulWidget {
   const ExerciseFocusView({
     super.key,
@@ -113,7 +115,7 @@ class _ExerciseFocusViewState extends State<ExerciseFocusView> {
   }
 }
 
-/// One exercise: the position in the workout, the three tabs, and their
+/// One exercise: the position in the workout, the four tabs, and their
 /// content. The tabs change only by tap, so the horizontal swipe stays with
 /// the page view of the exercises.
 class ExerciseFocusPage extends StatelessWidget {
@@ -134,7 +136,7 @@ class ExerciseFocusPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return DefaultTabController(
-      length: 3,
+      length: 4,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -147,19 +149,17 @@ class ExerciseFocusPage extends StatelessWidget {
             ),
           ),
           TabBar(
+            labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+            tabAlignment: TabAlignment.fill,
+            labelStyle: Theme.of(context).textTheme.labelMedium,
             tabs: [
-              Tab(
-                icon: const Icon(Icons.format_list_numbered),
-                text: l10n.exerciseTabSets,
+              _focusTab(Icons.format_list_numbered, l10n.exerciseTabSets),
+              _focusTab(Icons.accessibility_new, l10n.exerciseTabMuscles),
+              _focusTab(
+                Icons.description_outlined,
+                l10n.exerciseTabDescription,
               ),
-              Tab(
-                icon: const Icon(Icons.accessibility_new),
-                text: l10n.exerciseTabMuscles,
-              ),
-              Tab(
-                icon: const Icon(Icons.description_outlined),
-                text: l10n.exerciseTabDescription,
-              ),
+              _focusTab(Icons.insights, l10n.exerciseTabTrend),
             ],
           ),
           Expanded(
@@ -169,6 +169,7 @@ class ExerciseFocusPage extends StatelessWidget {
                 _SetsTab(item: item, panel: panel, footer: footer),
                 _MusclesTab(item.exercise),
                 _DescriptionTab(item),
+                ExerciseTrendTab(item.target),
               ],
             ),
           ),
@@ -176,6 +177,16 @@ class ExerciseFocusPage extends StatelessWidget {
       ),
     );
   }
+}
+
+/// One tab of the focus view. The label ellipsizes on a large text scale,
+/// where four labels do not fit side by side. A [Tab] and not a wrapper
+/// widget, because the [TabBar] takes its height from the [Tab] size.
+Tab _focusTab(IconData icon, String label) {
+  return Tab(
+    icon: Icon(icon),
+    child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+  );
 }
 
 /// The header, the set list, and the set panel anchored at the bottom, so
@@ -209,6 +220,12 @@ class _SetsTabState extends State<_SetsTab> with AutomaticKeepAliveClientMixin {
               _ExerciseHeader(widget.item),
               const SizedBox(height: 12),
               ..._SetRows.of(context, widget.item),
+              // The advice is about the first set, so it goes away once
+              // that set is logged.
+              if (widget.item.sets.isEmpty) ...[
+                const SizedBox(height: 4),
+                WeightAdviceBanner(widget.item.target),
+              ],
             ],
           ),
         ),
@@ -256,7 +273,7 @@ class _ExerciseHeader extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(exerciseTargetLine(context, item.target)),
-                        LastPerformanceLine(item.target),
+                        LastPerformanceSummary(item.target),
                       ],
                     ),
                   ),

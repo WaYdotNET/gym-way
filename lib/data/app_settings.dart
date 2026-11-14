@@ -47,7 +47,8 @@ class AppSettings {
   /// Text size choices, as factors of the system text size.
   static const textScales = [1.0, 1.2, 1.4];
 
-  /// Weight step choices in kg for the quick buttons and the progression.
+  /// Weight step choices in kg for the progression of the first set and the
+  /// lighter weight of the following sets.
   static const weightSteps = [1.0, 1.25, 2.5, 5.0];
   static const _defaultWeightStep = 2.5;
 

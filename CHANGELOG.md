@@ -8,6 +8,36 @@ Each merge to `main` publishes the version in `pubspec.yaml` as a GitHub
 release with the APK. The release notes are the section of that version in
 this file.
 
+## [0.14.0] - 2026-11-14
+
+### Added
+
+- The exercise view has a new tab `Andamento`. It gives the advice for
+  today, the weight of the first set and since when, its last increase,
+  the last 8 workouts of the exercise with a mark on each increase, and a
+  short guide to the reverse pyramid.
+- The `Serie` tab has a reminder box under the set rows until the first
+  set is logged: try a heavier first set, aim for the target reps at the
+  same weight, or keep the weight after 3 workouts without progress. In
+  the grid, an arrow marks the exercises whose first set is ready for more
+  weight.
+
+### Changed
+
+- The progression follows the reverse pyramid. The first logged set is
+  the heavy one: when it reaches the target reps, the next time it gets
+  one weight step more. The next sets start from the weight of the set
+  before, one step lower when that set missed the target reps.
+- The reminder in the `Serie` tab replaces the progression hint above the
+  weight and reps fields.
+- The `+2,5` and `+1` buttons next to the weight and reps fields are gone:
+  the fields take the weight and reps directly. The weight step setting
+  stays, for the progression.
+
+### Fixed
+
+- The labels of the four exercise tabs are no longer cut on a phone screen.
+
 ## [0.13.0] - 2026-11-10
 
 ### Added

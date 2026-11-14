@@ -4,6 +4,7 @@ import '../../domain/models.dart';
 import '../../shared/widgets/exercise_summary_tile.dart';
 import '../exercises/description_editor.dart';
 import '../exercises/exercise_actions_sheet.dart';
+import 'last_performance_summary.dart';
 import 'session_exercise_parts.dart';
 
 /// List layout of the active workout: a progress header, then one
@@ -131,6 +132,11 @@ class _SessionExerciseListState extends State<SessionExerciseList> {
             child: ExerciseDescriptionRow(item.exercise),
           ),
         for (final set in item.sets) SetLogTile(set),
+        if (expanded && item.sets.isEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            child: WeightAdviceBanner(item.target),
+          ),
         if (expanded)
           KeyedSubtree(key: _panelKey, child: widget.buildPanel(context, item)),
       ],
@@ -149,7 +155,7 @@ class _SessionExerciseListState extends State<SessionExerciseList> {
       trailing: expanded
           ? const Icon(Icons.expand_less)
           : exerciseProgress(item),
-      details: expanded ? LastPerformanceLine(item.target) : null,
+      details: expanded ? LastPerformanceSummary(item.target) : null,
       onThumbnailLongPress: () =>
           showExerciseActionsSheet(context, item.exercise),
     );

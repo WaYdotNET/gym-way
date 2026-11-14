@@ -115,62 +115,29 @@ void main() {
 
   Finder field(String text) => find.widgetWithText(TextField, text);
 
-  testWidgets('the weight button adds the weight step to the weight', (
-    tester,
-  ) async {
-    final exercise = await tester.runAsync(startChestPress);
-    await pumpPanel(tester, exercise!);
-
-    await tester.tap(find.text('+2,5'));
-    await tester.pump();
-
-    expect(field('32,5'), findsOneWidget);
-  });
-
-  testWidgets('the reps button adds one rep', (tester) async {
-    final exercise = await tester.runAsync(startChestPress);
-    await pumpPanel(tester, exercise!);
-
-    await tester.tap(find.text('+1'));
-    await tester.pump();
-
-    expect(field('11'), findsOneWidget);
-  });
-
-  testWidgets('the weight button uses the step of the settings', (
+  testWidgets('a reached target suggests the step of the settings', (
     tester,
   ) async {
     await tester.runAsync(() => settings.setWeightStep(5));
-    final exercise = await tester.runAsync(startChestPress);
-    await pumpPanel(tester, exercise!);
-
-    await tester.tap(find.text('+5'));
-    await tester.pump();
-
-    expect(field('35'), findsOneWidget);
-  });
-
-  testWidgets('a reached target suggests the next weight with a hint', (
-    tester,
-  ) async {
     await tester.runAsync(finishFourByTen);
     final exercise = await tester.runAsync(startChestPress);
     await pumpPanel(tester, exercise!);
 
-    expect(
-      find.text('Hai completato tutte le ripetizioni: prova 32,5 kg'),
-      findsOneWidget,
-    );
-    expect(field('32,5'), findsOneWidget);
+    expect(field('35'), findsOneWidget);
   });
 
-  testWidgets('without history the panel shows no progression hint', (
-    tester,
-  ) async {
+  testWidgets('a reached target suggests the next weight', (tester) async {
+    await tester.runAsync(finishFourByTen);
     final exercise = await tester.runAsync(startChestPress);
     await pumpPanel(tester, exercise!);
 
-    expect(find.textContaining('Hai completato'), findsNothing);
+    expect(field('32,5'), findsOneWidget);
+  });
+
+  testWidgets('without history the weight is the plan target', (tester) async {
+    final exercise = await tester.runAsync(startChestPress);
+    await pumpPanel(tester, exercise!);
+
     expect(field('30'), findsOneWidget);
   });
 }

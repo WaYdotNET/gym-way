@@ -713,29 +713,7 @@
   "backupCsvShareSubject": "Storico allenamenti GymWay",
   "settingsWeightStep": "Incremento peso",
   "@settingsWeightStep": {
-    "description": "Label above the choice of the weight step of the quick buttons and of the progression suggestion."
-  },
-  "setProgressionHint": "Hai completato tutte le ripetizioni: prova {weight} kg",
-  "@setProgressionHint": {
-    "description": "Hint above the set fields when the last session reached the target reps in every set.",
-    "placeholders": {
-      "weight": {
-        "type": "String"
-      }
-    }
-  },
-  "setWeightIncrease": "Aumenta peso di {step} kg",
-  "@setWeightIncrease": {
-    "description": "Tooltip of the quick button that adds the weight step to the weight field.",
-    "placeholders": {
-      "step": {
-        "type": "String"
-      }
-    }
-  },
-  "setRepsIncrease": "Aggiungi una ripetizione",
-  "@setRepsIncrease": {
-    "description": "Tooltip of the quick button that adds 1 to the reps field."
+    "description": "Label above the choice of the weight step: how much the first set goes up when it reaches the target reps, and how much a following set goes down when the set before missed them."
   },
   "progressWeekTitle": "Volume settimanale",
   "@progressWeekTitle": {
@@ -798,5 +776,190 @@
   "progressPeriodYear": "1 anno",
   "progressPeriodAll": "Tutto",
   "progressPeriodEmpty": "Nessuna sessione in questo periodo. Scegli un periodo più lungo.",
-  "progressPeriodSingleSession": "Una sola sessione in questo periodo: il grafico compare dalla seconda."
+  "progressPeriodSingleSession": "Una sola sessione in questo periodo: il grafico compare dalla seconda.",
+  "exerciseTabTrend": "Andamento",
+  "@exerciseTabTrend": {
+    "description": "Fourth tab of the exercise focus view: the weight trend and the advice to increase it."
+  },
+  "trendAdviceTitle": "Consiglio per oggi",
+  "@trendAdviceTitle": {
+    "description": "Title of the advice card of the Andamento tab."
+  },
+  "trendHistoryTitle": "Andamento",
+  "@trendHistoryTitle": {
+    "description": "Title of the section with the current weight, the last increase and the last workouts."
+  },
+  "trendEmpty": "Ancora nessun allenamento con peso per questo esercizio",
+  "@trendEmpty": {
+    "description": "Andamento tab without a finished workout with a weight for this exercise."
+  },
+  "trendHowTitle": "Come funziona",
+  "@trendHowTitle": {
+    "description": "Title of the section that explains the progression guidelines."
+  },
+  "trendHowFrequency": "Ogni quanto salire: se sei all'inizio, negli esercizi multiarticolari e alle macchine di solito aumenti ogni 1–2 settimane. Negli esercizi di isolamento (curl, alzate, polpacci) sali più piano, ogni 2–4 settimane, meglio con un incremento più piccolo (1–1,25 kg).",
+  "trendHowLater": "Dopo il primo anno i progressi rallentano: un aumento circa una volta al mese è normale.",
+  "trendHowDisclaimer": "Sono indicazioni generali, non regole fisse: adatta i tempi alle tue sensazioni.",
+  "workoutTopReady": "Prima serie: prova {nextWeight} kg (la volta scorsa {topWeight}×{reps})",
+  "@workoutTopReady": {
+    "description": "The top set of the last session reached the target reps: try the next weight. Weights are numbers, e.g. `35` and `32,5`.",
+    "placeholders": {
+      "nextWeight": {
+        "type": "String"
+      },
+      "topWeight": {
+        "type": "String"
+      },
+      "reps": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutTopHold": "Prima serie a {weight} kg: punta a {target} ripetizioni (ultima: {reps})",
+  "@workoutTopHold": {
+    "description": "The top set of the last session missed the target reps: keep the weight. weight is a number, e.g. `32,5`.",
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      },
+      "target": {
+        "type": "int"
+      },
+      "reps": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutTopStalled": "Prima serie ferma a {weight} kg da {count} allenamenti: tieni il peso, cura recupero e tecnica",
+  "@workoutTopStalled": {
+    "description": "The top set missed the target reps for three or more workouts at the same weight. weight is a number, e.g. `32,5`.",
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutTopReadyToIncrease": "Pronta ad aumentare la prima serie",
+  "@workoutTopReadyToIncrease": {
+    "description": "Screen reader label of the trending up icon on a grid card."
+  },
+  "trendWhyTopReady": "La volta scorsa la prima serie ha fatto {reps} ripetizioni a {weight} kg.",
+  "@trendWhyTopReady": {
+    "description": "Reason of the advice to increase the top set weight. weight is a number, e.g. `32,5`.",
+    "placeholders": {
+      "reps": {
+        "type": "int"
+      },
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "trendWhyTopHold": "Sali quando la prima serie arriva a {target} ripetizioni.",
+  "@trendWhyTopHold": {
+    "description": "Reason of the advice to keep the top set weight.",
+    "placeholders": {
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "trendWhyTopStalled": "La prima serie non arriva a {target} ripetizioni da {count} allenamenti.",
+  "@trendWhyTopStalled": {
+    "description": "Reason of the stall advice.",
+    "placeholders": {
+      "target": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trendSince": "{elision, select, yes{dall'{date}} other{dal {date}}}",
+  "@trendSince": {
+    "description": "Since a date, e.g. `dal 3 nov` or `dall'8 nov`. elision is `yes` when the day number starts with a vowel sound.",
+    "placeholders": {
+      "elision": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "trendTopWeight": "Prima serie a {weight} kg {since} · {count, plural, =1{1 allenamento} other{{count} allenamenti}}",
+  "@trendTopWeight": {
+    "description": "The current top set weight, since when, e.g. `dal 3 nov`, and the workouts at it.",
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      },
+      "since": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trendTopLastIncrease": "Ultimo aumento della prima serie: {date}, da {fromWeight} a {toWeight} kg",
+  "@trendTopLastIncrease": {
+    "description": "The last increase of the top set weight, e.g. `3 nov, da 27,5 a 30 kg`.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "fromWeight": {
+        "type": "String"
+      },
+      "toWeight": {
+        "type": "String"
+      }
+    }
+  },
+  "trendTopNeverIncreased": "Prima serie mai aumentata {since}",
+  "@trendTopNeverIncreased": {
+    "description": "The top set weight never went up since the first workout with a weight, e.g. `dal 1 nov`.",
+    "placeholders": {
+      "since": {
+        "type": "String"
+      }
+    }
+  },
+  "trendTopIncreaseMarker": "Aumento della prima serie",
+  "@trendTopIncreaseMarker": {
+    "description": "Screen reader label of the up arrow on a workout where the top set weight went up."
+  },
+  "trendHowWarmUp": "Prima di iniziare fai 1–2 serie leggere di riscaldamento e non registrarle. Così la prima serie registrata è quella pesante.",
+  "trendHowPyramid": "GymWay usa la piramide inversa: la prima serie è la più pesante. Nelle serie dopo tieni il peso se arrivi alle ripetizioni, altrimenti scendi di {step} kg.",
+  "@trendHowPyramid": {
+    "description": "The reverse pyramid rule inside one workout. step is the weight step of the settings, e.g. `2,5`.",
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "trendHowIncrease": "Quando la prima serie arriva alle ripetizioni previste, la volta dopo aggiungi {step} kg alla prima serie.",
+  "@trendHowIncrease": {
+    "description": "When to increase the top set weight. step is the weight step of the settings, e.g. `2,5`.",
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "trendHowStall": "Stallo: se la prima serie resta allo stesso peso per {count} allenamenti, tieni il peso e controlla recupero, sonno e tecnica.",
+  "@trendHowStall": {
+    "description": "The stall guideline. count is the number of workouts that make a stall.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

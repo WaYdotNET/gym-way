@@ -63,27 +63,25 @@ void main() {
   }
 
   Future<SetSuggestion> suggest(
-    int sessionId,
-    int workSetIndex, {
+    int sessionId, {
     double weightStep = 2.5,
   }) async {
     return sessions.suggestionFor(
       target: await chestPress(sessionId),
-      workSetIndex: workSetIndex,
       currentSessionId: sessionId,
       weightStep: weightStep,
     );
   }
 
-  /// Sets the plan target of chest press to 3x10 @ 30 kg.
-  Future<void> targetThreeByTen() async {
+  /// Sets the plan target of chest press to 4 sets @ 30 kg, without reps.
+  Future<void> targetWithoutReps() async {
     final planExercise =
         (await plans.watchDayExercises((await firstDay()).id).first).first;
     await plans.savePlanExercise(
       dayId: planExercise.target.dayId,
       id: planExercise.target.id,
       exerciseId: planExercise.exercise.id,
-      target: const ExerciseTarget(sets: 3, reps: 10, weightKg: 30),
+      target: const ExerciseTarget(sets: 4, weightKg: 30),
     );
   }
 
@@ -139,144 +137,128 @@ void main() {
   });
 
   group('suggestionFor', () {
-    test('uses the set at the same index of the last session', () async {
-      await finishedSession([_set30x10, _set32x8]);
-      final current = await startDayOne();
-
-      final suggestion = await suggest(current, 1);
-
-      expect((suggestion.weightKg, suggestion.reps), (32.5, 8));
-    });
-
-    test('falls back to the last set when the index is past the end', () async {
-      await finishedSession([_set30x10, _set32x8]);
-      final current = await startDayOne();
-
-      final suggestion = await suggest(current, 3);
-
-      expect((suggestion.weightKg, suggestion.reps), (32.5, 8));
-    });
-
-    test('takes the reps from another session than the current one', () async {
-      await finishedSession([_set30x10]);
-      final current = await finishedSession([_set32x8]);
-
-      final suggestion = await suggest(current, 0);
-
-      expect(suggestion.reps, 10);
-    });
-
-    test('uses the plan targets without history', () async {
-      final current = await startDayOne();
-
-      final suggestion = await suggest(current, 0);
-
-      expect((suggestion.weightKg, suggestion.reps), (30.0, 10));
-    });
-
-    test('ignores sets of an unfinished session', () async {
-      final open = await startDayOne();
-      await logSets(open, [_set32x8]);
-      final current = await startDayOne();
-
-      final suggestion = await suggest(current, 0);
-
-      expect((suggestion.weightKg, suggestion.reps), (30.0, 10));
-    });
-
-    test('keeps the weight the user changed in this session', () async {
-      await finishedSession([_set30x10, _set32x8]);
-      final current = await startDayOne();
-      await logSets(current, [(weight: 35.0, reps: 10)]);
-
-      final suggestion = await suggest(current, 1);
-
-      expect((suggestion.weightKg, suggestion.reps), (35.0, 8));
-    });
-
-    test('follows the history when the user kept its weight', () async {
-      await finishedSession([_set30x10, _set32x8]);
-      final current = await startDayOne();
-      await logSets(current, [_set30x10]);
-
-      final suggestion = await suggest(current, 1);
-
-      expect((suggestion.weightKg, suggestion.reps), (32.5, 8));
-    });
-
-    test('keeps a weight changed from the plan target', () async {
-      final current = await startDayOne();
-      await logSets(current, [(weight: 35.0, reps: 10)]);
-
-      final suggestion = await suggest(current, 1);
-
-      expect((suggestion.weightKg, suggestion.reps), (35.0, 10));
-    });
-
-    group('progression', () {
-      setUp(targetThreeByTen);
-
-      test('adds the step when every set reached the target', () async {
-        await finishedSession([_set30x10, _set30x10, _set30x10]);
+    group('first set', () {
+      test('uses the plan targets without history', () async {
         final current = await startDayOne();
 
-        final suggestion = await suggest(current, 0);
+        final suggestion = await suggest(current);
 
-        expect(
-          (suggestion.weightKg, suggestion.reps, suggestion.isProgression),
-          (32.5, 10, true),
-        );
+        expect((suggestion.weightKg, suggestion.reps), (30.0, 10));
+      });
+
+      test('ignores sets of an unfinished session', () async {
+        final open = await startDayOne();
+        await logSets(open, [_set32x8]);
+        final current = await startDayOne();
+
+        final suggestion = await suggest(current);
+
+        expect((suggestion.weightKg, suggestion.reps), (30.0, 10));
+      });
+
+      test('adds the step when the last top set reached the reps', () async {
+        await finishedSession([
+          (weight: 32.5, reps: 10),
+          (weight: 30.0, reps: 8),
+        ]);
+        final current = await startDayOne();
+
+        final suggestion = await suggest(current);
+
+        expect((suggestion.weightKg, suggestion.reps), (35.0, 10));
       });
 
       test('uses the configured weight step', () async {
-        await finishedSession([_set30x10, _set30x10, _set30x10]);
+        await finishedSession([(weight: 32.5, reps: 10)]);
         final current = await startDayOne();
 
-        final suggestion = await suggest(current, 0, weightStep: 5);
+        final suggestion = await suggest(current, weightStep: 5);
 
-        expect(suggestion.weightKg, 35.0);
+        expect(suggestion.weightKg, 37.5);
       });
 
-      test('does not fire when one set missed the target reps', () async {
-        await finishedSession([_set30x10, (weight: 30.0, reps: 9), _set30x10]);
+      test('keeps the last top set weight when it missed the reps', () async {
+        await finishedSession([_set32x8, _set30x10]);
         final current = await startDayOne();
 
-        final suggestion = await suggest(current, 0);
+        final suggestion = await suggest(current);
 
-        expect(
-          (suggestion.weightKg, suggestion.reps, suggestion.isProgression),
-          (30.0, 10, false),
-        );
+        expect((suggestion.weightKg, suggestion.reps), (32.5, 10));
       });
 
-      test('does not fire for the sets after the first', () async {
-        await finishedSession([_set30x10, _set30x10, _set30x10]);
+      test('ignores a heavier set after the top set', () async {
+        await finishedSession([
+          (weight: 30.0, reps: 8),
+          (weight: 35.0, reps: 10),
+        ]);
         final current = await startDayOne();
 
-        final suggestion = await suggest(current, 1);
+        final suggestion = await suggest(current);
 
-        expect(
-          (suggestion.weightKg, suggestion.reps, suggestion.isProgression),
-          (30.0, 10, false),
-        );
+        expect((suggestion.weightKg, suggestion.reps), (30.0, 10));
       });
 
-      test('does not fire with fewer sets than the target', () async {
-        await finishedSession([_set30x10, _set30x10]);
+      test('takes the last top set reps without target reps', () async {
+        await targetWithoutReps();
+        await finishedSession([_set32x8, _set30x10]);
         final current = await startDayOne();
 
-        final suggestion = await suggest(current, 0);
+        final suggestion = await suggest(current);
 
-        expect(suggestion.isProgression, isFalse);
+        expect((suggestion.weightKg, suggestion.reps), (32.5, 8));
+      });
+    });
+
+    group('following set', () {
+      test('goes one step down after a set that missed the reps', () async {
+        await finishedSession([(weight: 32.5, reps: 10)]);
+        final current = await startDayOne();
+        await logSets(current, [(weight: 35.0, reps: 7)]);
+
+        final suggestion = await suggest(current);
+
+        expect((suggestion.weightKg, suggestion.reps), (32.5, 10));
       });
 
-      test('does not fire when the sets used different weights', () async {
-        await finishedSession([_set30x10, _set30x10, _set20x10]);
+      test('keeps the weight after a set that reached the reps', () async {
+        await finishedSession([(weight: 32.5, reps: 10)]);
         final current = await startDayOne();
+        await logSets(current, [(weight: 35.0, reps: 10)]);
 
-        final suggestion = await suggest(current, 0);
+        final suggestion = await suggest(current);
 
-        expect(suggestion.isProgression, isFalse);
+        expect((suggestion.weightKg, suggestion.reps), (35.0, 10));
+      });
+
+      test('follows the latest set of this session', () async {
+        final current = await startDayOne();
+        await logSets(current, [
+          (weight: 35.0, reps: 10),
+          (weight: 35.0, reps: 8),
+        ]);
+
+        final suggestion = await suggest(current);
+
+        expect((suggestion.weightKg, suggestion.reps), (32.5, 10));
+      });
+
+      test('keeps the weight when one step down is not above zero', () async {
+        final current = await startDayOne();
+        await logSets(current, [(weight: 2.5, reps: 6)]);
+
+        final suggestion = await suggest(current);
+
+        expect((suggestion.weightKg, suggestion.reps), (2.5, 10));
+      });
+
+      test('keeps weight and reps without target reps', () async {
+        await targetWithoutReps();
+        final current = await startDayOne();
+        await logSets(current, [_set32x8]);
+
+        final suggestion = await suggest(current);
+
+        expect((suggestion.weightKg, suggestion.reps), (32.5, 8));
       });
     });
   });
@@ -311,6 +293,27 @@ void main() {
       );
 
       expect(last, isNull);
+    });
+  });
+
+  group('weightTrend', () {
+    test('orders the other sessions by start and skips the current', () async {
+      final moved = await finishedSession([_set32x8]);
+      await finishedSession([_set30x10]);
+      final current = await finishedSession([(weight: 40.0, reps: 10)]);
+      await sessions.shiftSessionDate(moved, DateTime(2026, 9, 10));
+
+      final trend = await sessions.weightTrend(
+        target: await chestPress(current),
+        weightStep: 2.5,
+      );
+
+      final increase = trend!.lastIncrease!;
+      expect(
+        (increase.date, increase.fromKg, increase.toKg),
+        (DateTime(2026, 9, 10, 18), 30.0, 32.5),
+      );
+      expect((trend.currentKg, trend.sessionsAtCurrent), (32.5, 1));
     });
   });
 

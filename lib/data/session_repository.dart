@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../domain/models.dart';
+import '../domain/weight_trend.dart';
 import 'database.dart';
 import 'plan_repository.dart';
 
@@ -270,97 +271,81 @@ class SessionRepository {
     }
   }
 
-  /// Suggests weight and reps for the next work set from the most recent
-  /// other finished session, falling back to the plan targets. A weight the
-  /// user changed in this session wins over the history weight, so the
-  /// next set does not jump back to it. The first set adds [weightStep]
-  /// when the last session reached the target (double progression).
+  /// Suggests weight and reps for the next work set with the reverse
+  /// pyramid. The first set follows the top set of the most recent other
+  /// finished session, one [weightStep] up when it reached the target reps,
+  /// and falls back to the plan targets without history. A following set
+  /// keeps the weight of the previous set of this session, one
+  /// [weightStep] down when that set missed the target reps.
   Future<SetSuggestion> suggestionFor({
     required SessionExercise target,
-    required int workSetIndex,
     required int currentSessionId,
     required double weightStep,
   }) async {
+    final previous = await _latestSessionSet(target);
+    if (previous != null) {
+      return _followingSetSuggestion(target, previous, weightStep);
+    }
     final last = await lastPerformance(
       exerciseId: target.exerciseId,
       currentSessionId: currentSessionId,
     );
     final history = last?.sets ?? const <SetLog>[];
-    final progression = workSetIndex == 0
-        ? _progression(target, history, weightStep)
-        : null;
-    if (progression != null) return progression;
-    final suggestion = _historySuggestion(target, history, workSetIndex);
-    final changedWeight = await _weightChangedInSession(target, history);
-    if (changedWeight == null) return suggestion;
-    return SetSuggestion(weightKg: changedWeight, reps: suggestion.reps);
+    return _firstSetSuggestion(target, history, weightStep);
   }
 
-  /// One [weightStep] above the last session, when that session did at
-  /// least the target sets, all with one weight and at least the target
-  /// reps; else null.
-  SetSuggestion? _progression(
+  /// The first set from the top set of [history], the sets of the last
+  /// session, or from the plan targets when [history] is empty.
+  SetSuggestion _firstSetSuggestion(
     SessionExercise target,
     List<SetLog> history,
     double weightStep,
   ) {
-    final reps = target.targetReps;
-    final weight = _sharedWeight(history);
-    if (reps == null || weight == null) return null;
-    final enoughSets = history.length >= (target.targetSets ?? 1);
-    final allReached = history.every((set) => (set.reps ?? 0) >= reps);
-    if (!enoughSets || !allReached) return null;
-    return SetSuggestion(
-      weightKg: weight + weightStep,
-      reps: reps,
-      isProgression: true,
-    );
-  }
-
-  /// The weight of every set in [sets], or null when the sets have no
-  /// weight or more than one weight.
-  static double? _sharedWeight(List<SetLog> sets) {
-    final weight = sets.firstOrNull?.weightKg;
-    final isShared = sets.every((set) => set.weightKg == weight);
-    return isShared ? weight : null;
-  }
-
-  SetSuggestion _historySuggestion(
-    SessionExercise target,
-    List<SetLog> history,
-    int workSetIndex,
-  ) {
-    if (history.isEmpty) {
+    final top = topSetOf(history) ?? history.firstOrNull;
+    if (top == null) {
       return SetSuggestion(
         weightKg: target.targetWeightKg,
         reps: target.targetReps,
       );
     }
-    final set = workSetIndex < history.length
-        ? history[workSetIndex]
-        : history.last;
-    return SetSuggestion(weightKg: set.weightKg, reps: set.reps);
+    final nextKg = progressionWeight(target, history, weightStep: weightStep);
+    return SetSuggestion(
+      weightKg: nextKg ?? top.weightKg,
+      reps: target.targetReps ?? top.reps,
+    );
   }
 
-  /// The weight of the latest set of [target] in this session, when it
-  /// differs from the weight suggested for that set; else null.
-  Future<double?> _weightChangedInSession(
+  /// The set after [previous]: its weight, one [weightStep] lower when it
+  /// missed the target reps, with the target reps or else its reps.
+  SetSuggestion _followingSetSuggestion(
     SessionExercise target,
-    List<SetLog> history,
-  ) async {
+    SetLog previous,
+    double weightStep,
+  ) {
+    final targetReps = target.targetReps;
+    final missed = targetReps != null && (previous.reps ?? 0) < targetReps;
+    final weight = previous.weightKg;
+    return SetSuggestion(
+      weightKg: missed ? _oneStepDown(weight, weightStep) : weight,
+      reps: targetReps ?? previous.reps,
+    );
+  }
+
+  /// [weightKg] minus [weightStep], or [weightKg] when the result is not
+  /// above zero.
+  static double? _oneStepDown(double? weightKg, double weightStep) {
+    if (weightKg == null) return null;
+    final lower = weightKg - weightStep;
+    return lower > 0 ? lower : weightKg;
+  }
+
+  /// The set of [target] with the highest set number in its session.
+  Future<SetLog?> _latestSessionSet(SessionExercise target) {
     final query = _db.select(_sets)
       ..where((s) => s.sessionExerciseId.equals(target.id))
       ..orderBy([(s) => OrderingTerm.desc(s.setNumber)])
       ..limit(1);
-    final latest = await query.getSingleOrNull();
-    final weight = latest?.weightKg;
-    if (latest == null || weight == null) return null;
-    final suggested = _historySuggestion(
-      target,
-      history,
-      latest.setNumber - 1,
-    ).weightKg;
-    return weight == suggested ? null : weight;
+    return query.getSingleOrNull();
   }
 
   /// The sets of [exerciseId] in the most recent finished session other
@@ -384,6 +369,36 @@ class SessionRepository {
     if (latest == null) return null;
     final (session, sets) = latest;
     return LastPerformance(date: session.startedAt, sets: sets);
+  }
+
+  /// The weight trend of [target] over [exerciseSessions]. Null when no
+  /// such session has a set with a weight.
+  Future<WeightTrend?> weightTrend({
+    required SessionExercise target,
+    required double weightStep,
+  }) async {
+    final history = await exerciseSessions(target);
+    return weightTrendOf(history, target: target, weightStep: weightStep);
+  }
+
+  /// The sets of the exercise of [target] in each finished session, oldest
+  /// first, without the session of [target].
+  Future<List<ExerciseSession>> exerciseSessions(SessionExercise target) async {
+    final query = _workSetsQuery()
+      ..where(
+        _exercises.exerciseId.equals(target.exerciseId) &
+            _sessions.id.equals(target.sessionId).not(),
+      )
+      ..orderBy([
+        OrderingTerm.asc(_sessions.startedAt),
+        OrderingTerm.asc(_sessions.id),
+        OrderingTerm.asc(_exercises.position),
+        OrderingTerm.asc(_sets.setNumber),
+      ]);
+    return [
+      for (final (session, sets) in _groupBySession(await query.get()))
+        (date: session.startedAt, sets: sets),
+    ];
   }
 
   /// Sets of finished sessions, joined with their exercise and session.
