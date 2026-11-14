@@ -1,0 +1,286 @@
+{
+  "schema_version": "ai-attribution/1.2.0",
+  "base_commit_sha": "a2fd997bdfb4a0839ebafca328894cdc9b4946d9",
+  "sessions": {
+    "01a1ba47-7947-7675-9e53-50e8448893cd": {
+      "agent": {
+        "tool": "omp",
+        "model": "anthropic/claude-opus-5-5"
+      },
+      "human_author": "Carlo Bertini \u003cwaydotnet@gmail.com\u003e"
+    },
+    "01a1db98-8bd4-7442-a28f-3b22a267a085": {
+      "agent": {
+        "tool": "omp",
+        "model": "anthropic/claude-opus-5-5"
+      },
+      "human_author": "Carlo Bertini \u003cwaydotnet@gmail.com\u003e"
+    }
+  },
+  "files": {
+    "CHANGELOG.md": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::63f1ae7ab6f9": [
+        18
+      ],
+      "01a1db98-8bd4-7442-a28f-3b22a267a085::e6f3a1b37400": [
+        "11-17",
+        "19-23"
+      ]
+    },
+    "lib/data/session_repository.dart": {
+      "01a1db98-8bd4-7442-a28f-3b22a267a085::035a53843e37": [
+        "290-297",
+        299,
+        "301-302",
+        "306-308",
+        "310-314",
+        316
+      ]
+    },
+    "lib/domain/weight_trend.dart": {
+      "01a1db98-8bd4-7442-a28f-3b22a267a085::413eb6a13d00": [
+        "33-62"
+      ]
+    },
+    "lib/features/workout/exercise_focus_view.dart": {
+      "01a1db98-8bd4-7442-a28f-3b22a267a085::605a6e4d2b11": [
+        "225-230",
+        244,
+        293,
+        "303-304",
+        "306-309",
+        "339-393",
+        "397-401",
+        404,
+        410,
+        "426-430",
+        433
+      ],
+      "01a1db98-8bd4-7442-a28f-3b22a267a085::add3955db6fa": [
+        10
+      ]
+    },
+    "lib/features/workout/last_performance_summary.dart": {
+      "01a1db98-8bd4-7442-a28f-3b22a267a085::e01d681a93f1": [
+        12,
+        101
+      ]
+    },
+    "lib/features/workout/session_exercise_list.dart": {
+      "01a1db98-8bd4-7442-a28f-3b22a267a085::4cc670e0ad3f": [
+        122
+      ]
+    },
+    "lib/features/workout/set_panel.dart": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::76340b171bd9": [
+        289
+      ],
+      "01a1db98-8bd4-7442-a28f-3b22a267a085::9d43e1290190": [
+        16
+      ],
+      "01a1db98-8bd4-7442-a28f-3b22a267a085::d3ba686df6b1": [
+        "76-77",
+        "79-83"
+      ],
+      "01a1db98-8bd4-7442-a28f-3b22a267a085::dd061d3a5be9": [
+        13,
+        "197-200",
+        "215-217",
+        "220-223",
+        264,
+        "271-288",
+        "290-297",
+        318,
+        326,
+        "461-484"
+      ]
+    },
+    "lib/l10n/app_it.arb": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::76340b171bd9": [
+        1253,
+        1268,
+        1280
+      ],
+      "01a1db98-8bd4-7442-a28f-3b22a267a085::6968508d6e38": [
+        1252,
+        "1254-1267",
+        "1269-1279",
+        "1281-1287"
+      ]
+    },
+    "pubspec.yaml": {
+      "01a1db98-8bd4-7442-a28f-3b22a267a085::e6f3a1b37400": [
+        4
+      ]
+    },
+    "test/domain/weight_trend_test.dart": {
+      "01a1db98-8bd4-7442-a28f-3b22a267a085::106d99b191a6": [
+        "294-350"
+      ]
+    },
+    "test/features/workout/set_panel_test.dart": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::ab68fbbade65": [
+        174,
+        194,
+        203
+      ],
+      "01a1db98-8bd4-7442-a28f-3b22a267a085::770b5dd82264": [
+        "153-173",
+        "175-193",
+        "195-202",
+        "204-215"
+      ]
+    },
+    "test/features/workout_flow_test.dart": {
+      "01a1db98-8bd4-7442-a28f-3b22a267a085::768d0e942b58": [
+        1218,
+        1233,
+        1248
+      ],
+      "01a1db98-8bd4-7442-a28f-3b22a267a085::c7c372005c49": [
+        "833-848"
+      ],
+      "01a1db98-8bd4-7442-a28f-3b22a267a085::e6a30b94ba22": [
+        1258,
+        1277,
+        1295
+      ],
+      "01a1db98-8bd4-7442-a28f-3b22a267a085::fde3f2b7b95c": [
+        "1197-1200",
+        "1206-1209"
+      ]
+    }
+  },
+  "deletions": {
+    "CHANGELOG.md": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::63f1ae7ab6f9": {
+        "total": 1
+      }
+    },
+    "lib/data/session_repository.dart": {
+      "01a1db98-8bd4-7442-a28f-3b22a267a085::035a53843e37": {
+        "total": 47
+      }
+    },
+    "lib/features/workout/exercise_focus_view.dart": {
+      "01a1db98-8bd4-7442-a28f-3b22a267a085::605a6e4d2b11": {
+        "total": 21
+      }
+    },
+    "lib/features/workout/last_performance_summary.dart": {
+      "01a1db98-8bd4-7442-a28f-3b22a267a085::e01d681a93f1": {
+        "total": 62,
+        "human": 2
+      }
+    },
+    "lib/features/workout/session_exercise_list.dart": {
+      "01a1db98-8bd4-7442-a28f-3b22a267a085::4cc670e0ad3f": {
+        "total": 6
+      }
+    },
+    "lib/features/workout/set_panel.dart": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::76340b171bd9": {
+        "total": 1
+      },
+      "01a1db98-8bd4-7442-a28f-3b22a267a085::9d43e1290190": {
+        "total": 1
+      },
+      "01a1db98-8bd4-7442-a28f-3b22a267a085::d3ba686df6b1": {
+        "total": 2
+      }
+    },
+    "lib/l10n/app_it.arb": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::76340b171bd9": {
+        "total": 3
+      }
+    },
+    "pubspec.yaml": {
+      "01a1db98-8bd4-7442-a28f-3b22a267a085::e6f3a1b37400": {
+        "total": 1
+      }
+    },
+    "test/features/workout/last_performance_summary_test.dart": {
+      "01a1db98-8bd4-7442-a28f-3b22a267a085::d327be2df613": {
+        "total": 61
+      }
+    },
+    "test/features/workout/set_panel_test.dart": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::ab68fbbade65": {
+        "total": 6
+      }
+    },
+    "test/features/workout_flow_test.dart": {
+      "01a1db98-8bd4-7442-a28f-3b22a267a085::768d0e942b58": {
+        "total": 6
+      },
+      "01a1db98-8bd4-7442-a28f-3b22a267a085::e6a30b94ba22": {
+        "total": 3
+      }
+    }
+  },
+  "turns": {
+    "01a1ba47-7947-7675-9e53-50e8448893cd::63f1ae7ab6f9": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1ba47-7947-7675-9e53-50e8448893cd::76340b171bd9": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1ba47-7947-7675-9e53-50e8448893cd::ab68fbbade65": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1db98-8bd4-7442-a28f-3b22a267a085::035a53843e37": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1db98-8bd4-7442-a28f-3b22a267a085::106d99b191a6": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1db98-8bd4-7442-a28f-3b22a267a085::413eb6a13d00": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1db98-8bd4-7442-a28f-3b22a267a085::4cc670e0ad3f": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1db98-8bd4-7442-a28f-3b22a267a085::605a6e4d2b11": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1db98-8bd4-7442-a28f-3b22a267a085::6968508d6e38": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1db98-8bd4-7442-a28f-3b22a267a085::768d0e942b58": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1db98-8bd4-7442-a28f-3b22a267a085::770b5dd82264": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1db98-8bd4-7442-a28f-3b22a267a085::9d43e1290190": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1db98-8bd4-7442-a28f-3b22a267a085::add3955db6fa": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1db98-8bd4-7442-a28f-3b22a267a085::c7c372005c49": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1db98-8bd4-7442-a28f-3b22a267a085::d327be2df613": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1db98-8bd4-7442-a28f-3b22a267a085::d3ba686df6b1": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1db98-8bd4-7442-a28f-3b22a267a085::dd061d3a5be9": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1db98-8bd4-7442-a28f-3b22a267a085::e01d681a93f1": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1db98-8bd4-7442-a28f-3b22a267a085::e6a30b94ba22": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1db98-8bd4-7442-a28f-3b22a267a085::e6f3a1b37400": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1db98-8bd4-7442-a28f-3b22a267a085::fde3f2b7b95c": {
+      "model": "anthropic/claude-opus-5-5"
+    }
+  }
+}
