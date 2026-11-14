@@ -29,6 +29,9 @@ this file.
   before, one step lower when that set missed the target reps.
 - The reminder in the `Serie` tab replaces the progression hint above the
   weight and reps fields.
+- The `+2,5` and `+1` buttons next to the weight and reps fields are gone:
+  the fields take the weight and reps directly. The weight step setting
+  stays, for the progression.
 
 ### Fixed
 

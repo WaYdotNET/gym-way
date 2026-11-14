@@ -115,37 +115,13 @@ void main() {
 
   Finder field(String text) => find.widgetWithText(TextField, text);
 
-  testWidgets('the weight button adds the weight step to the weight', (
-    tester,
-  ) async {
-    final exercise = await tester.runAsync(startChestPress);
-    await pumpPanel(tester, exercise!);
-
-    await tester.tap(find.text('+2,5'));
-    await tester.pump();
-
-    expect(field('32,5'), findsOneWidget);
-  });
-
-  testWidgets('the reps button adds one rep', (tester) async {
-    final exercise = await tester.runAsync(startChestPress);
-    await pumpPanel(tester, exercise!);
-
-    await tester.tap(find.text('+1'));
-    await tester.pump();
-
-    expect(field('11'), findsOneWidget);
-  });
-
-  testWidgets('the weight button uses the step of the settings', (
+  testWidgets('a reached target suggests the step of the settings', (
     tester,
   ) async {
     await tester.runAsync(() => settings.setWeightStep(5));
+    await tester.runAsync(finishFourByTen);
     final exercise = await tester.runAsync(startChestPress);
     await pumpPanel(tester, exercise!);
-
-    await tester.tap(find.text('+5'));
-    await tester.pump();
 
     expect(field('35'), findsOneWidget);
   });

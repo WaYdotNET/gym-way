@@ -713,20 +713,7 @@
   "backupCsvShareSubject": "Storico allenamenti GymWay",
   "settingsWeightStep": "Incremento peso",
   "@settingsWeightStep": {
-    "description": "Label above the choice of the weight step of the quick buttons and of the progression suggestion."
-  },
-  "setWeightIncrease": "Aumenta peso di {step} kg",
-  "@setWeightIncrease": {
-    "description": "Tooltip of the quick button that adds the weight step to the weight field.",
-    "placeholders": {
-      "step": {
-        "type": "String"
-      }
-    }
-  },
-  "setRepsIncrease": "Aggiungi una ripetizione",
-  "@setRepsIncrease": {
-    "description": "Tooltip of the quick button that adds 1 to the reps field."
+    "description": "Label above the choice of the weight step: how much the first set goes up when it reaches the target reps, and how much a following set goes down when the set before missed them."
   },
   "progressWeekTitle": "Volume settimanale",
   "@progressWeekTitle": {

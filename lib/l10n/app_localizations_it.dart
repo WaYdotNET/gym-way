@@ -755,14 +755,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsWeightStep => 'Incremento peso';
 
   @override
-  String setWeightIncrease(String step) {
-    return 'Aumenta peso di $step kg';
-  }
-
-  @override
-  String get setRepsIncrease => 'Aggiungi una ripetizione';
-
-  @override
   String get progressWeekTitle => 'Volume settimanale';
 
   @override

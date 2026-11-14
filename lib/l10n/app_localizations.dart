@@ -1305,23 +1305,11 @@ abstract class AppLocalizations {
   /// **'Storico allenamenti GymWay'**
   String get backupCsvShareSubject;
 
-  /// Label above the choice of the weight step of the quick buttons and of the progression suggestion.
+  /// Label above the choice of the weight step: how much the first set goes up when it reaches the target reps, and how much a following set goes down when the set before missed them.
   ///
   /// In it, this message translates to:
   /// **'Incremento peso'**
   String get settingsWeightStep;
-
-  /// Tooltip of the quick button that adds the weight step to the weight field.
-  ///
-  /// In it, this message translates to:
-  /// **'Aumenta peso di {step} kg'**
-  String setWeightIncrease(String step);
-
-  /// Tooltip of the quick button that adds 1 to the reps field.
-  ///
-  /// In it, this message translates to:
-  /// **'Aggiungi una ripetizione'**
-  String get setRepsIncrease;
 
   /// Title of the weekly body map card at the top of the Progressi screen.
   ///
