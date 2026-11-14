@@ -196,7 +196,6 @@ class _SetEntryRowState extends State<_SetEntryRow> {
       scope.sessions
           .suggestionFor(
             target: _target,
-            workSetIndex: workSetCount(widget.exercise),
             currentSessionId: _target.sessionId,
             weightStep: scope.settings.weightStep.value,
           )

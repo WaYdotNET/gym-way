@@ -13,18 +13,26 @@ this file.
 ### Added
 
 - The exercise view has a new tab `Andamento`. It gives the advice for
-  today, the current weight and since when, the last weight increase, the
-  last 8 workouts of the exercise with a mark on each increase, and a short
-  guide on when to increase the weight.
-- The `Serie` tab has one reminder line under the last performance:
-  increase today, stay at the same weight, or go down about 10% after 3
-  workouts at the same weight without the target reps. In the grid, an
-  arrow marks the exercises that are ready for more weight.
+  today, the weight of the first set and since when, its last increase,
+  the last 8 workouts of the exercise with a mark on each increase, and a
+  short guide to the reverse pyramid.
+- The `Serie` tab has one reminder line under the last performance: try a
+  heavier first set, aim for the target reps at the same weight, or keep
+  the weight after 3 workouts without progress. In the grid, an arrow
+  marks the exercises whose first set is ready for more weight.
 
 ### Changed
 
+- The progression follows the reverse pyramid. The first logged set is
+  the heavy one: when it reaches the target reps, the next time it gets
+  one weight step more. The next sets start from the weight of the set
+  before, one step lower when that set missed the target reps.
 - The reminder in the `Serie` tab replaces the progression hint above the
   weight and reps fields.
+
+### Fixed
+
+- The labels of the four exercise tabs are no longer cut on a phone screen.
 
 ## [0.13.0] - 2026-11-10
 

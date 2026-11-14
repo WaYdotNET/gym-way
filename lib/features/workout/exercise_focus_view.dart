@@ -149,23 +149,17 @@ class ExerciseFocusPage extends StatelessWidget {
             ),
           ),
           TabBar(
+            labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+            tabAlignment: TabAlignment.fill,
+            labelStyle: Theme.of(context).textTheme.labelMedium,
             tabs: [
-              Tab(
-                icon: const Icon(Icons.format_list_numbered),
-                text: l10n.exerciseTabSets,
+              _focusTab(Icons.format_list_numbered, l10n.exerciseTabSets),
+              _focusTab(Icons.accessibility_new, l10n.exerciseTabMuscles),
+              _focusTab(
+                Icons.description_outlined,
+                l10n.exerciseTabDescription,
               ),
-              Tab(
-                icon: const Icon(Icons.accessibility_new),
-                text: l10n.exerciseTabMuscles,
-              ),
-              Tab(
-                icon: const Icon(Icons.description_outlined),
-                text: l10n.exerciseTabDescription,
-              ),
-              Tab(
-                icon: const Icon(Icons.insights),
-                text: l10n.exerciseTabTrend,
-              ),
+              _focusTab(Icons.insights, l10n.exerciseTabTrend),
             ],
           ),
           Expanded(
@@ -183,6 +177,16 @@ class ExerciseFocusPage extends StatelessWidget {
       ),
     );
   }
+}
+
+/// One tab of the focus view. The label ellipsizes on a large text scale,
+/// where four labels do not fit side by side. A [Tab] and not a wrapper
+/// widget, because the [TabBar] takes its height from the [Tab] size.
+Tab _focusTab(IconData icon, String label) {
+  return Tab(
+    icon: Icon(icon),
+    child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+  );
 }
 
 /// The header, the set list, and the set panel anchored at the bottom, so

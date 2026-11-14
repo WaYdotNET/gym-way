@@ -184,4 +184,22 @@ void main() {
       expect(afterChange.difference(beforeChange).inDays, 1);
     });
   });
+
+  group('sinceElision', () {
+    test('elides before 1, 8 and 11', () {
+      final keys = [
+        1,
+        8,
+        11,
+      ].map((day) => sinceElision(DateTime(2026, 11, day)));
+
+      expect(keys, ['yes', 'yes', 'yes']);
+    });
+
+    test('does not elide before 3 and 18', () {
+      final keys = [3, 18].map((day) => sinceElision(DateTime(2026, 11, day)));
+
+      expect(keys, ['other', 'other']);
+    });
+  });
 }

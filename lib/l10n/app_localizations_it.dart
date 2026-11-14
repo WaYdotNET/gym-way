@@ -840,70 +840,13 @@ class AppLocalizationsIt extends AppLocalizations {
       'Una sola sessione in questo periodo: il grafico compare dalla seconda.';
 
   @override
-  String workoutWeightReady(String weight, String goal) {
-    return 'Oggi sali a $weight: la volta scorsa hai completato $goal';
-  }
-
-  @override
-  String workoutWeightHold(String weight, String goal) {
-    return 'Resta a $weight finché non completi $goal';
-  }
-
-  @override
-  String get workoutReadyToIncrease => 'Pronto ad aumentare il peso';
-
-  @override
-  String workoutWeightPlateau(String weight, int count, String deloadWeight) {
-    return 'Fermo a $weight da $count allenamenti: prova $deloadWeight e risali';
-  }
-
-  @override
   String get exerciseTabTrend => 'Andamento';
 
   @override
   String get trendAdviceTitle => 'Consiglio per oggi';
 
   @override
-  String trendWhyReady(String reps) {
-    return 'La volta scorsa: $reps. Hai completato ogni serie con le ripetizioni previste.';
-  }
-
-  @override
-  String trendWhyHold(String reps) {
-    return 'La volta scorsa: $reps';
-  }
-
-  @override
-  String trendWhyPlateau(String reps, int count) {
-    return 'La volta scorsa: $reps. Dopo $count allenamenti allo stesso peso, scendere di circa il 10% aiuta a ripartire.';
-  }
-
-  @override
   String get trendHistoryTitle => 'Andamento';
-
-  @override
-  String trendCurrentWeight(String weight, String date, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count allenamenti',
-      one: '1 allenamento',
-    );
-    return 'Peso attuale $weight dal $date · $_temp0';
-  }
-
-  @override
-  String trendLastIncrease(String date, String fromWeight, String toWeight) {
-    return 'Ultimo aumento: $date, da $fromWeight a $toWeight';
-  }
-
-  @override
-  String trendNeverIncreased(String date) {
-    return 'Mai aumentato dal $date';
-  }
-
-  @override
-  String get trendIncreaseMarker => 'Aumento';
 
   @override
   String get trendEmpty =>
@@ -911,11 +854,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get trendHowTitle => 'Come funziona';
-
-  @override
-  String trendHowRule(String step) {
-    return 'GymWay usa la doppia progressione: quando completi tutte le serie di lavoro con le ripetizioni previste, la volta dopo aggiungi $step kg. Finché non ci riesci, resta allo stesso peso e prova a fare qualche ripetizione in più.';
-  }
 
   @override
   String get trendHowFrequency =>
@@ -926,11 +864,91 @@ class AppLocalizationsIt extends AppLocalizations {
       'Dopo il primo anno i progressi rallentano: un aumento circa una volta al mese è normale.';
 
   @override
-  String trendHowPlateau(int count) {
-    return 'Stallo: se per $count allenamenti di fila resti allo stesso peso senza completare le ripetizioni, scendi di circa il 10% e risali.';
+  String get trendHowDisclaimer =>
+      'Sono indicazioni generali, non regole fisse: adatta i tempi alle tue sensazioni.';
+
+  @override
+  String workoutTopReady(String nextWeight, String topWeight, int reps) {
+    return 'Prima serie: prova $nextWeight kg (la volta scorsa $topWeight×$reps)';
   }
 
   @override
-  String get trendHowDisclaimer =>
-      'Sono indicazioni generali, non regole fisse: adatta i tempi alle tue sensazioni.';
+  String workoutTopHold(String weight, int target, int reps) {
+    return 'Prima serie a $weight kg: punta a $target ripetizioni (ultima: $reps)';
+  }
+
+  @override
+  String workoutTopStalled(String weight, int count) {
+    return 'Prima serie ferma a $weight kg da $count allenamenti: tieni il peso, cura recupero e tecnica';
+  }
+
+  @override
+  String get workoutTopReadyToIncrease => 'Pronta ad aumentare la prima serie';
+
+  @override
+  String trendWhyTopReady(int reps, String weight) {
+    return 'La volta scorsa la prima serie ha fatto $reps ripetizioni a $weight kg.';
+  }
+
+  @override
+  String trendWhyTopHold(int target) {
+    return 'Sali quando la prima serie arriva a $target ripetizioni.';
+  }
+
+  @override
+  String trendWhyTopStalled(int target, int count) {
+    return 'La prima serie non arriva a $target ripetizioni da $count allenamenti.';
+  }
+
+  @override
+  String trendSince(String elision, String date) {
+    String _temp0 = intl.Intl.selectLogic(elision, {
+      'yes': 'dall\'$date',
+      'other': 'dal $date',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String trendTopWeight(String weight, String since, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count allenamenti',
+      one: '1 allenamento',
+    );
+    return 'Prima serie a $weight kg $since · $_temp0';
+  }
+
+  @override
+  String trendTopLastIncrease(String date, String fromWeight, String toWeight) {
+    return 'Ultimo aumento della prima serie: $date, da $fromWeight a $toWeight kg';
+  }
+
+  @override
+  String trendTopNeverIncreased(String since) {
+    return 'Prima serie mai aumentata $since';
+  }
+
+  @override
+  String get trendTopIncreaseMarker => 'Aumento della prima serie';
+
+  @override
+  String get trendHowWarmUp =>
+      'Prima di iniziare fai 1–2 serie leggere di riscaldamento e non registrarle. Così la prima serie registrata è quella pesante.';
+
+  @override
+  String trendHowPyramid(String step) {
+    return 'GymWay usa la piramide inversa: la prima serie è la più pesante. Nelle serie dopo tieni il peso se arrivi alle ripetizioni, altrimenti scendi di $step kg.';
+  }
+
+  @override
+  String trendHowIncrease(String step) {
+    return 'Quando la prima serie arriva alle ripetizioni previste, la volta dopo aggiungi $step kg alla prima serie.';
+  }
+
+  @override
+  String trendHowStall(int count) {
+    return 'Stallo: se la prima serie resta allo stesso peso per $count allenamenti, tieni il peso e controlla recupero, sonno e tecnica.';
+  }
 }

@@ -29,57 +29,58 @@ void main() {
       .map((text) => text.data)
       .toList();
 
-  testWidgets('a missed target shows the last time and says to hold', (
+  testWidgets('a missed top set shows the last time and says to hold', (
     tester,
   ) async {
     final target = await tester.runAsync(() async {
-      await history.finishChestPress(1, 27.5, [10, 10, 10, 10]);
-      await history.finishChestPress(3, 30, [10, 10, 10, 10]);
-      await history.finishChestPress(8, 30, [10, 9, 8, 8]);
+      await history.finishChestPress(3, [(30, 10), (27.5, 10)]);
+      await history.finishChestPress(8, [(32.5, 8), (30, 10), (30, 9)]);
       return history.startChestPress(14);
     });
 
     await history.pump(tester, LastPerformanceSummary(target!));
 
     expect(summaryLines(tester), [
-      'Ultima volta (dom 8 nov): 30×10 · 30×9 · 30×8 · 30×8',
-      'Resta a 30 kg finché non completi 4×10',
+      'Ultima volta (dom 8 nov): 32,5×8 · 30×10 · 30×9',
+      'Prima serie a 32,5 kg: punta a 10 ripetizioni (ultima: 8)',
     ]);
     expect(find.byIcon(Icons.pause_circle_outline), findsOneWidget);
   });
 
-  testWidgets('a reached target says to go up by the weight step', (
+  testWidgets('a top set that reached the reps says to try the next weight', (
     tester,
   ) async {
     final target = await tester.runAsync(() async {
-      await history.finishChestPress(3, 30, [10, 10, 10, 10]);
-      await history.finishChestPress(8, 30, [10, 10, 10, 10]);
+      await history.finishChestPress(8, [(32.5, 10), (30, 8), (27.5, 8)]);
       return history.startChestPress(14);
     });
 
     await history.pump(tester, LastPerformanceSummary(target!));
 
     expect(
-      find.text('Oggi sali a 32,5 kg: la volta scorsa hai completato 4×10'),
+      find.text('Prima serie: prova 35 kg (la volta scorsa 32,5×10)'),
       findsOneWidget,
     );
     expect(find.byIcon(Icons.trending_up), findsOneWidget);
   });
 
-  testWidgets('a plateau says to go down and climb again', (tester) async {
+  testWidgets('a stalled top set says to keep the weight', (tester) async {
     final target = await tester.runAsync(() async {
-      await history.finishChestPress(1, 30, [10, 9, 8, 8]);
-      await history.finishChestPress(3, 30, [10, 9, 9, 8]);
-      await history.finishChestPress(5, 30, [10, 10, 9, 8]);
+      await history.finishChestPress(1, [(30, 8), (27.5, 10)]);
+      await history.finishChestPress(3, [(30, 9), (27.5, 10)]);
+      await history.finishChestPress(5, [(30, 9), (27.5, 9)]);
       return history.startChestPress(8);
     });
 
     await history.pump(tester, LastPerformanceSummary(target!));
 
     expect(
-      find.text('Fermo a 30 kg da 3 allenamenti: prova 27,5 kg e risali'),
+      find.text(
+        'Prima serie ferma a 30 kg da 3 allenamenti: '
+        'tieni il peso, cura recupero e tecnica',
+      ),
       findsOneWidget,
     );
-    expect(find.byIcon(Icons.trending_down), findsOneWidget);
+    expect(find.byIcon(Icons.flag_outlined), findsOneWidget);
   });
 }

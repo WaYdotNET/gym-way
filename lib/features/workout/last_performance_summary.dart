@@ -94,36 +94,29 @@ class _LastPerformanceSummaryState extends State<LastPerformanceSummary> {
   }
 }
 
-/// What the progression rule says to do today, with an icon: go up, hold
-/// the weight, or go down after a plateau. Null when the rule has no
-/// target to check.
+/// What the progression rule says about the first set today, with an icon:
+/// go up, hold the weight, or hold it after a stall. Null when the rule
+/// has no target to check.
 (IconData, String)? weightAdvice(AppLocalizations l10n, WeightTrend trend) {
-  final weight = formatWeight(trend.currentKg);
   return switch (trend.readiness) {
-    ReadyToIncrease(:final nextKg, :final goal) => (
+    ReadyToIncrease(:final nextKg, :final topKg, :final topReps) => (
       Icons.trending_up,
-      l10n.workoutWeightReady(formatWeight(nextKg), _goalText(goal)),
+      l10n.workoutTopReady(formatNumber(nextKg), formatNumber(topKg), topReps),
     ),
-    HoldWeight(:final goal) => (
+    HoldWeight(:final topKg, :final topReps, :final targetReps) => (
       Icons.pause_circle_outline,
-      l10n.workoutWeightHold(weight, _goalText(goal)),
+      l10n.workoutTopHold(formatNumber(topKg), targetReps, topReps),
     ),
-    Plateau(:final deloadKg) => (
-      Icons.trending_down,
-      l10n.workoutWeightPlateau(
-        weight,
-        trend.sessionsAtCurrent,
-        formatWeight(deloadKg),
-      ),
+    Stalled(:final topKg, :final workouts) => (
+      Icons.flag_outlined,
+      l10n.workoutTopStalled(formatNumber(topKg), workouts),
     ),
     UnknownReadiness() => null,
   };
 }
 
-String _goalText(RepGoal goal) => '${goal.sets}×${goal.reps}';
-
-/// A trending up icon when the progression rule says that [target] can go
-/// up in weight today, else nothing.
+/// A trending up icon when the progression rule says that the first set
+/// of [target] can go up in weight today, else nothing.
 class ReadyToIncreaseIcon extends StatefulWidget {
   const ReadyToIncreaseIcon(this.target, {super.key});
 
@@ -152,7 +145,7 @@ class _ReadyToIncreaseIconState extends State<ReadyToIncreaseIcon> {
             Icons.trending_up,
             size: 18,
             color: Theme.of(context).colorScheme.primary,
-            semanticLabel: context.l10n.workoutReadyToIncrease,
+            semanticLabel: context.l10n.workoutTopReadyToIncrease,
           ),
         );
       },

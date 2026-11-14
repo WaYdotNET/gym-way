@@ -1443,30 +1443,6 @@ abstract class AppLocalizations {
   /// **'Una sola sessione in questo periodo: il grafico compare dalla seconda.'**
   String get progressPeriodSingleSession;
 
-  /// The last session reached the target sets and reps, e.g. goal `3×10`: the next weight.
-  ///
-  /// In it, this message translates to:
-  /// **'Oggi sali a {weight}: la volta scorsa hai completato {goal}'**
-  String workoutWeightReady(String weight, String goal);
-
-  /// The last session missed the target, e.g. goal `3×10`: keep the weight.
-  ///
-  /// In it, this message translates to:
-  /// **'Resta a {weight} finché non completi {goal}'**
-  String workoutWeightHold(String weight, String goal);
-
-  /// Screen reader label of the trending up icon on a grid card.
-  ///
-  /// In it, this message translates to:
-  /// **'Pronto ad aumentare il peso'**
-  String get workoutReadyToIncrease;
-
-  /// Three or more workouts at the same weight and the last one missed the target: go down to deloadWeight, about 10% less, and climb again.
-  ///
-  /// In it, this message translates to:
-  /// **'Fermo a {weight} da {count} allenamenti: prova {deloadWeight} e risali'**
-  String workoutWeightPlateau(String weight, int count, String deloadWeight);
-
   /// Fourth tab of the exercise focus view: the weight trend and the advice to increase it.
   ///
   /// In it, this message translates to:
@@ -1479,53 +1455,11 @@ abstract class AppLocalizations {
   /// **'Consiglio per oggi'**
   String get trendAdviceTitle;
 
-  /// Reason of the advice to increase the weight. reps are the reps of the last session, e.g. `10 · 10 · 10`.
-  ///
-  /// In it, this message translates to:
-  /// **'La volta scorsa: {reps}. Hai completato ogni serie con le ripetizioni previste.'**
-  String trendWhyReady(String reps);
-
-  /// Reason of the advice to keep the weight. reps are the reps of the last session, e.g. `10 · 9 · 8`.
-  ///
-  /// In it, this message translates to:
-  /// **'La volta scorsa: {reps}'**
-  String trendWhyHold(String reps);
-
-  /// Reason of the advice to go down after a plateau. reps are the reps of the last session.
-  ///
-  /// In it, this message translates to:
-  /// **'La volta scorsa: {reps}. Dopo {count} allenamenti allo stesso peso, scendere di circa il 10% aiuta a ripartire.'**
-  String trendWhyPlateau(String reps, int count);
-
   /// Title of the section with the current weight, the last increase and the last workouts.
   ///
   /// In it, this message translates to:
   /// **'Andamento'**
   String get trendHistoryTitle;
-
-  /// The current work weight, the date of the first workout at it, e.g. `3 nov`, and the workouts at it.
-  ///
-  /// In it, this message translates to:
-  /// **'Peso attuale {weight} dal {date} · {count, plural, =1{1 allenamento} other{{count} allenamenti}}'**
-  String trendCurrentWeight(String weight, String date, int count);
-
-  /// The last increase of the work weight, e.g. `3 nov, da 27,5 a 30 kg`.
-  ///
-  /// In it, this message translates to:
-  /// **'Ultimo aumento: {date}, da {fromWeight} a {toWeight}'**
-  String trendLastIncrease(String date, String fromWeight, String toWeight);
-
-  /// The work weight never went up since the first workout with a weight, on date, e.g. `1 nov`.
-  ///
-  /// In it, this message translates to:
-  /// **'Mai aumentato dal {date}'**
-  String trendNeverIncreased(String date);
-
-  /// Screen reader label of the up arrow on a workout where the weight went up.
-  ///
-  /// In it, this message translates to:
-  /// **'Aumento'**
-  String get trendIncreaseMarker;
 
   /// Andamento tab without a finished workout with a weight for this exercise.
   ///
@@ -1539,12 +1473,6 @@ abstract class AppLocalizations {
   /// **'Come funziona'**
   String get trendHowTitle;
 
-  /// The double progression rule. step is the weight step of the settings, e.g. `2,5`.
-  ///
-  /// In it, this message translates to:
-  /// **'GymWay usa la doppia progressione: quando completi tutte le serie di lavoro con le ripetizioni previste, la volta dopo aggiungi {step} kg. Finché non ci riesci, resta allo stesso peso e prova a fare qualche ripetizione in più.'**
-  String trendHowRule(String step);
-
   /// No description provided for @trendHowFrequency.
   ///
   /// In it, this message translates to:
@@ -1557,17 +1485,107 @@ abstract class AppLocalizations {
   /// **'Dopo il primo anno i progressi rallentano: un aumento circa una volta al mese è normale.'**
   String get trendHowLater;
 
-  /// The plateau guideline. count is the number of workouts that make a plateau.
-  ///
-  /// In it, this message translates to:
-  /// **'Stallo: se per {count} allenamenti di fila resti allo stesso peso senza completare le ripetizioni, scendi di circa il 10% e risali.'**
-  String trendHowPlateau(int count);
-
   /// No description provided for @trendHowDisclaimer.
   ///
   /// In it, this message translates to:
   /// **'Sono indicazioni generali, non regole fisse: adatta i tempi alle tue sensazioni.'**
   String get trendHowDisclaimer;
+
+  /// The top set of the last session reached the target reps: try the next weight. Weights are numbers, e.g. `35` and `32,5`.
+  ///
+  /// In it, this message translates to:
+  /// **'Prima serie: prova {nextWeight} kg (la volta scorsa {topWeight}×{reps})'**
+  String workoutTopReady(String nextWeight, String topWeight, int reps);
+
+  /// The top set of the last session missed the target reps: keep the weight. weight is a number, e.g. `32,5`.
+  ///
+  /// In it, this message translates to:
+  /// **'Prima serie a {weight} kg: punta a {target} ripetizioni (ultima: {reps})'**
+  String workoutTopHold(String weight, int target, int reps);
+
+  /// The top set missed the target reps for three or more workouts at the same weight. weight is a number, e.g. `32,5`.
+  ///
+  /// In it, this message translates to:
+  /// **'Prima serie ferma a {weight} kg da {count} allenamenti: tieni il peso, cura recupero e tecnica'**
+  String workoutTopStalled(String weight, int count);
+
+  /// Screen reader label of the trending up icon on a grid card.
+  ///
+  /// In it, this message translates to:
+  /// **'Pronta ad aumentare la prima serie'**
+  String get workoutTopReadyToIncrease;
+
+  /// Reason of the advice to increase the top set weight. weight is a number, e.g. `32,5`.
+  ///
+  /// In it, this message translates to:
+  /// **'La volta scorsa la prima serie ha fatto {reps} ripetizioni a {weight} kg.'**
+  String trendWhyTopReady(int reps, String weight);
+
+  /// Reason of the advice to keep the top set weight.
+  ///
+  /// In it, this message translates to:
+  /// **'Sali quando la prima serie arriva a {target} ripetizioni.'**
+  String trendWhyTopHold(int target);
+
+  /// Reason of the stall advice.
+  ///
+  /// In it, this message translates to:
+  /// **'La prima serie non arriva a {target} ripetizioni da {count} allenamenti.'**
+  String trendWhyTopStalled(int target, int count);
+
+  /// Since a date, e.g. `dal 3 nov` or `dall'8 nov`. elision is `yes` when the day number starts with a vowel sound.
+  ///
+  /// In it, this message translates to:
+  /// **'{elision, select, yes{dall\'{date}} other{dal {date}}}'**
+  String trendSince(String elision, String date);
+
+  /// The current top set weight, since when, e.g. `dal 3 nov`, and the workouts at it.
+  ///
+  /// In it, this message translates to:
+  /// **'Prima serie a {weight} kg {since} · {count, plural, =1{1 allenamento} other{{count} allenamenti}}'**
+  String trendTopWeight(String weight, String since, int count);
+
+  /// The last increase of the top set weight, e.g. `3 nov, da 27,5 a 30 kg`.
+  ///
+  /// In it, this message translates to:
+  /// **'Ultimo aumento della prima serie: {date}, da {fromWeight} a {toWeight} kg'**
+  String trendTopLastIncrease(String date, String fromWeight, String toWeight);
+
+  /// The top set weight never went up since the first workout with a weight, e.g. `dal 1 nov`.
+  ///
+  /// In it, this message translates to:
+  /// **'Prima serie mai aumentata {since}'**
+  String trendTopNeverIncreased(String since);
+
+  /// Screen reader label of the up arrow on a workout where the top set weight went up.
+  ///
+  /// In it, this message translates to:
+  /// **'Aumento della prima serie'**
+  String get trendTopIncreaseMarker;
+
+  /// No description provided for @trendHowWarmUp.
+  ///
+  /// In it, this message translates to:
+  /// **'Prima di iniziare fai 1–2 serie leggere di riscaldamento e non registrarle. Così la prima serie registrata è quella pesante.'**
+  String get trendHowWarmUp;
+
+  /// The reverse pyramid rule inside one workout. step is the weight step of the settings, e.g. `2,5`.
+  ///
+  /// In it, this message translates to:
+  /// **'GymWay usa la piramide inversa: la prima serie è la più pesante. Nelle serie dopo tieni il peso se arrivi alle ripetizioni, altrimenti scendi di {step} kg.'**
+  String trendHowPyramid(String step);
+
+  /// When to increase the top set weight. step is the weight step of the settings, e.g. `2,5`.
+  ///
+  /// In it, this message translates to:
+  /// **'Quando la prima serie arriva alle ripetizioni previste, la volta dopo aggiungi {step} kg alla prima serie.'**
+  String trendHowIncrease(String step);
+
+  /// The stall guideline. count is the number of workouts that make a stall.
+  ///
+  /// In it, this message translates to:
+  /// **'Stallo: se la prima serie resta allo stesso peso per {count} allenamenti, tieni il peso e controlla recupero, sonno e tecnica.'**
+  String trendHowStall(int count);
 }
 
 class _AppLocalizationsDelegate

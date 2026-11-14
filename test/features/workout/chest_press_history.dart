@@ -59,19 +59,15 @@ class ChestPressHistory {
     return (await sessions.watchSessionExercises(sessionId).first).first.target;
   }
 
-  /// Logs chest press at [weightKg], one set per entry of [reps], on the
-  /// November [day], and finishes the session.
-  Future<void> finishChestPress(
-    int day,
-    double weightKg,
-    List<int> reps,
-  ) async {
+  /// Logs chest press with one set per entry of [sets], weight and reps,
+  /// on the November [day], and finishes the session.
+  Future<void> finishChestPress(int day, List<(double, int)> sets) async {
     final target = await startChestPress(day);
-    for (final count in reps) {
+    for (final (weightKg, reps) in sets) {
       await sessions.logSet(
         sessionExerciseId: target.id,
         weightKg: weightKg,
-        reps: count,
+        reps: reps,
       );
     }
     await sessions.finishSession(target.sessionId);

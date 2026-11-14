@@ -271,70 +271,81 @@ class SessionRepository {
     }
   }
 
-  /// Suggests weight and reps for the next work set from the most recent
-  /// other finished session, falling back to the plan targets. A weight the
-  /// user changed in this session wins over the history weight, so the
-  /// next set does not jump back to it. The first set adds [weightStep]
-  /// when the last session reached the target (double progression).
+  /// Suggests weight and reps for the next work set with the reverse
+  /// pyramid. The first set follows the top set of the most recent other
+  /// finished session, one [weightStep] up when it reached the target reps,
+  /// and falls back to the plan targets without history. A following set
+  /// keeps the weight of the previous set of this session, one
+  /// [weightStep] down when that set missed the target reps.
   Future<SetSuggestion> suggestionFor({
     required SessionExercise target,
-    required int workSetIndex,
     required int currentSessionId,
     required double weightStep,
   }) async {
+    final previous = await _latestSessionSet(target);
+    if (previous != null) {
+      return _followingSetSuggestion(target, previous, weightStep);
+    }
     final last = await lastPerformance(
       exerciseId: target.exerciseId,
       currentSessionId: currentSessionId,
     );
     final history = last?.sets ?? const <SetLog>[];
-    final nextKg = workSetIndex == 0
-        ? progressionWeight(target, history, weightStep: weightStep)
-        : null;
-    if (nextKg != null) {
-      return SetSuggestion(weightKg: nextKg, reps: target.targetReps);
-    }
-    final suggestion = _historySuggestion(target, history, workSetIndex);
-    final changedWeight = await _weightChangedInSession(target, history);
-    if (changedWeight == null) return suggestion;
-    return SetSuggestion(weightKg: changedWeight, reps: suggestion.reps);
+    return _firstSetSuggestion(target, history, weightStep);
   }
 
-  SetSuggestion _historySuggestion(
+  /// The first set from the top set of [history], the sets of the last
+  /// session, or from the plan targets when [history] is empty.
+  SetSuggestion _firstSetSuggestion(
     SessionExercise target,
     List<SetLog> history,
-    int workSetIndex,
+    double weightStep,
   ) {
-    if (history.isEmpty) {
+    final top = topSetOf(history) ?? history.firstOrNull;
+    if (top == null) {
       return SetSuggestion(
         weightKg: target.targetWeightKg,
         reps: target.targetReps,
       );
     }
-    final set = workSetIndex < history.length
-        ? history[workSetIndex]
-        : history.last;
-    return SetSuggestion(weightKg: set.weightKg, reps: set.reps);
+    final nextKg = progressionWeight(target, history, weightStep: weightStep);
+    return SetSuggestion(
+      weightKg: nextKg ?? top.weightKg,
+      reps: target.targetReps ?? top.reps,
+    );
   }
 
-  /// The weight of the latest set of [target] in this session, when it
-  /// differs from the weight suggested for that set; else null.
-  Future<double?> _weightChangedInSession(
+  /// The set after [previous]: its weight, one [weightStep] lower when it
+  /// missed the target reps, with the target reps or else its reps.
+  SetSuggestion _followingSetSuggestion(
     SessionExercise target,
-    List<SetLog> history,
-  ) async {
+    SetLog previous,
+    double weightStep,
+  ) {
+    final targetReps = target.targetReps;
+    final missed = targetReps != null && (previous.reps ?? 0) < targetReps;
+    final weight = previous.weightKg;
+    return SetSuggestion(
+      weightKg: missed ? _oneStepDown(weight, weightStep) : weight,
+      reps: targetReps ?? previous.reps,
+    );
+  }
+
+  /// [weightKg] minus [weightStep], or [weightKg] when the result is not
+  /// above zero.
+  static double? _oneStepDown(double? weightKg, double weightStep) {
+    if (weightKg == null) return null;
+    final lower = weightKg - weightStep;
+    return lower > 0 ? lower : weightKg;
+  }
+
+  /// The set of [target] with the highest set number in its session.
+  Future<SetLog?> _latestSessionSet(SessionExercise target) {
     final query = _db.select(_sets)
       ..where((s) => s.sessionExerciseId.equals(target.id))
       ..orderBy([(s) => OrderingTerm.desc(s.setNumber)])
       ..limit(1);
-    final latest = await query.getSingleOrNull();
-    final weight = latest?.weightKg;
-    if (latest == null || weight == null) return null;
-    final suggested = _historySuggestion(
-      target,
-      history,
-      latest.setNumber - 1,
-    ).weightKg;
-    return weight == suggested ? null : weight;
+    return query.getSingleOrNull();
   }
 
   /// The sets of [exerciseId] in the most recent finished session other

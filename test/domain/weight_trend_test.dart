@@ -2,13 +2,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gym_way/data/database.dart';
 import 'package:gym_way/domain/weight_trend.dart';
 
-/// Chest press with the target 3x10.
-const _threeByTen = SessionExercise(
+/// Chest press with the target 4x10.
+const _fourByTen = SessionExercise(
   id: 1,
   sessionId: 99,
   exerciseId: 7,
   position: 0,
-  targetSets: 3,
+  targetSets: 4,
   targetReps: 10,
   notes: '',
 );
@@ -18,229 +18,245 @@ const _noTargetReps = SessionExercise(
   sessionId: 99,
   exerciseId: 7,
   position: 0,
-  targetSets: 3,
+  targetSets: 4,
   notes: '',
 );
 
-SetLog _set(double? weightKg, int reps) => SetLog(
-  id: 0,
-  sessionExerciseId: 1,
-  setNumber: 1,
-  reps: reps,
-  weightKg: weightKg,
-  completedAt: DateTime(2026, 11, 1),
-);
+typedef _Set = (double? kg, int reps);
 
-/// Three sets of 10 reps at [weightKg].
-List<SetLog> _threeTimesTen(double? weightKg) => [
-  _set(weightKg, 10),
-  _set(weightKg, 10),
-  _set(weightKg, 10),
+/// The sets of one session, numbered 1..n in list order.
+List<SetLog> _sets(List<_Set> sets) => [
+  for (final (index, (kg, reps)) in sets.indexed)
+    SetLog(
+      id: index,
+      sessionExerciseId: 1,
+      setNumber: index + 1,
+      reps: reps,
+      weightKg: kg,
+      completedAt: DateTime(2026, 11, 1),
+    ),
 ];
 
-/// Three sets at [weightKg] that miss the target 10 reps: 10, 9, 8.
-List<SetLog> _missed(double weightKg) => [
-  _set(weightKg, 10),
-  _set(weightKg, 9),
-  _set(weightKg, 8),
-];
+/// A reverse pyramid whose top set at [topKg] reached 10 reps.
+List<SetLog> _reached(double topKg) =>
+    _sets([(topKg, 10), (topKg - 2.5, 10), (topKg - 2.5, 9)]);
+
+/// A reverse pyramid whose top set at [topKg] missed the 10 reps.
+List<SetLog> _missed(double topKg) =>
+    _sets([(topKg, 8), (topKg - 2.5, 10), (topKg - 2.5, 10)]);
 
 ExerciseSession _session(int novemberDay, List<SetLog> sets) =>
     (date: DateTime(2026, 11, novemberDay, 18), sets: sets);
 
 WeightTrend? _trend(
   List<ExerciseSession> sessions, {
-  SessionExercise target = _threeByTen,
+  SessionExercise target = _fourByTen,
 }) => weightTrendOf(sessions, target: target, weightStep: 2.5);
+
+WeightReadiness _readinessOf(List<ExerciseSession> sessions) =>
+    _trend(sessions)!.readiness;
 
 void main() {
   test('is null without a session with a weight', () {
-    final trend = _trend([_session(1, _threeTimesTen(null))]);
+    final trend = _trend([
+      _session(1, _sets([(null, 10), (null, 10)])),
+    ]);
 
     expect(trend, isNull);
   });
 
-  group('weight history', () {
+  group('topSetOf', () {
+    test('is the set with the lowest set number and a weight', () {
+      final top = topSetOf(_sets([(null, 12), (30, 8), (35, 6)]));
+
+      expect((top!.setNumber, top.weightKg), (2, 30.0));
+    });
+
+    test('is null when no set has a weight', () {
+      expect(topSetOf(_sets([(null, 12)])), isNull);
+    });
+  });
+
+  group('top set history', () {
     test('finds the last increase and the sessions at the weight', () {
       final trend = _trend([
-        _session(1, _threeTimesTen(27.5)),
-        _session(3, _threeTimesTen(30)),
-        _session(8, [_set(30, 10), _set(30, 9), _set(30, 8)]),
+        _session(1, _reached(30)),
+        _session(3, _reached(32.5)),
+        _session(8, _missed(32.5)),
       ])!;
 
       final increase = trend.lastIncrease!;
       expect(
         (increase.date, increase.fromKg, increase.toKg),
-        (DateTime(2026, 11, 3, 18), 27.5, 30.0),
+        (DateTime(2026, 11, 3, 18), 30.0, 32.5),
       );
-      expect((trend.currentKg, trend.sessionsAtCurrent), (30.0, 2));
+      expect((trend.currentKg, trend.sessionsAtCurrent), (32.5, 2));
       expect(trend.currentSince, DateTime(2026, 11, 3, 18));
     });
 
-    test('has no increase when the weight never went up', () {
+    test('has no increase when the top set never went up', () {
       final trend = _trend([
-        _session(1, _threeTimesTen(30)),
-        _session(3, _threeTimesTen(30)),
-        _session(5, _threeTimesTen(30)),
-        _session(8, _threeTimesTen(30)),
+        _session(1, _missed(30)),
+        _session(3, _missed(30)),
       ])!;
 
       expect(trend.lastIncrease, isNull);
-      expect((trend.currentKg, trend.sessionsAtCurrent), (30.0, 4));
+      expect((trend.currentKg, trend.sessionsAtCurrent), (30.0, 2));
     });
 
-    test('uses the heaviest set as the work weight', () {
+    test('ignores a heavier set that is not the first', () {
       final trend = _trend([
-        _session(1, _threeTimesTen(30)),
-        _session(3, [_set(20, 10), _set(32.5, 8)]),
+        _session(1, _sets([(30, 10)])),
+        _session(3, _sets([(30, 8), (35, 6)])),
       ])!;
 
-      expect(trend.currentKg, 32.5);
-      expect(trend.lastIncrease!.fromKg, 30.0);
+      expect((trend.currentKg, trend.lastIncrease), (30.0, null));
     });
 
     test('skips a session without weights', () {
       final trend = _trend([
-        _session(1, _threeTimesTen(27.5)),
-        _session(2, _threeTimesTen(null)),
-        _session(3, _threeTimesTen(30)),
+        _session(1, _reached(27.5)),
+        _session(2, _sets([(null, 10)])),
+        _session(3, _reached(30)),
       ])!;
 
       final increase = trend.lastIncrease!;
-      expect(
-        (increase.date, increase.fromKg, increase.toKg),
-        (DateTime(2026, 11, 3, 18), 27.5, 30.0),
-      );
+      expect((increase.fromKg, increase.toKg), (27.5, 30.0));
       expect(trend.sessionsAtCurrent, 1);
     });
   });
 
   group('readiness', () {
-    test('is an increase by one step when every set reached the target', () {
-      final trend = _trend([_session(8, _threeTimesTen(30))])!;
+    test('is an increase by one step when the top set reached the reps', () {
+      final readiness = _readinessOf([_session(8, _reached(32.5))]);
 
-      final readiness = trend.readiness as ReadyToIncrease;
-      expect((readiness.nextKg, readiness.goal), (32.5, (sets: 3, reps: 10)));
+      final ready = readiness as ReadyToIncrease;
+      expect((ready.nextKg, ready.topKg, ready.topReps), (35.0, 32.5, 10));
     });
 
-    test('is a hold when one set missed the target', () {
-      final trend = _trend([
-        _session(8, [_set(30, 10), _set(30, 9), _set(30, 8)]),
-      ])!;
+    test('is an increase when only the later sets missed the reps', () {
+      final readiness = _readinessOf([
+        _session(8, _sets([(32.5, 10), (30, 7), (27.5, 6)])),
+      ]);
 
-      final readiness = trend.readiness as HoldWeight;
-      expect(readiness.goal, (sets: 3, reps: 10));
+      expect((readiness as ReadyToIncrease).nextKg, 35.0);
     });
 
-    test('is a hold when the last session used different weights', () {
-      final trend = _trend([
-        _session(8, [_set(30, 10), _set(30, 10), _set(27.5, 10)]),
-      ])!;
+    test('is a hold when the top set missed the reps', () {
+      final readiness = _readinessOf([_session(8, _missed(32.5))]);
 
-      expect(trend.readiness, isA<HoldWeight>());
+      final hold = readiness as HoldWeight;
+      expect((hold.topKg, hold.topReps, hold.targetReps), (32.5, 8, 10));
+    });
+
+    test('is a hold when a heavier later set reached the reps', () {
+      final readiness = _readinessOf([
+        _session(8, _sets([(30, 8), (35, 10)])),
+      ]);
+
+      expect((readiness as HoldWeight).topKg, 30.0);
     });
 
     test('is unknown without target reps', () {
-      final trend = _trend([
-        _session(8, _threeTimesTen(30)),
-      ], target: _noTargetReps)!;
+      final readiness = _trend([
+        _session(8, _reached(30)),
+      ], target: _noTargetReps)!.readiness;
 
-      expect(trend.readiness, isA<UnknownReadiness>());
+      expect(readiness, isA<UnknownReadiness>());
     });
 
     test('is unknown when the latest session has no weight', () {
-      final trend = _trend([
-        _session(3, _threeTimesTen(30)),
-        _session(8, _threeTimesTen(null)),
-      ])!;
+      final readiness = _readinessOf([
+        _session(3, _reached(30)),
+        _session(8, _sets([(null, 10)])),
+      ]);
 
-      expect(trend.readiness, isA<UnknownReadiness>());
+      expect(readiness, isA<UnknownReadiness>());
     });
   });
 
-  group('plateau', () {
-    /// The November [days], each with a missed 3x10 at [weightKg].
-    List<ExerciseSession> missedAt(double weightKg, List<int> days) => [
-      for (final day in days) _session(day, _missed(weightKg)),
+  group('stall', () {
+    /// The November [days], each with a missed top set at [topKg].
+    List<ExerciseSession> missedAt(double topKg, List<int> days) => [
+      for (final day in days) _session(day, _missed(topKg)),
     ];
 
-    WeightReadiness readinessOf(
-      List<ExerciseSession> sessions, {
-      required double weightStep,
-    }) => weightTrendOf(
-      sessions,
-      target: _threeByTen,
-      weightStep: weightStep,
-    )!.readiness;
+    test('comes after 3 missed workouts at the same top weight', () {
+      final readiness = _readinessOf(missedAt(30, [1, 3, 5]));
 
-    test('goes down 10% after 3 missed workouts at the same weight', () {
-      final readiness = readinessOf(missedAt(30, [1, 3, 5]), weightStep: 2.5);
-
-      final plateau = readiness as Plateau;
-      expect((plateau.deloadKg, plateau.goal), (27.5, (sets: 3, reps: 10)));
+      final stalled = readiness as Stalled;
+      expect(
+        (stalled.topKg, stalled.workouts, stalled.targetReps),
+        (30.0, 3, 10),
+      );
     });
 
-    test('is a hold after only 2 workouts at the same weight', () {
-      final readiness = readinessOf(missedAt(30, [3, 5]), weightStep: 2.5);
+    test('counts every missed workout past 3', () {
+      final readiness = _readinessOf(missedAt(30, [1, 3, 5, 8]));
+
+      expect((readiness as Stalled).workouts, 4);
+    });
+
+    test('is a hold after only 2 missed workouts', () {
+      final readiness = _readinessOf(missedAt(30, [3, 5]));
 
       expect(readiness, isA<HoldWeight>());
     });
 
-    test('rounds the lighter weight to the weight step', () {
-      final readiness = readinessOf(missedAt(100, [1, 3, 5]), weightStep: 5);
-
-      expect((readiness as Plateau).deloadKg, 90.0);
-    });
-
-    test('stays on the weight step grid below a weight off the grid', () {
-      final readiness = readinessOf(missedAt(4, [1, 3, 5]), weightStep: 2.5);
-
-      expect((readiness as Plateau).deloadKg, 2.5);
-    });
-
-    test('goes one step down when 10% less rounds back to the weight', () {
-      final readiness = readinessOf(missedAt(10, [1, 3, 5]), weightStep: 5);
-
-      expect((readiness as Plateau).deloadKg, 5.0);
-    });
-
-    test('is a hold when one step down is not above zero', () {
-      final readiness = readinessOf(missedAt(2.5, [1, 3, 5]), weightStep: 2.5);
-
-      expect(readiness, isA<HoldWeight>());
-    });
-
-    test('is an increase when the third workout reached the target', () {
-      final readiness = readinessOf([
+    test('starts again from zero after an increase', () {
+      final readiness = _readinessOf([
         ...missedAt(30, [1, 3]),
-        _session(5, _threeTimesTen(30)),
-      ], weightStep: 2.5);
+        _session(5, _reached(30)),
+        ...missedAt(32.5, [8, 10]),
+      ]);
 
-      expect((readiness as ReadyToIncrease).nextKg, 32.5);
+      expect((readiness as HoldWeight).topKg, 32.5);
+    });
+
+    test('is not a stall when a workout in between reached the reps', () {
+      final readiness = _readinessOf([
+        ...missedAt(30, [1]),
+        _session(3, _sets([(30, 10)])),
+        ...missedAt(30, [5, 8]),
+      ]);
+
+      expect(readiness, isA<HoldWeight>());
     });
   });
 
   group('weightHistoryOf', () {
     test('lists the workouts with a weight newest first', () {
       final history = weightHistoryOf([
-        _session(1, _threeTimesTen(27.5)),
-        _session(2, _threeTimesTen(null)),
+        _session(1, _reached(27.5)),
+        _session(2, _sets([(null, 10)])),
         _session(3, _missed(30)),
       ]);
 
-      expect(history.map((e) => (e.date.day, e.workKg)).toList(), [
+      expect(history.map((e) => (e.date.day, e.topKg)).toList(), [
         (3, 30.0),
         (1, 27.5),
       ]);
-      expect(history.first.reps, [10, 9, 8]);
     });
 
-    test('marks only the workouts where the weight went up', () {
+    test('splits the top set from the other sets', () {
       final history = weightHistoryOf([
-        _session(1, _threeTimesTen(30)),
-        _session(3, _threeTimesTen(32.5)),
-        _session(5, _threeTimesTen(32.5)),
-        _session(8, _threeTimesTen(30)),
+        _session(3, _sets([(null, 12), (32.5, 10), (30, 9)])),
+      ]);
+
+      final entry = history.single;
+      expect(entry.topSet.weightKg, 32.5);
+      expect(entry.otherSets.map((s) => (s.weightKg, s.reps)), [
+        (null, 12),
+        (30.0, 9),
+      ]);
+    });
+
+    test('marks only the workouts where the top set went up', () {
+      final history = weightHistoryOf([
+        _session(1, _reached(30)),
+        _session(3, _reached(32.5)),
+        _session(5, _missed(32.5)),
+        _session(8, _sets([(30, 10), (35, 10)])),
       ]);
 
       expect(history.map((e) => e.isIncrease).toList(), [
@@ -253,21 +269,24 @@ void main() {
   });
 
   group('progressionWeight', () {
-    test('is one step above the shared weight', () {
-      final next = progressionWeight(
-        _threeByTen,
-        _threeTimesTen(30),
-        weightStep: 5,
-      );
+    test('is one step above the top set that reached the reps', () {
+      final next = progressionWeight(_fourByTen, _reached(30), weightStep: 5);
 
       expect(next, 35.0);
     });
 
-    test('is null with fewer sets than the target', () {
-      final next = progressionWeight(_threeByTen, [
-        _set(30, 10),
-        _set(30, 10),
-      ], weightStep: 2.5);
+    test('does not need the target sets', () {
+      final next = progressionWeight(
+        _fourByTen,
+        _sets([(30, 10)]),
+        weightStep: 2.5,
+      );
+
+      expect(next, 32.5);
+    });
+
+    test('is null when the top set missed the reps', () {
+      final next = progressionWeight(_fourByTen, _missed(30), weightStep: 2.5);
 
       expect(next, isNull);
     });

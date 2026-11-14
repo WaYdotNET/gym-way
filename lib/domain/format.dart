@@ -80,6 +80,15 @@ String formatSetShort({double? weightKg, int? reps, int? durationSeconds}) {
   return '$weight×${reps ?? _none}';
 }
 
+/// The days of the month whose Italian number starts with a vowel sound:
+/// `uno`, `otto`, `undici`.
+const _elidedDays = {1, 8, 11};
+
+/// The select key of `dal`/`dall'` before the day of [date]: `yes` for
+/// `dall'8 nov`, `other` for `dal 3 nov`.
+String sinceElision(DateTime date) =>
+    _elidedDays.contains(date.day) ? 'yes' : 'other';
+
 /// The local calendar day of [local] as a UTC midnight. Differences between
 /// such days are whole days, also across a daylight saving change.
 DateTime calendarDay(DateTime local) =>

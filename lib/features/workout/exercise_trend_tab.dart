@@ -70,7 +70,7 @@ class _ExerciseTrendTabState extends State<ExerciseTrendTab>
       return [Text(context.l10n.trendEmpty), const _Gap(), guidelines];
     }
     return [
-      ?_AdviceCard.of(context, trend, history.first.reps),
+      ?_AdviceCard.of(context, trend),
       _TrendHistory(trend: trend, history: history),
       const _Gap(),
       guidelines,
@@ -86,10 +86,6 @@ class _Gap extends StatelessWidget {
   Widget build(BuildContext context) => const SizedBox(height: 24);
 }
 
-/// `10 · 9 · 8`, with `—` for a set without reps.
-String _repsText(List<int?> reps) =>
-    reps.map((count) => '${count ?? '—'}').join(' · ');
-
 /// `Consiglio per oggi`: the [weightAdvice] in large text with its icon,
 /// and the reason under it.
 class _AdviceCard extends StatelessWidget {
@@ -99,13 +95,9 @@ class _AdviceCard extends StatelessWidget {
     required this.reason,
   });
 
-  /// The card for [trend], whose latest session has [lastReps]. Null when
-  /// the progression rule has no target to check.
-  static Widget? of(
-    BuildContext context,
-    WeightTrend trend,
-    List<int?> lastReps,
-  ) {
+  /// The card for [trend]. Null when the progression rule has no target
+  /// to check.
+  static Widget? of(BuildContext context, WeightTrend trend) {
     final l10n = context.l10n;
     final advice = weightAdvice(l10n, trend);
     if (advice == null) return null;
@@ -115,20 +107,25 @@ class _AdviceCard extends StatelessWidget {
       child: _AdviceCard(
         icon: icon,
         advice: text,
-        reason: _reason(l10n, trend.readiness, _repsText(lastReps)),
+        reason: _reason(l10n, trend.readiness),
       ),
     );
   }
 
-  static String _reason(
-    AppLocalizations l10n,
-    WeightReadiness readiness,
-    String reps,
-  ) {
+  /// Why the top set of the last session leads to the advice. Empty for
+  /// [UnknownReadiness], which has no card.
+  static String _reason(AppLocalizations l10n, WeightReadiness readiness) {
     return switch (readiness) {
-      ReadyToIncrease() => l10n.trendWhyReady(reps),
-      Plateau() => l10n.trendWhyPlateau(reps, plateauSessions),
-      HoldWeight() || UnknownReadiness() => l10n.trendWhyHold(reps),
+      ReadyToIncrease(:final topReps, :final topKg) => l10n.trendWhyTopReady(
+        topReps,
+        formatNumber(topKg),
+      ),
+      HoldWeight(:final targetReps) => l10n.trendWhyTopHold(targetReps),
+      Stalled(:final targetReps, :final workouts) => l10n.trendWhyTopStalled(
+        targetReps,
+        workouts,
+      ),
+      UnknownReadiness() => '',
     };
   }
 
@@ -170,8 +167,8 @@ class _AdviceCard extends StatelessWidget {
   }
 }
 
-/// `Andamento`: the current weight since when, the last increase, and the
-/// last [_shownWorkouts] workouts.
+/// `Andamento`: the current top set weight since when, its last increase,
+/// and the last [_shownWorkouts] workouts.
 class _TrendHistory extends StatelessWidget {
   const _TrendHistory({required this.trend, required this.history});
 
@@ -190,9 +187,9 @@ class _TrendHistory extends StatelessWidget {
         Text(l10n.trendHistoryTitle, style: theme.textTheme.titleMedium),
         const SizedBox(height: 8),
         Text(
-          l10n.trendCurrentWeight(
-            formatWeight(trend.currentKg),
-            _shortDate(trend.currentSince),
+          l10n.trendTopWeight(
+            formatNumber(trend.currentKg),
+            _since(l10n, trend.currentSince),
             trend.sessionsAtCurrent,
           ),
         ),
@@ -207,20 +204,24 @@ class _TrendHistory extends StatelessWidget {
   String _increaseText(AppLocalizations l10n) {
     final increase = trend.lastIncrease;
     if (increase == null) {
-      return l10n.trendNeverIncreased(_shortDate(history.last.date));
+      return l10n.trendTopNeverIncreased(_since(l10n, history.last.date));
     }
-    return l10n.trendLastIncrease(
+    return l10n.trendTopLastIncrease(
       _shortDate(increase.date),
       formatNumber(increase.fromKg),
-      formatWeight(increase.toKg),
+      formatNumber(increase.toKg),
     );
   }
+
+  /// `dal 3 nov` or `dall'8 nov`.
+  static String _since(AppLocalizations l10n, DateTime date) =>
+      l10n.trendSince(sinceElision(date), _shortDate(date));
 
   static String _shortDate(DateTime date) => DateFormat('d MMM').format(date);
 }
 
-/// `mar 10 nov · 30 kg` over the reps, with an up arrow when the weight
-/// went up in this workout.
+/// `mar 10 nov` over the sets, `32,5×10 → 30×10 · 30×9`, with an up arrow
+/// when the top set weight went up in this workout.
 class _WorkoutRow extends StatelessWidget {
   const _WorkoutRow(this.entry);
 
@@ -232,8 +233,8 @@ class _WorkoutRow extends StatelessWidget {
     return ListTile(
       contentPadding: EdgeInsets.zero,
       dense: true,
-      title: Text('$date · ${formatWeight(entry.workKg)}'),
-      subtitle: Text(_repsText(entry.reps)),
+      title: Text(date),
+      subtitle: Text(_setsText(entry)),
       trailing: entry.isIncrease ? _increaseMarker(context) : null,
     );
   }
@@ -242,13 +243,24 @@ class _WorkoutRow extends StatelessWidget {
     return Icon(
       Icons.arrow_upward,
       color: Theme.of(context).colorScheme.primary,
-      semanticLabel: context.l10n.trendIncreaseMarker,
+      semanticLabel: context.l10n.trendTopIncreaseMarker,
     );
   }
+
+  /// The top set, then an arrow and the other sets when there are any.
+  static String _setsText(WeightEntry entry) {
+    final top = _setText(entry.topSet);
+    if (entry.otherSets.isEmpty) return top;
+    final others = entry.otherSets.map(_setText).join(' · ');
+    return '$top → $others';
+  }
+
+  static String _setText(SetLog set) =>
+      formatSetShort(weightKg: set.weightKg, reps: set.reps);
 }
 
-/// `Come funziona`: the double progression rule with the weight [step],
-/// how often to go up, and what to do on a plateau.
+/// `Come funziona`: the reverse pyramid with the weight [step], how often
+/// to go up, and what to do on a stall.
 class _Guidelines extends StatelessWidget {
   const _Guidelines(this.step);
 
@@ -258,10 +270,12 @@ class _Guidelines extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final paragraphs = [
-      l10n.trendHowRule(formatNumber(step)),
+      l10n.trendHowWarmUp,
+      l10n.trendHowPyramid(formatNumber(step)),
+      l10n.trendHowIncrease(formatNumber(step)),
       l10n.trendHowFrequency,
       l10n.trendHowLater,
-      l10n.trendHowPlateau(plateauSessions),
+      l10n.trendHowStall(stallWorkouts),
       l10n.trendHowDisclaimer,
     ];
     return Column(
