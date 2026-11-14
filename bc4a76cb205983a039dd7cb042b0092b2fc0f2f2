@@ -1,0 +1,85 @@
+{
+  "schema_version": "ai-attribution/1.2.0",
+  "base_commit_sha": "01a3bd883eec5db95e159e297c4b56e59ac3ef9e",
+  "sessions": {
+    "01a1ba47-7947-7675-9e53-50e8448893cd": {
+      "agent": {
+        "tool": "omp",
+        "model": "anthropic/claude-opus-5-5"
+      },
+      "human_author": "Carlo Bertini \u003cwaydotnet@gmail.com\u003e"
+    }
+  },
+  "files": {
+    "CHANGELOG.md": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::6d152fea6bea": [
+        "19-23"
+      ]
+    },
+    "lib/features/workout/exercise_focus_view.dart": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::9a12d0110022": [
+        "223-228"
+      ]
+    },
+    "lib/features/workout/last_performance_summary.dart": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::19af4e2ff6fe": [
+        "23-24",
+        "35-39",
+        "43-44",
+        46,
+        48,
+        66,
+        "68-100",
+        "102-116",
+        "119-123"
+      ]
+    },
+    "lib/features/workout/session_exercise_list.dart": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::9a12d0110022": [
+        "135-139"
+      ]
+    },
+    "test/features/workout/last_performance_summary_test.dart": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::9d7cd4a2642a": [
+        21,
+        "32-38",
+        "41-54",
+        66,
+        83,
+        "93-101"
+      ]
+    }
+  },
+  "deletions": {
+    "CHANGELOG.md": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::6d152fea6bea": {
+        "total": 5,
+        "human": 2
+      }
+    },
+    "lib/features/workout/last_performance_summary.dart": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::19af4e2ff6fe": {
+        "total": 36
+      }
+    },
+    "test/features/workout/last_performance_summary_test.dart": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::9d7cd4a2642a": {
+        "total": 16
+      }
+    }
+  },
+  "turns": {
+    "01a1ba47-7947-7675-9e53-50e8448893cd::19af4e2ff6fe": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1ba47-7947-7675-9e53-50e8448893cd::6d152fea6bea": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1ba47-7947-7675-9e53-50e8448893cd::9a12d0110022": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1ba47-7947-7675-9e53-50e8448893cd::9d7cd4a2642a": {
+      "model": "anthropic/claude-opus-5-5"
+    }
+  }
+}
