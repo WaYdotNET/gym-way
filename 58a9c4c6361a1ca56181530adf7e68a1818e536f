@@ -1,0 +1,61 @@
+{
+  "schema_version": "ai-attribution/1.2.0",
+  "base_commit_sha": "281cd23686f76b23c78a0532a45aeba222199ac9",
+  "sessions": {
+    "01a1ba47-7947-7675-9e53-50e8448893cd": {
+      "agent": {
+        "tool": "omp",
+        "model": "anthropic/claude-opus-5-5"
+      },
+      "human_author": "Carlo Bertini \u003cwaydotnet@gmail.com\u003e"
+    }
+  },
+  "files": {
+    "lib/data/database.dart": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::b76238d9ea4a": [
+        168,
+        "176-182"
+      ],
+      "01a1ba47-7947-7675-9e53-50e8448893cd::b7b8a72cc483": [
+        "112-116",
+        "131-137",
+        158,
+        170,
+        175,
+        "183-188"
+      ]
+    },
+    "test/data/migration_test.dart": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::85e3d5c18b91": [
+        "53-83",
+        110,
+        139,
+        166,
+        "204-218",
+        223,
+        "230-243"
+      ]
+    }
+  },
+  "deletions": {
+    "lib/data/database.dart": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::b76238d9ea4a": {
+        "total": 3
+      },
+      "01a1ba47-7947-7675-9e53-50e8448893cd::b7b8a72cc483": {
+        "total": 1
+      }
+    }
+  },
+  "turns": {
+    "01a1ba47-7947-7675-9e53-50e8448893cd::85e3d5c18b91": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1ba47-7947-7675-9e53-50e8448893cd::b76238d9ea4a": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1ba47-7947-7675-9e53-50e8448893cd::b7b8a72cc483": {
+      "model": "anthropic/claude-opus-5-5"
+    }
+  }
+}
