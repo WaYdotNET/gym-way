@@ -943,4 +943,206 @@ class AppLocalizationsIt extends AppLocalizations {
   String trendHowStall(int count) {
     return 'Stallo: se la prima serie resta allo stesso peso per $count allenamenti, tieni il peso e controlla recupero, sonno e tecnica.';
   }
+
+  @override
+  String get setDetailsAction => 'RPE e nota';
+
+  @override
+  String get workoutSetDetailsAction => 'RPE/nota';
+
+  @override
+  String get setRpeLabel => 'RPE';
+
+  @override
+  String get setRpeNone => 'Nessuno';
+
+  @override
+  String get setRpeHelp =>
+      '10 = nessuna ripetizione in più possibile, 8 = ancora 2';
+
+  @override
+  String get setNoteLabel => 'Nota';
+
+  @override
+  String get setNoteHint => 'es. sedile 4';
+
+  @override
+  String get setDetailsSave => 'Salva';
+
+  @override
+  String setRpeValue(String rpe) {
+    return 'RPE $rpe';
+  }
+
+  @override
+  String summaryDuration(String duration) {
+    return 'Durata $duration';
+  }
+
+  @override
+  String summaryWorkSets(int count) {
+    return 'Serie $count';
+  }
+
+  @override
+  String summaryVolume(String volume) {
+    return 'Volume $volume';
+  }
+
+  @override
+  String summaryExercises(int done, int total) {
+    return 'Esercizi $done di $total';
+  }
+
+  @override
+  String summaryRecordMaxWeight(String exercise, String weight) {
+    return 'Nuovo record: $exercise $weight';
+  }
+
+  @override
+  String summaryRecordOneRepMax(String exercise, String weight) {
+    return 'Nuovo massimale stimato: $exercise $weight';
+  }
+
+  @override
+  String summaryRecordVolume(String exercise, String volume) {
+    return 'Nuovo volume massimo: $exercise $volume';
+  }
+
+  @override
+  String get summaryNoRecords => 'Nessun record oggi';
+
+  @override
+  String get historyCalendarPreviousMonth => 'Mese precedente';
+
+  @override
+  String get historyCalendarNextMonth => 'Mese successivo';
+
+  @override
+  String historyCalendarDay(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count allenamenti',
+      one: '1 allenamento',
+      zero: 'nessun allenamento',
+    );
+    return '$date: $_temp0';
+  }
+
+  @override
+  String historyStreakWeeks(int count) {
+    return 'Settimane di fila: $count';
+  }
+
+  @override
+  String historyStreakThisWeek(int done, int target) {
+    return 'Questa settimana: $done di $target';
+  }
+
+  @override
+  String get workoutMachineBusy => 'Macchina occupata?';
+
+  @override
+  String get workoutReplaceExercise => 'Sostituisci esercizio';
+
+  @override
+  String workoutAlternativesTitle(String name) {
+    return 'Alternative a $name';
+  }
+
+  @override
+  String get workoutDoLater => 'Fallo più tardi';
+
+  @override
+  String get workoutDoLaterHint =>
+      'Sposta l\'esercizio in fondo all\'allenamento';
+
+  @override
+  String get workoutLastChoice => 'Ultima scelta';
+
+  @override
+  String get workoutPickFromCatalog => 'Scegli dal catalogo';
+
+  @override
+  String get workoutNoAlternatives => 'Nessuna alternativa suggerita';
+
+  @override
+  String workoutReplacedWith(String name) {
+    return 'Sostituito con $name';
+  }
+
+  @override
+  String workoutMovedToEnd(String name) {
+    return '$name spostato in fondo';
+  }
+
+  @override
+  String workoutReplaces(String name) {
+    return 'Al posto di $name';
+  }
+
+  @override
+  String get settingsReminders => 'Promemoria';
+
+  @override
+  String get reminderSwitch => 'Promemoria allenamento';
+
+  @override
+  String get reminderSwitchDesc => 'Una notifica nei giorni e all\'ora scelti';
+
+  @override
+  String get reminderTime => 'Ora';
+
+  @override
+  String get reminderPermissionDenied =>
+      'Consenti le notifiche di GymWay per ricevere i promemoria.';
+
+  @override
+  String reminderScheduleFailed(String error) {
+    return 'Promemoria non programmati: $error';
+  }
+
+  @override
+  String get reminderChannel => 'Promemoria allenamento';
+
+  @override
+  String get reminderTitle => 'È ora di allenarti';
+
+  @override
+  String reminderBody(String day) {
+    return 'Oggi: $day';
+  }
+
+  @override
+  String get reminderBodyNoPlan => 'Scegli una scheda e inizia l\'allenamento.';
+
+  @override
+  String get autoBackup => 'Backup automatico';
+
+  @override
+  String autoBackupDesc(String folder) {
+    return 'Ogni 7 giorni in $folder. Restano gli ultimi 5 file, anche se disinstalli l\'app.';
+  }
+
+  @override
+  String get autoBackupNow => 'Fai backup ora';
+
+  @override
+  String autoBackupLast(String date) {
+    return 'Ultimo backup: $date';
+  }
+
+  @override
+  String get autoBackupNever => 'Ultimo backup: mai';
+
+  @override
+  String autoBackupSaved(String folder) {
+    return 'Backup salvato in $folder';
+  }
+
+  @override
+  String autoBackupFailed(String error) {
+    return 'Backup automatico non riuscito: $error';
+  }
 }

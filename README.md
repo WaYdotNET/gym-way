@@ -88,6 +88,17 @@ adb install build/app/outputs/flutter-apk/app-release.apk
 
 Then open the app. The plans, the history and the photos must be there.
 
+### Automatic backup files
+
+If the user turns on `Backup automatico` in the settings, the app writes the
+JSON backup of the manual export to `Download/GymWay` in the shared storage.
+The app writes a backup at start and on resume when the last one is 7 days
+old or older, and keeps the 5 newest files. Android does not delete this
+folder when the user uninstalls the app. The app writes there with the
+`File` API, which needs Android 11 or later and no storage permission. On an
+older Android version, the backup fails with an error message. To restore a
+file, use `Importa backup` and pick the file in `Download/GymWay`.
+
 ### Signing
 
 Android installs an update only when the new APK has the same signature as

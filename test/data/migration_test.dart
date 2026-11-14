@@ -50,6 +50,37 @@ const _v3SetLogs =
     '"duration_seconds" INTEGER NULL, '
     '"completed_at" INTEGER NOT NULL)';
 
+/// The `session_exercises` table of versions 1 to 4.
+const _v4SessionExercises =
+    'CREATE TABLE "session_exercises" ('
+    '"id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, '
+    '"session_id" INTEGER NOT NULL, '
+    '"exercise_id" INTEGER NOT NULL, '
+    '"position" INTEGER NOT NULL, '
+    '"target_sets" INTEGER NULL, '
+    '"target_reps" INTEGER NULL, '
+    '"target_duration_seconds" INTEGER NULL, '
+    '"rest_seconds" INTEGER NULL, '
+    '"target_weight_kg" REAL NULL, '
+    '"notes" TEXT NOT NULL DEFAULT \'\')';
+
+/// The `exercises` table of version 4, with the `secondary_muscles` column.
+const _v4Exercises =
+    'CREATE TABLE "exercises" ('
+    '"id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, '
+    '"name" TEXT NOT NULL UNIQUE COLLATE NOCASE, '
+    '"catalog_id" TEXT NULL UNIQUE, '
+    '"primary_muscle" TEXT NULL, '
+    '"equipment" TEXT NULL, '
+    '"photo_file" TEXT NULL, '
+    '"description" TEXT NULL, '
+    '"secondary_muscles" TEXT NULL)';
+
+Future<List<String>> _columnsOf(AppDatabase db, String table) => db
+    .customSelect("SELECT name FROM pragma_table_info('$table')")
+    .map((row) => row.read<String>('name'))
+    .get();
+
 /// Opens an in-memory database that [statements] fill at [version].
 AppDatabase _openAt(int version, List<String> statements) {
   final executor = NativeDatabase.memory(
@@ -76,6 +107,7 @@ void main() {
     setUp(() {
       db = _openAt(1, [
         _v2SetLogs,
+        _v4SessionExercises,
         _v1Exercises,
         "INSERT INTO exercises (name, catalog_id) "
             "VALUES ('Chest press', 'Leverage_Chest_Press')",
@@ -104,6 +136,7 @@ void main() {
     setUp(() {
       db = _openAt(2, [
         _v2SetLogs,
+        _v4SessionExercises,
         _v2Exercises,
         'INSERT INTO set_logs (session_exercise_id, set_number, is_warmup, '
             'reps, weight_kg, completed_at) VALUES (1, 1, 1, 10, 20.0, 0)',
@@ -130,6 +163,7 @@ void main() {
     setUp(() {
       db = _openAt(3, [
         _v3SetLogs,
+        _v4SessionExercises,
         _v2Exercises,
         "INSERT INTO exercises (name, catalog_id, primary_muscle) "
             "VALUES ('Squat', 'Barbell_Squat', 'quadriceps')",
@@ -167,5 +201,45 @@ void main() {
       final hipThrust = await _byName(db, 'Hip thrust');
       expect(hipThrust.secondaryMuscles, isNull);
     });
+  });
+
+  group('from v4', () {
+    setUp(() {
+      db = _openAt(4, [
+        _v3SetLogs,
+        _v4SessionExercises,
+        _v4Exercises,
+        'INSERT INTO session_exercises (session_id, exercise_id, position) '
+            'VALUES (1, 1, 0)',
+        'INSERT INTO set_logs (session_exercise_id, set_number, reps, '
+            'weight_kg, completed_at) VALUES (1, 1, 10, 30.0, 0)',
+      ]);
+    });
+
+    test(
+      'the v5 upgrade keeps a set and gives it no RPE and no note',
+      () async {
+        final row = await db.select(db.setLogs).getSingle();
+
+        expect(
+          (row.reps, row.weightKg, row.rpe, row.note),
+          (10, 30.0, null, null),
+        );
+      },
+    );
+
+    test('the v5 upgrade marks an old session row as planned', () async {
+      final row = await db.select(db.sessionExercises).getSingle();
+
+      expect(row.replacesExerciseId, isNull);
+    });
+  });
+
+  test('an upgrade from v2 adds the v5 set columns once', () async {
+    db = _openAt(2, [_v2SetLogs, _v4SessionExercises, _v2Exercises]);
+
+    final columns = await _columnsOf(db, 'set_logs');
+
+    expect(columns.where((c) => c == 'rpe' || c == 'note'), ['rpe', 'note']);
   });
 }

@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app.dart';
 import 'app_scope.dart';
 import 'data/app_settings.dart';
+import 'data/auto_backup.dart';
 import 'data/backup_service.dart';
 import 'data/catalog.dart';
 import 'data/database.dart';
@@ -18,17 +19,20 @@ import 'data/exercise_photo_store.dart';
 import 'data/plan_repository.dart';
 import 'data/seed.dart';
 import 'data/session_repository.dart';
+import 'features/settings/device_jobs.dart';
 import 'features/workout/rest_alarm.dart';
 import 'features/workout/rest_store.dart';
 import 'features/workout/rest_timer.dart';
 import 'features/workout/session_effects.dart';
 import 'features/workout/workout_place.dart';
+import 'features/workout/workout_reminders.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   await initializeDateFormatting('it_IT');
   Intl.defaultLocale = 'it_IT';
+  await initLocalTimeZone();
 
   var freshInstall = false;
   final db = AppDatabase(
@@ -57,19 +61,34 @@ Future<void> main() async {
   final restAlarm = await DeviceRestAlarm.create();
   final restTimer = RestTimer(restAlarm, store: RestStore(prefs));
   await restTimer.restore(isLive: (rest) => restSessionIsOpen(db, rest));
+  final plans = PlanRepository(db);
+  final sessions = SessionRepository(db);
+  final backup = BackupService(db, photos: photos);
   runApp(
     AppScope(
       db: db,
-      plans: PlanRepository(db),
-      sessions: SessionRepository(db),
-      backup: BackupService(db, photos: photos),
+      plans: plans,
+      sessions: sessions,
+      backup: backup,
       effects: const DeviceSessionEffects(),
       photos: photos,
       settings: settings,
       restTimer: restTimer,
       workoutPlace: WorkoutPlace(),
       freshInstall: freshInstall,
-      child: const GymWayApp(),
+      child: DeviceJobs(
+        autoBackup: AutoBackup(
+          settings: settings,
+          exportJson: backup.exportJson,
+          store: DirectoryBackupStore(sharedBackupDirectory),
+        ),
+        reminders: WorkoutReminders(
+          settings: settings,
+          scheduler: DeviceReminderScheduler(await androidNotifications()),
+          nextDay: () => nextPlannedDay(plans, sessions),
+        ),
+        child: const GymWayApp(),
+      ),
     ),
   );
 }

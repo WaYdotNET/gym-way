@@ -6,6 +6,7 @@ import '../../domain/format.dart';
 import '../../domain/models.dart';
 import '../../l10n/l10n.dart';
 import '../../shared/widgets/set_progress_indicator.dart';
+import 'set_details_sheet.dart';
 import 'set_edit_sheet.dart';
 
 int workSetCount(SessionExerciseWithSets item) => item.sets.length;
@@ -85,7 +86,8 @@ class SessionProgressHeader extends StatelessWidget {
   }
 }
 
-/// One logged set. A tap or a long press opens the edit and delete actions.
+/// One logged set, with its RPE and its note when present. A tap or a long
+/// press opens the edit and delete actions.
 class SetLogTile extends StatelessWidget {
   const SetLogTile(this.set, {super.key});
 
@@ -102,9 +104,13 @@ class SetLogTile extends StatelessWidget {
             set.reps?.toString() ?? '—',
           )
         : l10n.workoutSetDurationRow(set.setNumber, duration ~/ 60);
+    final note = set.note;
     return ListTile(
       dense: true,
-      title: Text(text),
+      title: Text(withRpe(l10n, text, set)),
+      subtitle: note == null
+          ? null
+          : Text(note, maxLines: 1, overflow: TextOverflow.ellipsis),
       trailing: Text(DateFormat('HH:mm').format(set.completedAt)),
       onTap: () => showSetEditSheet(context, set),
       onLongPress: () => showSetEditSheet(context, set),

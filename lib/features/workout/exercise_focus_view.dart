@@ -13,9 +13,11 @@ import '../../theme/muscle_colors.dart';
 import '../exercises/description_editor.dart';
 import '../exercises/exercise_thumbnail.dart';
 import '../exercises/labels.dart';
+import 'alternatives_sheet.dart';
 import 'exercise_trend_tab.dart';
 import 'last_performance_summary.dart';
 import 'session_exercise_parts.dart';
+import 'set_details_sheet.dart';
 import 'set_edit_sheet.dart';
 
 /// Cards layout of the active workout, one exercise at a time. A swipe
@@ -238,7 +240,8 @@ class _SetsTabState extends State<_SetsTab> with AutomaticKeepAliveClientMixin {
 }
 
 /// Name, muscle badge, target and last performance beside a small
-/// thumbnail. A tap on the thumbnail opens the full-screen images.
+/// thumbnail. A tap on the thumbnail opens the full-screen images. Before
+/// the first set, `Macchina occupata?` opens the alternatives.
 class _ExerciseHeader extends StatelessWidget {
   const _ExerciseHeader(this.item);
 
@@ -272,16 +275,38 @@ class _ExerciseHeader extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        if (item.target.replacesExerciseId != null)
+                          ReplacedExerciseLine(item.target),
                         Text(exerciseTargetLine(context, item.target)),
-                        LastPerformanceSummary(item.target),
+                        // A swap keeps the row, so the key reloads the
+                        // last performance of the new exercise.
+                        LastPerformanceSummary(
+                          item.target,
+                          key: ValueKey(item.target.exerciseId),
+                        ),
                       ],
                     ),
                   ),
+                  if (_showsMachineBusy) _machineBusyButton(context),
                 ],
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  bool get _showsMachineBusy =>
+      item.sets.isEmpty && offersAlternatives(item.exercise);
+
+  Widget _machineBusyButton(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: FilledButton.tonalIcon(
+        icon: const Icon(Icons.swap_horiz),
+        label: Text(context.l10n.workoutMachineBusy),
+        onPressed: () => showAlternativesSheet(context, item),
       ),
     );
   }
@@ -356,7 +381,8 @@ String _weightRepsText(AppLocalizations l10n, double? weightKg, int? reps) {
   );
 }
 
-/// A logged set. A tap opens the edit and delete actions.
+/// A logged set, with its RPE and its note when present. A tap opens the
+/// edit and delete actions.
 class _LoggedSetRow extends StatelessWidget {
   const _LoggedSetRow(this.set);
 
@@ -371,7 +397,8 @@ class _LoggedSetRow extends StatelessWidget {
         : l10n.workoutSetMinutes(duration ~/ 60);
     return _SetRow(
       number: set.setNumber,
-      text: text,
+      text: withRpe(l10n, text, set),
+      note: set.note,
       state: _SetRowState.done,
       onTap: () => showSetEditSheet(context, set),
     );
@@ -383,11 +410,15 @@ class _SetRow extends StatelessWidget {
     required this.number,
     required this.text,
     required this.state,
+    this.note,
     this.onTap,
   });
 
   final int number;
   final String text;
+
+  /// A second, smaller line under [text], cut to one line.
+  final String? note;
   final _SetRowState state;
   final VoidCallback? onTap;
 
@@ -396,8 +427,6 @@ class _SetRow extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final current = state == _SetRowState.current;
-    final pending = state == _SetRowState.pending;
-    final textColor = pending ? colors.onSurfaceVariant : colors.onSurface;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
@@ -414,21 +443,41 @@ class _SetRow extends StatelessWidget {
               children: [
                 _numberBadge(colors),
                 const SizedBox(width: 16),
-                Expanded(
-                  child: Text(
-                    text,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: textColor,
-                      fontWeight: pending ? FontWeight.normal : FontWeight.w600,
-                    ),
-                  ),
-                ),
+                Expanded(child: _label(theme)),
                 _trailingIcon(colors),
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _label(ThemeData theme) {
+    final pending = state == _SetRowState.pending;
+    final colors = theme.colorScheme;
+    final title = Text(
+      text,
+      style: theme.textTheme.titleMedium?.copyWith(
+        color: pending ? colors.onSurfaceVariant : colors.onSurface,
+        fontWeight: pending ? FontWeight.normal : FontWeight.w600,
+      ),
+    );
+    final note = this.note;
+    if (note == null) return title;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        title,
+        Text(
+          note,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: colors.onSurfaceVariant,
+          ),
+        ),
+      ],
     );
   }
 

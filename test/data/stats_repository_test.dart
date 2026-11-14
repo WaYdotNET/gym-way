@@ -131,4 +131,69 @@ void main() {
 
     expect(await weeklyVolume(), [('chest', 5.0)]);
   });
+
+  group('watchFinishedSessionDays', () {
+    test('finished sessions give their local day, oldest first', () async {
+      final bench = await addExercise('Panca piana', 'chest', '');
+      await addSession(DateTime(2026, 11, 12, 18), bench, 1);
+      await addSession(DateTime(2026, 11, 10, 23, 30), bench, 1);
+
+      expect(await stats.watchFinishedSessionDays().first, [
+        DateTime(2026, 11, 10),
+        DateTime(2026, 11, 12),
+      ]);
+    });
+
+    test('an open session has no day', () async {
+      final bench = await addExercise('Panca piana', 'chest', '');
+      await addSession(DateTime(2026, 11, 10, 18), bench, 2, finished: false);
+
+      expect(await stats.watchFinishedSessionDays().first, isEmpty);
+    });
+
+    test('a finished session without sets has no day', () async {
+      final bench = await addExercise('Panca piana', 'chest', '');
+      await addSession(DateTime(2026, 11, 10, 18), bench, 0);
+
+      expect(await stats.watchFinishedSessionDays().first, isEmpty);
+    });
+  });
+
+  group('watchWeeklyTarget', () {
+    Future<void> addPlan(int days, {required bool active}) async {
+      final planId = await db
+          .into(db.plans)
+          .insert(
+            PlansCompanion.insert(
+              name: 'Scheda $days giorni',
+              isActive: Value(active),
+              createdAt: DateTime(2026, 9, 1),
+            ),
+          );
+      for (var position = 0; position < days; position++) {
+        await db
+            .into(db.planDays)
+            .insert(
+              PlanDaysCompanion.insert(
+                planId: planId,
+                position: position,
+                name: 'Giorno ${position + 1}',
+              ),
+            );
+      }
+    }
+
+    test('without an active plan the target is 3', () async {
+      await addPlan(5, active: false);
+
+      expect(await stats.watchWeeklyTarget().first, 3);
+    });
+
+    test('an active plan of 4 days sets the target to 4', () async {
+      await addPlan(2, active: false);
+      await addPlan(4, active: true);
+
+      expect(await stats.watchWeeklyTarget().first, 4);
+    });
+  });
 }

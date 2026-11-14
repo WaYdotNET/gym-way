@@ -2441,6 +2441,19 @@ class $SessionExercisesTable extends SessionExercises
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
+  static const VerificationMeta _replacesExerciseIdMeta =
+      const VerificationMeta('replacesExerciseId');
+  @override
+  late final GeneratedColumn<int> replacesExerciseId = GeneratedColumn<int>(
+    'replaces_exercise_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES exercises (id)',
+    ),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2453,6 +2466,7 @@ class $SessionExercisesTable extends SessionExercises
     restSeconds,
     targetWeightKg,
     notes,
+    replacesExerciseId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2538,6 +2552,15 @@ class $SessionExercisesTable extends SessionExercises
         notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
       );
     }
+    if (data.containsKey('replaces_exercise_id')) {
+      context.handle(
+        _replacesExerciseIdMeta,
+        replacesExerciseId.isAcceptableOrUnknown(
+          data['replaces_exercise_id']!,
+          _replacesExerciseIdMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -2587,6 +2610,10 @@ class $SessionExercisesTable extends SessionExercises
         DriftSqlType.string,
         data['${effectivePrefix}notes'],
       )!,
+      replacesExerciseId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}replaces_exercise_id'],
+      ),
     );
   }
 
@@ -2607,6 +2634,10 @@ class SessionExercise extends DataClass implements Insertable<SessionExercise> {
   final int? restSeconds;
   final double? targetWeightKg;
   final String notes;
+
+  /// The planned exercise that this row stands in for, in this session
+  /// only, when the user swapped a busy machine. Null for a planned row.
+  final int? replacesExerciseId;
   const SessionExercise({
     required this.id,
     required this.sessionId,
@@ -2618,6 +2649,7 @@ class SessionExercise extends DataClass implements Insertable<SessionExercise> {
     this.restSeconds,
     this.targetWeightKg,
     required this.notes,
+    this.replacesExerciseId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2642,6 +2674,9 @@ class SessionExercise extends DataClass implements Insertable<SessionExercise> {
       map['target_weight_kg'] = Variable<double>(targetWeightKg);
     }
     map['notes'] = Variable<String>(notes);
+    if (!nullToAbsent || replacesExerciseId != null) {
+      map['replaces_exercise_id'] = Variable<int>(replacesExerciseId);
+    }
     return map;
   }
 
@@ -2667,6 +2702,9 @@ class SessionExercise extends DataClass implements Insertable<SessionExercise> {
           ? const Value.absent()
           : Value(targetWeightKg),
       notes: Value(notes),
+      replacesExerciseId: replacesExerciseId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(replacesExerciseId),
     );
   }
 
@@ -2688,6 +2726,7 @@ class SessionExercise extends DataClass implements Insertable<SessionExercise> {
       restSeconds: serializer.fromJson<int?>(json['restSeconds']),
       targetWeightKg: serializer.fromJson<double?>(json['targetWeightKg']),
       notes: serializer.fromJson<String>(json['notes']),
+      replacesExerciseId: serializer.fromJson<int?>(json['replacesExerciseId']),
     );
   }
   @override
@@ -2704,6 +2743,7 @@ class SessionExercise extends DataClass implements Insertable<SessionExercise> {
       'restSeconds': serializer.toJson<int?>(restSeconds),
       'targetWeightKg': serializer.toJson<double?>(targetWeightKg),
       'notes': serializer.toJson<String>(notes),
+      'replacesExerciseId': serializer.toJson<int?>(replacesExerciseId),
     };
   }
 
@@ -2718,6 +2758,7 @@ class SessionExercise extends DataClass implements Insertable<SessionExercise> {
     Value<int?> restSeconds = const Value.absent(),
     Value<double?> targetWeightKg = const Value.absent(),
     String? notes,
+    Value<int?> replacesExerciseId = const Value.absent(),
   }) => SessionExercise(
     id: id ?? this.id,
     sessionId: sessionId ?? this.sessionId,
@@ -2733,6 +2774,9 @@ class SessionExercise extends DataClass implements Insertable<SessionExercise> {
         ? targetWeightKg.value
         : this.targetWeightKg,
     notes: notes ?? this.notes,
+    replacesExerciseId: replacesExerciseId.present
+        ? replacesExerciseId.value
+        : this.replacesExerciseId,
   );
   SessionExercise copyWithCompanion(SessionExercisesCompanion data) {
     return SessionExercise(
@@ -2758,6 +2802,9 @@ class SessionExercise extends DataClass implements Insertable<SessionExercise> {
           ? data.targetWeightKg.value
           : this.targetWeightKg,
       notes: data.notes.present ? data.notes.value : this.notes,
+      replacesExerciseId: data.replacesExerciseId.present
+          ? data.replacesExerciseId.value
+          : this.replacesExerciseId,
     );
   }
 
@@ -2773,7 +2820,8 @@ class SessionExercise extends DataClass implements Insertable<SessionExercise> {
           ..write('targetDurationSeconds: $targetDurationSeconds, ')
           ..write('restSeconds: $restSeconds, ')
           ..write('targetWeightKg: $targetWeightKg, ')
-          ..write('notes: $notes')
+          ..write('notes: $notes, ')
+          ..write('replacesExerciseId: $replacesExerciseId')
           ..write(')'))
         .toString();
   }
@@ -2790,6 +2838,7 @@ class SessionExercise extends DataClass implements Insertable<SessionExercise> {
     restSeconds,
     targetWeightKg,
     notes,
+    replacesExerciseId,
   );
   @override
   bool operator ==(Object other) =>
@@ -2804,7 +2853,8 @@ class SessionExercise extends DataClass implements Insertable<SessionExercise> {
           other.targetDurationSeconds == this.targetDurationSeconds &&
           other.restSeconds == this.restSeconds &&
           other.targetWeightKg == this.targetWeightKg &&
-          other.notes == this.notes);
+          other.notes == this.notes &&
+          other.replacesExerciseId == this.replacesExerciseId);
 }
 
 class SessionExercisesCompanion extends UpdateCompanion<SessionExercise> {
@@ -2818,6 +2868,7 @@ class SessionExercisesCompanion extends UpdateCompanion<SessionExercise> {
   final Value<int?> restSeconds;
   final Value<double?> targetWeightKg;
   final Value<String> notes;
+  final Value<int?> replacesExerciseId;
   const SessionExercisesCompanion({
     this.id = const Value.absent(),
     this.sessionId = const Value.absent(),
@@ -2829,6 +2880,7 @@ class SessionExercisesCompanion extends UpdateCompanion<SessionExercise> {
     this.restSeconds = const Value.absent(),
     this.targetWeightKg = const Value.absent(),
     this.notes = const Value.absent(),
+    this.replacesExerciseId = const Value.absent(),
   });
   SessionExercisesCompanion.insert({
     this.id = const Value.absent(),
@@ -2841,6 +2893,7 @@ class SessionExercisesCompanion extends UpdateCompanion<SessionExercise> {
     this.restSeconds = const Value.absent(),
     this.targetWeightKg = const Value.absent(),
     this.notes = const Value.absent(),
+    this.replacesExerciseId = const Value.absent(),
   }) : sessionId = Value(sessionId),
        exerciseId = Value(exerciseId),
        position = Value(position);
@@ -2855,6 +2908,7 @@ class SessionExercisesCompanion extends UpdateCompanion<SessionExercise> {
     Expression<int>? restSeconds,
     Expression<double>? targetWeightKg,
     Expression<String>? notes,
+    Expression<int>? replacesExerciseId,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2868,6 +2922,8 @@ class SessionExercisesCompanion extends UpdateCompanion<SessionExercise> {
       if (restSeconds != null) 'rest_seconds': restSeconds,
       if (targetWeightKg != null) 'target_weight_kg': targetWeightKg,
       if (notes != null) 'notes': notes,
+      if (replacesExerciseId != null)
+        'replaces_exercise_id': replacesExerciseId,
     });
   }
 
@@ -2882,6 +2938,7 @@ class SessionExercisesCompanion extends UpdateCompanion<SessionExercise> {
     Value<int?>? restSeconds,
     Value<double?>? targetWeightKg,
     Value<String>? notes,
+    Value<int?>? replacesExerciseId,
   }) {
     return SessionExercisesCompanion(
       id: id ?? this.id,
@@ -2895,6 +2952,7 @@ class SessionExercisesCompanion extends UpdateCompanion<SessionExercise> {
       restSeconds: restSeconds ?? this.restSeconds,
       targetWeightKg: targetWeightKg ?? this.targetWeightKg,
       notes: notes ?? this.notes,
+      replacesExerciseId: replacesExerciseId ?? this.replacesExerciseId,
     );
   }
 
@@ -2933,6 +2991,9 @@ class SessionExercisesCompanion extends UpdateCompanion<SessionExercise> {
     if (notes.present) {
       map['notes'] = Variable<String>(notes.value);
     }
+    if (replacesExerciseId.present) {
+      map['replaces_exercise_id'] = Variable<int>(replacesExerciseId.value);
+    }
     return map;
   }
 
@@ -2948,7 +3009,8 @@ class SessionExercisesCompanion extends UpdateCompanion<SessionExercise> {
           ..write('targetDurationSeconds: $targetDurationSeconds, ')
           ..write('restSeconds: $restSeconds, ')
           ..write('targetWeightKg: $targetWeightKg, ')
-          ..write('notes: $notes')
+          ..write('notes: $notes, ')
+          ..write('replacesExerciseId: $replacesExerciseId')
           ..write(')'))
         .toString();
   }
@@ -3039,6 +3101,24 @@ class $SetLogsTable extends SetLogs with TableInfo<$SetLogsTable, SetLog> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _rpeMeta = const VerificationMeta('rpe');
+  @override
+  late final GeneratedColumn<double> rpe = GeneratedColumn<double>(
+    'rpe',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3048,6 +3128,8 @@ class $SetLogsTable extends SetLogs with TableInfo<$SetLogsTable, SetLog> {
     weightKg,
     durationSeconds,
     completedAt,
+    rpe,
+    note,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3115,6 +3197,18 @@ class $SetLogsTable extends SetLogs with TableInfo<$SetLogsTable, SetLog> {
     } else if (isInserting) {
       context.missing(_completedAtMeta);
     }
+    if (data.containsKey('rpe')) {
+      context.handle(
+        _rpeMeta,
+        rpe.isAcceptableOrUnknown(data['rpe']!, _rpeMeta),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
     return context;
   }
 
@@ -3152,6 +3246,14 @@ class $SetLogsTable extends SetLogs with TableInfo<$SetLogsTable, SetLog> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}completed_at'],
       )!,
+      rpe: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}rpe'],
+      ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
     );
   }
 
@@ -3169,6 +3271,13 @@ class SetLog extends DataClass implements Insertable<SetLog> {
   final double? weightKg;
   final int? durationSeconds;
   final DateTime completedAt;
+
+  /// Rate of perceived exertion of the set, from 1 to 10 in steps of 0.5.
+  /// Null when the user did not give it.
+  final double? rpe;
+
+  /// A short note on the set, for example `sedile 4`. Null when empty.
+  final String? note;
   const SetLog({
     required this.id,
     required this.sessionExerciseId,
@@ -3177,6 +3286,8 @@ class SetLog extends DataClass implements Insertable<SetLog> {
     this.weightKg,
     this.durationSeconds,
     required this.completedAt,
+    this.rpe,
+    this.note,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3194,6 +3305,12 @@ class SetLog extends DataClass implements Insertable<SetLog> {
       map['duration_seconds'] = Variable<int>(durationSeconds);
     }
     map['completed_at'] = Variable<DateTime>(completedAt);
+    if (!nullToAbsent || rpe != null) {
+      map['rpe'] = Variable<double>(rpe);
+    }
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
     return map;
   }
 
@@ -3210,6 +3327,8 @@ class SetLog extends DataClass implements Insertable<SetLog> {
           ? const Value.absent()
           : Value(durationSeconds),
       completedAt: Value(completedAt),
+      rpe: rpe == null && nullToAbsent ? const Value.absent() : Value(rpe),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
     );
   }
 
@@ -3226,6 +3345,8 @@ class SetLog extends DataClass implements Insertable<SetLog> {
       weightKg: serializer.fromJson<double?>(json['weightKg']),
       durationSeconds: serializer.fromJson<int?>(json['durationSeconds']),
       completedAt: serializer.fromJson<DateTime>(json['completedAt']),
+      rpe: serializer.fromJson<double?>(json['rpe']),
+      note: serializer.fromJson<String?>(json['note']),
     );
   }
   @override
@@ -3239,6 +3360,8 @@ class SetLog extends DataClass implements Insertable<SetLog> {
       'weightKg': serializer.toJson<double?>(weightKg),
       'durationSeconds': serializer.toJson<int?>(durationSeconds),
       'completedAt': serializer.toJson<DateTime>(completedAt),
+      'rpe': serializer.toJson<double?>(rpe),
+      'note': serializer.toJson<String?>(note),
     };
   }
 
@@ -3250,6 +3373,8 @@ class SetLog extends DataClass implements Insertable<SetLog> {
     Value<double?> weightKg = const Value.absent(),
     Value<int?> durationSeconds = const Value.absent(),
     DateTime? completedAt,
+    Value<double?> rpe = const Value.absent(),
+    Value<String?> note = const Value.absent(),
   }) => SetLog(
     id: id ?? this.id,
     sessionExerciseId: sessionExerciseId ?? this.sessionExerciseId,
@@ -3260,6 +3385,8 @@ class SetLog extends DataClass implements Insertable<SetLog> {
         ? durationSeconds.value
         : this.durationSeconds,
     completedAt: completedAt ?? this.completedAt,
+    rpe: rpe.present ? rpe.value : this.rpe,
+    note: note.present ? note.value : this.note,
   );
   SetLog copyWithCompanion(SetLogsCompanion data) {
     return SetLog(
@@ -3276,6 +3403,8 @@ class SetLog extends DataClass implements Insertable<SetLog> {
       completedAt: data.completedAt.present
           ? data.completedAt.value
           : this.completedAt,
+      rpe: data.rpe.present ? data.rpe.value : this.rpe,
+      note: data.note.present ? data.note.value : this.note,
     );
   }
 
@@ -3288,7 +3417,9 @@ class SetLog extends DataClass implements Insertable<SetLog> {
           ..write('reps: $reps, ')
           ..write('weightKg: $weightKg, ')
           ..write('durationSeconds: $durationSeconds, ')
-          ..write('completedAt: $completedAt')
+          ..write('completedAt: $completedAt, ')
+          ..write('rpe: $rpe, ')
+          ..write('note: $note')
           ..write(')'))
         .toString();
   }
@@ -3302,6 +3433,8 @@ class SetLog extends DataClass implements Insertable<SetLog> {
     weightKg,
     durationSeconds,
     completedAt,
+    rpe,
+    note,
   );
   @override
   bool operator ==(Object other) =>
@@ -3313,7 +3446,9 @@ class SetLog extends DataClass implements Insertable<SetLog> {
           other.reps == this.reps &&
           other.weightKg == this.weightKg &&
           other.durationSeconds == this.durationSeconds &&
-          other.completedAt == this.completedAt);
+          other.completedAt == this.completedAt &&
+          other.rpe == this.rpe &&
+          other.note == this.note);
 }
 
 class SetLogsCompanion extends UpdateCompanion<SetLog> {
@@ -3324,6 +3459,8 @@ class SetLogsCompanion extends UpdateCompanion<SetLog> {
   final Value<double?> weightKg;
   final Value<int?> durationSeconds;
   final Value<DateTime> completedAt;
+  final Value<double?> rpe;
+  final Value<String?> note;
   const SetLogsCompanion({
     this.id = const Value.absent(),
     this.sessionExerciseId = const Value.absent(),
@@ -3332,6 +3469,8 @@ class SetLogsCompanion extends UpdateCompanion<SetLog> {
     this.weightKg = const Value.absent(),
     this.durationSeconds = const Value.absent(),
     this.completedAt = const Value.absent(),
+    this.rpe = const Value.absent(),
+    this.note = const Value.absent(),
   });
   SetLogsCompanion.insert({
     this.id = const Value.absent(),
@@ -3341,6 +3480,8 @@ class SetLogsCompanion extends UpdateCompanion<SetLog> {
     this.weightKg = const Value.absent(),
     this.durationSeconds = const Value.absent(),
     required DateTime completedAt,
+    this.rpe = const Value.absent(),
+    this.note = const Value.absent(),
   }) : sessionExerciseId = Value(sessionExerciseId),
        setNumber = Value(setNumber),
        completedAt = Value(completedAt);
@@ -3352,6 +3493,8 @@ class SetLogsCompanion extends UpdateCompanion<SetLog> {
     Expression<double>? weightKg,
     Expression<int>? durationSeconds,
     Expression<DateTime>? completedAt,
+    Expression<double>? rpe,
+    Expression<String>? note,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -3361,6 +3504,8 @@ class SetLogsCompanion extends UpdateCompanion<SetLog> {
       if (weightKg != null) 'weight_kg': weightKg,
       if (durationSeconds != null) 'duration_seconds': durationSeconds,
       if (completedAt != null) 'completed_at': completedAt,
+      if (rpe != null) 'rpe': rpe,
+      if (note != null) 'note': note,
     });
   }
 
@@ -3372,6 +3517,8 @@ class SetLogsCompanion extends UpdateCompanion<SetLog> {
     Value<double?>? weightKg,
     Value<int?>? durationSeconds,
     Value<DateTime>? completedAt,
+    Value<double?>? rpe,
+    Value<String?>? note,
   }) {
     return SetLogsCompanion(
       id: id ?? this.id,
@@ -3381,6 +3528,8 @@ class SetLogsCompanion extends UpdateCompanion<SetLog> {
       weightKg: weightKg ?? this.weightKg,
       durationSeconds: durationSeconds ?? this.durationSeconds,
       completedAt: completedAt ?? this.completedAt,
+      rpe: rpe ?? this.rpe,
+      note: note ?? this.note,
     );
   }
 
@@ -3408,6 +3557,12 @@ class SetLogsCompanion extends UpdateCompanion<SetLog> {
     if (completedAt.present) {
       map['completed_at'] = Variable<DateTime>(completedAt.value);
     }
+    if (rpe.present) {
+      map['rpe'] = Variable<double>(rpe.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
     return map;
   }
 
@@ -3420,7 +3575,9 @@ class SetLogsCompanion extends UpdateCompanion<SetLog> {
           ..write('reps: $reps, ')
           ..write('weightKg: $weightKg, ')
           ..write('durationSeconds: $durationSeconds, ')
-          ..write('completedAt: $completedAt')
+          ..write('completedAt: $completedAt, ')
+          ..write('rpe: $rpe, ')
+          ..write('note: $note')
           ..write(')'))
         .toString();
   }
@@ -3535,26 +3692,6 @@ final class $$ExercisesTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
-
-  static MultiTypedResultKey<$SessionExercisesTable, List<SessionExercise>>
-  _sessionExercisesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
-    db.sessionExercises,
-    aliasName: 'exercises__id__session_exercises__exercise_id',
-  );
-
-  $$SessionExercisesTableProcessedTableManager get sessionExercisesRefs {
-    final manager = $$SessionExercisesTableTableManager(
-      $_db,
-      $_db.sessionExercises,
-    ).filter((f) => f.exerciseId.id.sqlEquals($_itemColumn<int>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(
-      _sessionExercisesRefsTable($_db),
-    );
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
-  }
 }
 
 class $$ExercisesTableFilterComposer
@@ -3622,31 +3759,6 @@ class $$ExercisesTableFilterComposer
           }) => $$PlanExercisesTableFilterComposer(
             $db: $db,
             $table: $db.planExercises,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
-  Expression<bool> sessionExercisesRefs(
-    Expression<bool> Function($$SessionExercisesTableFilterComposer f) f,
-  ) {
-    final $$SessionExercisesTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.sessionExercises,
-      getReferencedColumn: (t) => t.exerciseId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$SessionExercisesTableFilterComposer(
-            $db: $db,
-            $table: $db.sessionExercises,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -3770,31 +3882,6 @@ class $$ExercisesTableAnnotationComposer
     );
     return f(composer);
   }
-
-  Expression<T> sessionExercisesRefs<T extends Object>(
-    Expression<T> Function($$SessionExercisesTableAnnotationComposer a) f,
-  ) {
-    final $$SessionExercisesTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.sessionExercises,
-      getReferencedColumn: (t) => t.exerciseId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$SessionExercisesTableAnnotationComposer(
-            $db: $db,
-            $table: $db.sessionExercises,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
 }
 
 class $$ExercisesTableTableManager
@@ -3810,10 +3897,7 @@ class $$ExercisesTableTableManager
           $$ExercisesTableUpdateCompanionBuilder,
           (Exercise, $$ExercisesTableReferences),
           Exercise,
-          PrefetchHooks Function({
-            bool planExercisesRefs,
-            bool sessionExercisesRefs,
-          })
+          PrefetchHooks Function({bool planExercisesRefs})
         > {
   $$ExercisesTableTableManager(_$AppDatabase db, $ExercisesTable table)
     : super(
@@ -3874,63 +3958,38 @@ class $$ExercisesTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback:
-              ({planExercisesRefs = false, sessionExercisesRefs = false}) {
-                return PrefetchHooks(
-                  db: db,
-                  explicitlyWatchedTables: [
-                    if (planExercisesRefs) db.planExercises,
-                    if (sessionExercisesRefs) db.sessionExercises,
-                  ],
-                  addJoins: null,
-                  getPrefetchedDataCallback: (items) async {
-                    return [
-                      if (planExercisesRefs)
-                        await $_getPrefetchedData<
-                          Exercise,
-                          $ExercisesTable,
-                          PlanExercise
-                        >(
-                          currentTable: table,
-                          referencedTable: $$ExercisesTableReferences
-                              ._planExercisesRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$ExercisesTableReferences(
-                                db,
-                                table,
-                                p0,
-                              ).planExercisesRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.exerciseId == item.id,
-                              ),
-                          typedResults: items,
-                        ),
-                      if (sessionExercisesRefs)
-                        await $_getPrefetchedData<
-                          Exercise,
-                          $ExercisesTable,
-                          SessionExercise
-                        >(
-                          currentTable: table,
-                          referencedTable: $$ExercisesTableReferences
-                              ._sessionExercisesRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$ExercisesTableReferences(
-                                db,
-                                table,
-                                p0,
-                              ).sessionExercisesRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.exerciseId == item.id,
-                              ),
-                          typedResults: items,
-                        ),
-                    ];
-                  },
-                );
+          prefetchHooksCallback: ({planExercisesRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (planExercisesRefs) db.planExercises,
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (planExercisesRefs)
+                    await $_getPrefetchedData<
+                      Exercise,
+                      $ExercisesTable,
+                      PlanExercise
+                    >(
+                      currentTable: table,
+                      referencedTable: $$ExercisesTableReferences
+                          ._planExercisesRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$ExercisesTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).planExercisesRefs,
+                      referencedItemsForCurrentItem: (item, referencedItems) =>
+                          referencedItems.where((e) => e.exerciseId == item.id),
+                      typedResults: items,
+                    ),
+                ];
               },
+            );
+          },
         ),
       );
 }
@@ -3947,10 +4006,7 @@ typedef $$ExercisesTableProcessedTableManager =
       $$ExercisesTableUpdateCompanionBuilder,
       (Exercise, $$ExercisesTableReferences),
       Exercise,
-      PrefetchHooks Function({
-        bool planExercisesRefs,
-        bool sessionExercisesRefs,
-      })
+      PrefetchHooks Function({bool planExercisesRefs})
     >;
 typedef $$PlansTableCreateCompanionBuilder = PlansCompanion Function({
   Value<int> id,
@@ -5706,6 +5762,7 @@ typedef $$SessionExercisesTableCreateCompanionBuilder =
       Value<int?> restSeconds,
       Value<double?> targetWeightKg,
       Value<String> notes,
+      Value<int?> replacesExerciseId,
     });
 typedef $$SessionExercisesTableUpdateCompanionBuilder =
     SessionExercisesCompanion Function({
@@ -5719,6 +5776,7 @@ typedef $$SessionExercisesTableUpdateCompanionBuilder =
       Value<int?> restSeconds,
       Value<double?> targetWeightKg,
       Value<String> notes,
+      Value<int?> replacesExerciseId,
     });
 
 final class $$SessionExercisesTableReferences
@@ -5759,6 +5817,24 @@ final class $$SessionExercisesTableReferences
       $_db.exercises,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_exerciseIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $ExercisesTable _replacesExerciseIdTable(_$AppDatabase db) => db
+      .exercises
+      .createAlias('session_exercises__replaces_exercise_id__exercises__id');
+
+  $$ExercisesTableProcessedTableManager? get replacesExerciseId {
+    final $_column = $_itemColumn<int>('replaces_exercise_id');
+    if ($_column == null) return null;
+    final manager = $$ExercisesTableTableManager(
+      $_db,
+      $_db.exercises,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_replacesExerciseIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
@@ -5861,6 +5937,29 @@ class $$SessionExercisesTableFilterComposer
     final $$ExercisesTableFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.exerciseId,
+      referencedTable: $db.exercises,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExercisesTableFilterComposer(
+            $db: $db,
+            $table: $db.exercises,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ExercisesTableFilterComposer get replacesExerciseId {
+    final $$ExercisesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.replacesExerciseId,
       referencedTable: $db.exercises,
       getReferencedColumn: (t) => t.id,
       builder:
@@ -6000,6 +6099,29 @@ class $$SessionExercisesTableOrderingComposer
     );
     return composer;
   }
+
+  $$ExercisesTableOrderingComposer get replacesExerciseId {
+    final $$ExercisesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.replacesExerciseId,
+      referencedTable: $db.exercises,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExercisesTableOrderingComposer(
+            $db: $db,
+            $table: $db.exercises,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$SessionExercisesTableAnnotationComposer
@@ -6091,6 +6213,29 @@ class $$SessionExercisesTableAnnotationComposer
     return composer;
   }
 
+  $$ExercisesTableAnnotationComposer get replacesExerciseId {
+    final $$ExercisesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.replacesExerciseId,
+      referencedTable: $db.exercises,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExercisesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.exercises,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
   Expression<T> setLogsRefs<T extends Object>(
     Expression<T> Function($$SetLogsTableAnnotationComposer a) f,
   ) {
@@ -6133,6 +6278,7 @@ class $$SessionExercisesTableTableManager
           PrefetchHooks Function({
             bool sessionId,
             bool exerciseId,
+            bool replacesExerciseId,
             bool setLogsRefs,
           })
         > {
@@ -6161,6 +6307,7 @@ class $$SessionExercisesTableTableManager
                 Value<int?> restSeconds = const Value.absent(),
                 Value<double?> targetWeightKg = const Value.absent(),
                 Value<String> notes = const Value.absent(),
+                Value<int?> replacesExerciseId = const Value.absent(),
               }) => SessionExercisesCompanion(
                 id: id,
                 sessionId: sessionId,
@@ -6172,6 +6319,7 @@ class $$SessionExercisesTableTableManager
                 restSeconds: restSeconds,
                 targetWeightKg: targetWeightKg,
                 notes: notes,
+                replacesExerciseId: replacesExerciseId,
               ),
           createCompanionCallback:
               ({
@@ -6185,6 +6333,7 @@ class $$SessionExercisesTableTableManager
                 Value<int?> restSeconds = const Value.absent(),
                 Value<double?> targetWeightKg = const Value.absent(),
                 Value<String> notes = const Value.absent(),
+                Value<int?> replacesExerciseId = const Value.absent(),
               }) => SessionExercisesCompanion.insert(
                 id: id,
                 sessionId: sessionId,
@@ -6196,6 +6345,7 @@ class $$SessionExercisesTableTableManager
                 restSeconds: restSeconds,
                 targetWeightKg: targetWeightKg,
                 notes: notes,
+                replacesExerciseId: replacesExerciseId,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -6206,7 +6356,12 @@ class $$SessionExercisesTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({sessionId = false, exerciseId = false, setLogsRefs = false}) {
+              ({
+                sessionId = false,
+                exerciseId = false,
+                replacesExerciseId = false,
+                setLogsRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [if (setLogsRefs) db.setLogs],
@@ -6245,6 +6400,17 @@ class $$SessionExercisesTableTableManager
                                 ._exerciseIdTable(db),
                             referencedColumn: $$SessionExercisesTableReferences
                                 ._exerciseIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (replacesExerciseId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.replacesExerciseId,
+                            referencedTable: $$SessionExercisesTableReferences
+                                ._replacesExerciseIdTable(db),
+                            referencedColumn: $$SessionExercisesTableReferences
+                                ._replacesExerciseIdTable(db)
                                 .id,
                           ) as T;
                         }
@@ -6297,6 +6463,7 @@ typedef $$SessionExercisesTableProcessedTableManager =
       PrefetchHooks Function({
         bool sessionId,
         bool exerciseId,
+        bool replacesExerciseId,
         bool setLogsRefs,
       })
     >;
@@ -6308,6 +6475,8 @@ typedef $$SetLogsTableCreateCompanionBuilder = SetLogsCompanion Function({
   Value<double?> weightKg,
   Value<int?> durationSeconds,
   required DateTime completedAt,
+  Value<double?> rpe,
+  Value<String?> note,
 });
 typedef $$SetLogsTableUpdateCompanionBuilder = SetLogsCompanion Function({
   Value<int> id,
@@ -6317,6 +6486,8 @@ typedef $$SetLogsTableUpdateCompanionBuilder = SetLogsCompanion Function({
   Value<double?> weightKg,
   Value<int?> durationSeconds,
   Value<DateTime> completedAt,
+  Value<double?> rpe,
+  Value<String?> note,
 });
 
 final class $$SetLogsTableReferences
@@ -6378,6 +6549,16 @@ class $$SetLogsTableFilterComposer
 
   ColumnFilters<DateTime> get completedAt => $composableBuilder(
     column: $table.completedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get rpe => $composableBuilder(
+    column: $table.rpe,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6444,6 +6625,16 @@ class $$SetLogsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<double> get rpe => $composableBuilder(
+    column: $table.rpe,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$SessionExercisesTableOrderingComposer get sessionExerciseId {
     final $$SessionExercisesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -6498,6 +6689,12 @@ class $$SetLogsTableAnnotationComposer
     column: $table.completedAt,
     builder: (column) => column,
   );
+
+  GeneratedColumn<double> get rpe =>
+      $composableBuilder(column: $table.rpe, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
 
   $$SessionExercisesTableAnnotationComposer get sessionExerciseId {
     final $$SessionExercisesTableAnnotationComposer composer = $composerBuilder(
@@ -6558,6 +6755,8 @@ class $$SetLogsTableTableManager
                 Value<double?> weightKg = const Value.absent(),
                 Value<int?> durationSeconds = const Value.absent(),
                 Value<DateTime> completedAt = const Value.absent(),
+                Value<double?> rpe = const Value.absent(),
+                Value<String?> note = const Value.absent(),
               }) => SetLogsCompanion(
                 id: id,
                 sessionExerciseId: sessionExerciseId,
@@ -6566,6 +6765,8 @@ class $$SetLogsTableTableManager
                 weightKg: weightKg,
                 durationSeconds: durationSeconds,
                 completedAt: completedAt,
+                rpe: rpe,
+                note: note,
               ),
           createCompanionCallback:
               ({
@@ -6576,6 +6777,8 @@ class $$SetLogsTableTableManager
                 Value<double?> weightKg = const Value.absent(),
                 Value<int?> durationSeconds = const Value.absent(),
                 required DateTime completedAt,
+                Value<double?> rpe = const Value.absent(),
+                Value<String?> note = const Value.absent(),
               }) => SetLogsCompanion.insert(
                 id: id,
                 sessionExerciseId: sessionExerciseId,
@@ -6584,6 +6787,8 @@ class $$SetLogsTableTableManager
                 weightKg: weightKg,
                 durationSeconds: durationSeconds,
                 completedAt: completedAt,
+                rpe: rpe,
+                note: note,
               ),
           withReferenceMapper: (p0) => p0
               .map(

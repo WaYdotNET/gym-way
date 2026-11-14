@@ -1,6 +1,11 @@
+import 'package:flutter/foundation.dart';
+
 /// Where the user was in the open workout. It lives above every screen, so a
 /// reopened workout shows the same exercise.
-class WorkoutPlace {
+///
+/// It notifies its listeners only when a swap moves the place to another
+/// row, because the focus view must then jump to that row.
+class WorkoutPlace extends ChangeNotifier {
   int? _sessionId;
 
   /// The session exercise of the focus view in the cards layout; `null`
@@ -27,5 +32,17 @@ class WorkoutPlace {
     focusedId = sessionExerciseId;
     expandedId = sessionExerciseId;
     expansionChosen = true;
+  }
+
+  /// Moves the place from the row [from] to the row [to] in the layout that
+  /// shows [from]. Nothing changes when no layout shows [from].
+  void moveTo({required int from, required int to}) {
+    if (from == to) return;
+    final focused = focusedId == from;
+    final expanded = expandedId == from;
+    if (!focused && !expanded) return;
+    if (focused) focusedId = to;
+    if (expanded) expandedId = to;
+    notifyListeners();
   }
 }

@@ -45,6 +45,12 @@ class _ActiveSessionScreenState extends State<ActiveSessionScreen> {
   late final Stream<WorkoutSession?> _session;
   late final Stream<List<SessionExerciseWithSets>> _exercises;
 
+  /// Grows at every swap, so the focus view starts again at the new row.
+  int _swapCount = 0;
+
+  /// The row that a swap focused, until the session stream lists it.
+  int? _awaitedFocusId;
+
   @override
   void initState() {
     super.initState();
@@ -52,7 +58,9 @@ class _ActiveSessionScreenState extends State<ActiveSessionScreen> {
     _effects = scope.effects;
     _settings = scope.settings;
     _restTimer = scope.restTimer;
-    _place = scope.workoutPlace..openSession(widget.sessionId);
+    _place = scope.workoutPlace
+      ..openSession(widget.sessionId)
+      ..addListener(_onPlaceMoved);
     _session = scope.sessions.watchSession(widget.sessionId);
     _exercises = scope.sessions.watchSessionExercises(widget.sessionId);
     _showRestingExercise();
@@ -66,8 +74,19 @@ class _ActiveSessionScreenState extends State<ActiveSessionScreen> {
     _place.show(rest.sessionExerciseId);
   }
 
+  /// A swap moved the place to another row, or changed the exercise of the
+  /// shown row.
+  void _onPlaceMoved() {
+    if (!mounted) return;
+    setState(() {
+      _swapCount++;
+      _awaitedFocusId = _place.focusedId;
+    });
+  }
+
   @override
   void dispose() {
+    _place.removeListener(_onPlaceMoved);
     _effects.keepScreenOn(false);
     super.dispose();
   }
@@ -195,6 +214,9 @@ class _ActiveSessionScreenState extends State<ActiveSessionScreen> {
     }
     final focusIndex = _focusIndex(exercises);
     if (focusIndex == null) {
+      if (_awaitsFocusedRow) {
+        return const Center(child: CircularProgressIndicator());
+      }
       return SessionExerciseGrid(
         exercises: exercises,
         onOpen: (index) => _focus(exercises[index]),
@@ -202,6 +224,9 @@ class _ActiveSessionScreenState extends State<ActiveSessionScreen> {
       );
     }
     return ExerciseFocusView(
+      // A swap can keep the row id and change the exercise, so the key
+      // holds every row and exercise: the pages then load their data again.
+      key: ValueKey((_swapCount, _rowsSignature(exercises))),
       exercises: exercises,
       initialIndex: focusIndex,
       onPageChanged: (index) => _focus(exercises[index]),
@@ -225,6 +250,13 @@ class _ActiveSessionScreenState extends State<ActiveSessionScreen> {
       ),
     );
   }
+
+  /// A swap focused a row that the session stream does not list yet.
+  bool get _awaitsFocusedRow =>
+      _awaitedFocusId != null && _awaitedFocusId == _place.focusedId;
+
+  static int _rowsSignature(List<SessionExerciseWithSets> exercises) =>
+      Object.hashAll(exercises.map((e) => (e.target.id, e.target.exerciseId)));
 
   /// The index of the focused exercise, or `null` to show the grid.
   int? _focusIndex(List<SessionExerciseWithSets> exercises) {
@@ -254,6 +286,9 @@ class _ActiveSessionScreenState extends State<ActiveSessionScreen> {
   /// the rest timer bar instead.
   Widget _panel(BuildContext context, SessionExerciseWithSets exercise) {
     return SetPanel(
+      // A swap keeps the row id, so the key also holds the exercise: the
+      // suggestion then loads for the new exercise.
+      key: ValueKey((exercise.target.id, exercise.target.exerciseId)),
       exercise: exercise,
       rest: _restTime(context, exercise),
       onLogged: _onSetLogged,

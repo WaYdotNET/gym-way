@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gym_way/data/app_settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -112,5 +113,76 @@ void main() {
     final settings = await AppSettings.load(prefs);
 
     expect(settings.weightStep.value, 2.5);
+  });
+
+  test('the automatic backup is off when nothing is stored', () async {
+    final settings = await AppSettings.load(prefs);
+
+    expect(settings.autoBackup.value, isFalse);
+    expect(settings.lastBackupAt.value, isNull);
+  });
+
+  test('a turned on automatic backup is kept after a new load', () async {
+    final settings = await AppSettings.load(prefs);
+
+    await settings.setAutoBackup(true);
+    final reloaded = await AppSettings.load(prefs);
+
+    expect(reloaded.autoBackup.value, isTrue);
+  });
+
+  test('the last backup time is kept after a new load', () async {
+    final settings = await AppSettings.load(prefs);
+
+    await settings.setLastBackupAt(DateTime(2026, 11, 14, 18, 30));
+    final reloaded = await AppSettings.load(prefs);
+
+    expect(reloaded.lastBackupAt.value, DateTime(2026, 11, 14, 18, 30));
+  });
+
+  test('the reminders are off on Monday, Wednesday and Friday at 18:00 '
+      'when nothing is stored', () async {
+    final settings = await AppSettings.load(prefs);
+
+    expect(settings.reminders.value, isFalse);
+    expect(settings.reminderDays.value, {1, 3, 5});
+    expect(settings.reminderTime.value, const TimeOfDay(hour: 18, minute: 0));
+  });
+
+  test('turned on reminders are kept after a new load', () async {
+    final settings = await AppSettings.load(prefs);
+
+    await settings.setReminders(true);
+    final reloaded = await AppSettings.load(prefs);
+
+    expect(reloaded.reminders.value, isTrue);
+  });
+
+  test('chosen reminder days are kept after a new load', () async {
+    final settings = await AppSettings.load(prefs);
+
+    await settings.setReminderDays({2, 4, 6, 7});
+    final reloaded = await AppSettings.load(prefs);
+
+    expect(reloaded.reminderDays.value, {2, 4, 6, 7});
+  });
+
+  test('a reminder day outside Monday to Sunday is dropped', () async {
+    final settings = await AppSettings.load(prefs);
+
+    await settings.setReminderDays({0, 2, 8});
+    final reloaded = await AppSettings.load(prefs);
+
+    expect(settings.reminderDays.value, {2});
+    expect(reloaded.reminderDays.value, {2});
+  });
+
+  test('a chosen reminder time is kept after a new load', () async {
+    final settings = await AppSettings.load(prefs);
+
+    await settings.setReminderTime(const TimeOfDay(hour: 7, minute: 45));
+    final reloaded = await AppSettings.load(prefs);
+
+    expect(reloaded.reminderTime.value, const TimeOfDay(hour: 7, minute: 45));
   });
 }

@@ -1129,4 +1129,158 @@ void main() {
     expect(find.text('Modifica'), findsOneWidget);
     await unmount(tester);
   });
+
+  group('Macchina occupata?', () {
+    /// Taps `Inizia` in the card of [day] with the [layout] of the workout.
+    Future<void> startDay(
+      WidgetTester tester,
+      String day,
+      WorkoutLayout layout,
+    ) async {
+      await tester.runAsync(() => settings.setWorkoutLayout(layout));
+      await tester.pumpWidget(buildApp());
+      await settle(tester);
+      final title = find.textContaining(day);
+      await tester.scrollUntilVisible(title, 100);
+      final card = find.ancestor(of: title, matching: find.byType(Card));
+      await tester.tap(
+        find.descendant(of: card, matching: find.text('Inizia')),
+      );
+      await settle(tester);
+    }
+
+    /// The seed has no catalog, so the test adds the first curated swap
+    /// of Leg Press.
+    Future<void> addHackSquat(WidgetTester tester) async {
+      await tester.runAsync(
+        () => db.customStatement(
+          "INSERT INTO exercises (name, catalog_id, primary_muscle, equipment) "
+          "VALUES ('Hack Squat', 'Hack_Squat', 'quadriceps', 'machine')",
+        ),
+      );
+    }
+
+    /// Opens the focus page of Leg Press in Giorno 3.
+    Future<void> focusLegPress(WidgetTester tester) async {
+      await addHackSquat(tester);
+      await startDay(tester, 'Giorno 3', WorkoutLayout.cards);
+      await tester.tap(find.text('Leg Press').first);
+      await settle(tester);
+    }
+
+    Finder onFocusPage(String exercise, Finder finder) => find.descendant(
+      of: find.widgetWithText(ExerciseFocusPage, exercise),
+      matching: finder,
+    );
+
+    Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
+      await tester.tap(finder);
+      await settle(tester);
+    }
+
+    testWidgets('the focus header offers the swap before the first set', (
+      tester,
+    ) async {
+      await startGiorno1(tester, WorkoutLayout.cards);
+
+      await tapAndSettle(tester, find.text('Chest press').first);
+
+      expect(
+        onFocusPage('Chest press', find.text('Macchina occupata?')),
+        findsOneWidget,
+      );
+      await unmount(tester);
+    });
+
+    testWidgets('the focus header hides the swap after the first set', (
+      tester,
+    ) async {
+      await startGiorno1(tester, WorkoutLayout.cards);
+      await tapAndSettle(tester, find.text('Chest press').first);
+
+      await tapDone(tester);
+
+      expect(
+        onFocusPage('Chest press', find.text('Macchina occupata?')),
+        findsNothing,
+      );
+      await unmount(tester);
+    });
+
+    testWidgets('the focus header hides the swap for a body only exercise', (
+      tester,
+    ) async {
+      await startDay(tester, 'Giorno 2', WorkoutLayout.cards);
+      await scrollToExercise(tester, 'Leg raises');
+
+      await tapAndSettle(tester, find.text('Leg raises').first);
+
+      expect(
+        onFocusPage('Leg raises', find.text('Macchina occupata?')),
+        findsNothing,
+      );
+      await unmount(tester);
+    });
+
+    testWidgets('a swap shows the substitute in place of Leg Press', (
+      tester,
+    ) async {
+      await focusLegPress(tester);
+      await tapAndSettle(tester, find.text('Macchina occupata?'));
+
+      await tapAndSettle(tester, find.text('Hack Squat'));
+
+      expect(
+        onFocusPage('Hack Squat', find.text('Al posto di Leg Press')),
+        findsOneWidget,
+      );
+      expect(find.text('Sostituito con Hack Squat'), findsOneWidget);
+
+      // The banner sits at the top and goes away on its own.
+      await tester.pump(const Duration(seconds: 6));
+      await settle(tester);
+      expect(find.text('Sostituito con Hack Squat'), findsNothing);
+      await unmount(tester);
+    });
+
+    testWidgets('Annulla after a swap brings Leg Press back', (tester) async {
+      await focusLegPress(tester);
+      await tapAndSettle(tester, find.text('Macchina occupata?'));
+      await tapAndSettle(tester, find.text('Hack Squat'));
+
+      await tapAndSettle(
+        tester,
+        find.descendant(
+          of: find.byType(MaterialBanner),
+          matching: find.text('Annulla'),
+        ),
+      );
+
+      expect(find.widgetWithText(ExerciseFocusPage, 'Leg Press'), findsOne);
+      expect(find.text('Al posto di Leg Press'), findsNothing);
+      await unmount(tester);
+    });
+
+    testWidgets('Fallo più tardi shows the next exercise', (tester) async {
+      await focusLegPress(tester);
+      await tapAndSettle(tester, find.text('Macchina occupata?'));
+
+      await tapAndSettle(tester, find.text('Fallo più tardi'));
+
+      expect(find.widgetWithText(ExerciseFocusPage, 'Leg Extension'), findsOne);
+      expect(find.text('Leg Press spostato in fondo'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 6));
+      await unmount(tester);
+    });
+
+    testWidgets('a long press on a grid card offers the swap', (tester) async {
+      await startGiorno1(tester, WorkoutLayout.cards);
+
+      await tester.longPress(find.text('Chest press').first);
+      await settle(tester);
+
+      expect(find.text('Sostituisci esercizio'), findsOneWidget);
+      await unmount(tester);
+    });
+  });
 }

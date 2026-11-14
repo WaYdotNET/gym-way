@@ -961,5 +961,293 @@
         "type": "int"
       }
     }
+  },
+  "setDetailsAction": "RPE e nota",
+  "@setDetailsAction": {
+    "description": "Action of a logged set and title of the sheet that edits its RPE and note."
+  },
+  "workoutSetDetailsAction": "RPE/nota",
+  "@workoutSetDetailsAction": {
+    "description": "Short action of the 'Serie registrata' snack bar: it opens the RPE and note sheet of the set."
+  },
+  "setRpeLabel": "RPE",
+  "setRpeNone": "Nessuno",
+  "setRpeHelp": "10 = nessuna ripetizione in più possibile, 8 = ancora 2",
+  "setNoteLabel": "Nota",
+  "setNoteHint": "es. sedile 4",
+  "setDetailsSave": "Salva",
+  "setRpeValue": "RPE {rpe}",
+  "@setRpeValue": {
+    "description": "The effort of a logged set, after weight and reps. rpe is a decimal with a comma, for example 8,5.",
+    "placeholders": {
+      "rpe": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryDuration": "Durata {duration}",
+  "@summaryDuration": {
+    "description": "Workout summary card: time from start to end, for example `48 min` or `1 h 05 min`.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryWorkSets": "Serie {count}",
+  "@summaryWorkSets": {
+    "description": "Workout summary card: number of logged sets.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "summaryVolume": "Volume {volume}",
+  "@summaryVolume": {
+    "description": "Workout summary card: sum of weight × reps, for example `4.320 kg`.",
+    "placeholders": {
+      "volume": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryExercises": "Esercizi {done} di {total}",
+  "@summaryExercises": {
+    "description": "Workout summary card: exercises with at least one set, out of the exercises of the workout.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "summaryRecordMaxWeight": "Nuovo record: {exercise} {weight}",
+  "@summaryRecordMaxWeight": {
+    "description": "Workout summary card: the heaviest weight ever of an exercise, for example `Nuovo record: Chest press 35 kg`.",
+    "placeholders": {
+      "exercise": {
+        "type": "String"
+      },
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryRecordOneRepMax": "Nuovo massimale stimato: {exercise} {weight}",
+  "@summaryRecordOneRepMax": {
+    "description": "Workout summary card: the best estimated 1RM ever of an exercise, rounded to 0,5 kg.",
+    "placeholders": {
+      "exercise": {
+        "type": "String"
+      },
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryRecordVolume": "Nuovo volume massimo: {exercise} {volume}",
+  "@summaryRecordVolume": {
+    "description": "Workout summary card: the highest volume ever of an exercise in one workout.",
+    "placeholders": {
+      "exercise": {
+        "type": "String"
+      },
+      "volume": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryNoRecords": "Nessun record oggi",
+  "@summaryNoRecords": {
+    "description": "Workout summary card: the workout beats no earlier best."
+  },
+  "historyCalendarPreviousMonth": "Mese precedente",
+  "@historyCalendarPreviousMonth": {
+    "description": "Tooltip of the arrow that shows the previous month in the consistency calendar of the Storico screen."
+  },
+  "historyCalendarNextMonth": "Mese successivo",
+  "@historyCalendarNextMonth": {
+    "description": "Tooltip of the arrow that shows the next month in the consistency calendar. It is disabled on the current month."
+  },
+  "historyCalendarDay": "{date}: {count, plural, =0{nessun allenamento} =1{1 allenamento} other{{count} allenamenti}}",
+  "@historyCalendarDay": {
+    "description": "Screen reader label of one day of the consistency calendar. date is the weekday, day and month, e.g. `Lunedì 10 novembre`.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyStreakWeeks": "Settimane di fila: {count}",
+  "@historyStreakWeeks": {
+    "description": "Consecutive weeks, up to the current week, with at least the weekly target of workouts.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyStreakThisWeek": "Questa settimana: {done} di {target}",
+  "@historyStreakThisWeek": {
+    "description": "Workouts done in the current week, out of the weekly target, e.g. `Questa settimana: 1 di 3`.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutMachineBusy": "Macchina occupata?",
+  "@workoutMachineBusy": {
+    "description": "Button in the exercise header. It opens the alternatives of a busy machine."
+  },
+  "workoutReplaceExercise": "Sostituisci esercizio",
+  "@workoutReplaceExercise": {
+    "description": "Action of the long-press sheet of a workout exercise. It opens the alternatives."
+  },
+  "workoutAlternativesTitle": "Alternative a {name}",
+  "@workoutAlternativesTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutDoLater": "Fallo più tardi",
+  "workoutDoLaterHint": "Sposta l'esercizio in fondo all'allenamento",
+  "workoutLastChoice": "Ultima scelta",
+  "workoutPickFromCatalog": "Scegli dal catalogo",
+  "workoutNoAlternatives": "Nessuna alternativa suggerita",
+  "workoutReplacedWith": "Sostituito con {name}",
+  "@workoutReplacedWith": {
+    "description": "Snack bar after a swap, with the action to undo it.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutMovedToEnd": "{name} spostato in fondo",
+  "@workoutMovedToEnd": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutReplaces": "Al posto di {name}",
+  "@workoutReplaces": {
+    "description": "Line in the header of an exercise that stands in for a planned exercise in this session.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsReminders": "Promemoria",
+  "@settingsReminders": {
+    "description": "Title of the settings section of the weekly workout reminders."
+  },
+  "reminderSwitch": "Promemoria allenamento",
+  "@reminderSwitch": {
+    "description": "Switch that turns the weekly workout reminders on and off."
+  },
+  "reminderSwitchDesc": "Una notifica nei giorni e all'ora scelti",
+  "@reminderSwitchDesc": {
+    "description": "Subtitle of the workout reminder switch."
+  },
+  "reminderTime": "Ora",
+  "@reminderTime": {
+    "description": "Settings row that opens the time picker of the workout reminders."
+  },
+  "reminderPermissionDenied": "Consenti le notifiche di GymWay per ricevere i promemoria.",
+  "@reminderPermissionDenied": {
+    "description": "SnackBar when the user refuses the notification permission while turning on the reminders."
+  },
+  "reminderScheduleFailed": "Promemoria non programmati: {error}",
+  "@reminderScheduleFailed": {
+    "description": "SnackBar when the reminder notifications cannot be scheduled.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderChannel": "Promemoria allenamento",
+  "@reminderChannel": {
+    "description": "Name of the Android notification channel of the workout reminders, shown in the system settings."
+  },
+  "reminderTitle": "È ora di allenarti",
+  "@reminderTitle": {
+    "description": "Title of the weekly workout reminder notification."
+  },
+  "reminderBody": "Oggi: {day}",
+  "@reminderBody": {
+    "description": "Body of the workout reminder notification. day is the next day of the active plan, e.g. `Giorno 2 — Schiena, Bicipiti, Addominali`.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderBodyNoPlan": "Scegli una scheda e inizia l'allenamento.",
+  "@reminderBodyNoPlan": {
+    "description": "Body of the workout reminder notification when no plan is active."
+  },
+  "autoBackup": "Backup automatico",
+  "@autoBackup": {
+    "description": "Switch that turns the weekly automatic backup on and off."
+  },
+  "autoBackupDesc": "Ogni 7 giorni in {folder}. Restano gli ultimi 5 file, anche se disinstalli l'app.",
+  "@autoBackupDesc": {
+    "description": "Subtitle of the automatic backup switch. folder is the shared storage folder, e.g. `Download/GymWay`.",
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "autoBackupNow": "Fai backup ora",
+  "@autoBackupNow": {
+    "description": "Settings row that writes a backup to the shared storage folder at once."
+  },
+  "autoBackupLast": "Ultimo backup: {date}",
+  "@autoBackupLast": {
+    "description": "Subtitle of the backup-now row. date is the day and time of the last backup, e.g. `14/11/2026 18:30`.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "autoBackupNever": "Ultimo backup: mai",
+  "@autoBackupNever": {
+    "description": "Subtitle of the backup-now row before the first backup."
+  },
+  "autoBackupSaved": "Backup salvato in {folder}",
+  "@autoBackupSaved": {
+    "description": "SnackBar after a backup to the shared storage folder.",
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "autoBackupFailed": "Backup automatico non riuscito: {error}",
+  "@autoBackupFailed": {
+    "description": "SnackBar when the backup to the shared storage folder fails.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
   }
 }

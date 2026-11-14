@@ -331,6 +331,46 @@ void main() {
     ]);
   });
 
+  group('set RPE and note', () {
+    test('updateSet stores the RPE and the note of a set', () async {
+      final id = await startDayOne();
+      await logSets(id, [_set30x10]);
+      final set = (await chestPressSets(id)).single;
+
+      await sessions.updateSet(
+        set.copyWith(rpe: const Value(8.5), note: const Value('sedile 4')),
+      );
+
+      final stored = await sessions.getSet(set.id);
+      expect((stored.rpe, stored.note), (8.5, 'sedile 4'));
+    });
+
+    test('updateSet clears the RPE and the note of a set', () async {
+      final id = await startDayOne();
+      await logSets(id, [_set30x10]);
+      final set = (await chestPressSets(id)).single;
+      await sessions.updateSet(
+        set.copyWith(rpe: const Value(8.5), note: const Value('sedile 4')),
+      );
+
+      await sessions.updateSet(
+        set.copyWith(rpe: const Value(null), note: const Value(null)),
+      );
+
+      final stored = await sessions.getSet(set.id);
+      expect((stored.rpe, stored.note), (null, null));
+    });
+
+    test('a logged set has no RPE and no note', () async {
+      final id = await startDayOne();
+      await logSets(id, [_set30x10]);
+
+      final set = (await chestPressSets(id)).single;
+
+      expect((set.rpe, set.note), (null, null));
+    });
+  });
+
   test('shifting the date keeps the time of day and the gaps', () async {
     final id = await finishedSession([_set30x10, _set32x8]);
 

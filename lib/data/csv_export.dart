@@ -29,6 +29,8 @@ class CsvExporter {
     'peso_kg',
     'ripetizioni',
     'durata_min',
+    'rpe',
+    'nota',
   ];
 
   /// One row per logged set of finished sessions, by date then set.
@@ -79,6 +81,8 @@ class CsvExporter {
       _decimal(set.weightKg),
       set.reps?.toString() ?? '',
       duration == null ? '' : _decimal(duration / 60),
+      _decimal(set.rpe),
+      set.note ?? '',
     ];
   }
 

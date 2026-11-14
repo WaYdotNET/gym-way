@@ -1,0 +1,35 @@
+{
+  "overrides": {
+    "Cable_Hip_Adduction": {"muscle": "adductors"}
+  },
+  "alternatives": {
+    "Leverage_Chest_Press": ["Machine_Bench_Press", "Cable_Chest_Press", "Pushups"],
+    "Machine_Bench_Press": ["Leverage_Chest_Press", "Cable_Chest_Press", "Dumbbell_Bench_Press"],
+    "Leverage_Shoulder_Press": ["Seated_Dumbbell_Press", "Machine_Shoulder_Military_Press", "Smith_Machine_Overhead_Shoulder_Press"],
+    "Dumbbell_Bench_Press": ["Machine_Bench_Press", "Smith_Machine_Bench_Press", "Pushups"],
+    "Triceps_Pushdown_-_Rope_Attachment": ["Machine_Triceps_Extension", "Bench_Dips", "Seated_Triceps_Press"],
+    "Butterfly": ["Dumbbell_Flyes", "Cable_Crossover", "Cable_Iron_Cross"],
+    "Cable_Crossover": ["Butterfly", "Dumbbell_Flyes", "Cable_Iron_Cross"],
+    "Lying_Triceps_Press": ["Seated_Triceps_Press", "Cable_Rope_Overhead_Triceps_Extension", "Machine_Triceps_Extension"],
+    "Dumbbell_Shoulder_Press": ["Machine_Shoulder_Military_Press", "Smith_Machine_Overhead_Shoulder_Press", "Cable_Shoulder_Press"],
+    "Front_Dumbbell_Raise": ["Front_Cable_Raise", "Front_Incline_Dumbbell_Raise", "Front_Two-Dumbbell_Raise"],
+    "Cable_Seated_Lateral_Raise": ["Side_Lateral_Raise", "Seated_Side_Lateral_Raise", "One-Arm_Side_Laterals"],
+    "Wide-Grip_Lat_Pulldown": ["Close-Grip_Front_Lat_Pulldown", "One_Arm_Lat_Pulldown", "Pullups"],
+    "Close-Grip_Front_Lat_Pulldown": ["Wide-Grip_Lat_Pulldown", "One_Arm_Lat_Pulldown", "Chin-Up"],
+    "Underhand_Cable_Pulldowns": ["Close-Grip_Front_Lat_Pulldown", "One_Arm_Lat_Pulldown", "Chin-Up"],
+    "Dumbbell_Bicep_Curl": ["Barbell_Curl", "Standing_Biceps_Cable_Curl", "Cable_Preacher_Curl"],
+    "Seated_Cable_Rows": ["One-Arm_Dumbbell_Row", "Leverage_High_Row", "Bent_Over_Two-Dumbbell_Row"],
+    "EZ-Bar_Curl": ["Barbell_Curl", "Standing_Biceps_Cable_Curl", "Incline_Dumbbell_Curl"],
+    "Ab_Crunch_Machine": ["Cable_Crunch", "Decline_Crunch", "Reverse_Crunch"],
+    "Flat_Bench_Lying_Leg_Raise": ["Reverse_Crunch", "Cable_Reverse_Crunch"],
+    "Barbell_Squat": ["Smith_Machine_Squat", "Hack_Squat", "Dumbbell_Squat"],
+    "Leg_Press": ["Hack_Squat", "Smith_Machine_Squat", "Dumbbell_Squat"],
+    "Hack_Squat": ["Leg_Press", "Smith_Machine_Squat", "Dumbbell_Squat"],
+    "Leg_Extensions": ["Split_Squat_with_Dumbbells", "Dumbbell_Lunges", "Hack_Squat"],
+    "Thigh_Adductor": ["Cable_Hip_Adduction"],
+    "Seated_Leg_Curl": ["Lying_Leg_Curls", "Standing_Leg_Curl", "Stiff-Legged_Dumbbell_Deadlift"],
+    "Lying_Leg_Curls": ["Seated_Leg_Curl", "Standing_Leg_Curl", "Stiff-Legged_Dumbbell_Deadlift"],
+    "Standing_Calf_Raises": ["Standing_Barbell_Calf_Raise", "Calf_Press_On_The_Leg_Press_Machine", "Seated_Calf_Raise"],
+    "Walking_Treadmill": ["Bicycling_Stationary", "Recumbent_Bike", "Elliptical_Trainer"]
+  }
+}

@@ -5,6 +5,7 @@ import 'app_scope.dart';
 import 'data/database.dart';
 import 'features/history/history_screen.dart';
 import 'features/progress/progress_screen.dart';
+import 'features/settings/device_jobs.dart';
 import 'features/settings/whats_new.dart';
 import 'features/workout/open_workout.dart';
 import 'features/workout/workout_home_screen.dart';
@@ -71,6 +72,7 @@ class _HomeShellState extends State<HomeShell> {
     _closeStaleSessions();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      runDeviceJobs(context);
       showWhatsNewIfUpdated(
         context,
         freshInstall: AppScope.of(context).freshInstall,
@@ -81,6 +83,7 @@ class _HomeShellState extends State<HomeShell> {
   void _onResume() {
     AppScope.of(context).restTimer.resync();
     _closeStaleSessions();
+    runDeviceJobs(context);
   }
 
   /// Closes the workouts the user forgot to finish, and their rest.

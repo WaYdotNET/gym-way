@@ -162,3 +162,86 @@ enum ProgressPeriod {
     ];
   }
 }
+
+/// Local midnight of the day of [moment].
+DateTime localDay(DateTime moment) {
+  final local = moment.toLocal();
+  return DateTime(local.year, local.month, local.day);
+}
+
+/// The days of the calendar page of the month of [month], Monday first:
+/// full weeks from the Monday on or before the 1st to the Sunday on or
+/// after the last day. Each day is at local midnight.
+List<DateTime> monthGrid(DateTime month) {
+  final first = weekStartOf(DateTime(month.year, month.month));
+  final last = DateTime(month.year, month.month + 1, 0);
+  final end = nextWeekStart(weekStartOf(last));
+  return [for (var day = first; day.isBefore(end); day = _nextDay(day)) day];
+}
+
+DateTime _nextDay(DateTime day) => DateTime(day.year, day.month, day.day + 1);
+
+/// The number of sessions on each local day, from the session [dates].
+Map<DateTime, int> sessionsPerDay(Iterable<DateTime> dates) {
+  final counts = <DateTime, int>{};
+  for (final date in dates) {
+    final day = localDay(date);
+    counts[day] = (counts[day] ?? 0) + 1;
+  }
+  return counts;
+}
+
+/// Weekly target when there is no active plan, or the plan has no days.
+const defaultWeeklyTarget = 3;
+
+/// A week has seven days, so a longer plan cannot ask for more sessions.
+const maxWeeklyTarget = 7;
+
+/// Sessions per week that keep the streak: one for each day of the active
+/// plan, with [planDays] null when there is no active plan.
+int weeklyTarget(int? planDays) {
+  if (planDays == null || planDays < 1) return defaultWeeklyTarget;
+  return math.min(planDays, maxWeeklyTarget);
+}
+
+/// The consecutive weeks that reached the weekly target, and the sessions
+/// of the current week.
+class WeeklyStreak {
+  const WeeklyStreak({required this.weeks, required this.thisWeek});
+
+  /// Consecutive weeks, Monday to Sunday, up to the current week.
+  final int weeks;
+
+  /// Sessions in the current week.
+  final int thisWeek;
+}
+
+/// The streak of the weeks with at least [target] sessions in [dates], up
+/// to the week of [today]. The current week adds to the streak once it
+/// reaches the target. Before that it does not break the streak, because
+/// the week is not over.
+WeeklyStreak weeklyStreak(
+  Iterable<DateTime> dates, {
+  required DateTime today,
+  required int target,
+}) {
+  final perWeek = _sessionsPerWeek(dates);
+  final currentWeek = weekStartOf(today);
+  final thisWeek = perWeek[currentWeek] ?? 0;
+  var weeks = thisWeek >= target ? 1 : 0;
+  var week = previousWeekStart(currentWeek);
+  while ((perWeek[week] ?? 0) >= target) {
+    weeks++;
+    week = previousWeekStart(week);
+  }
+  return WeeklyStreak(weeks: weeks, thisWeek: thisWeek);
+}
+
+Map<DateTime, int> _sessionsPerWeek(Iterable<DateTime> dates) {
+  final counts = <DateTime, int>{};
+  for (final date in dates) {
+    final week = weekStartOf(date.toLocal());
+    counts[week] = (counts[week] ?? 0) + 1;
+  }
+  return counts;
+}

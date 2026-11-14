@@ -1574,6 +1574,306 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Stallo: se la prima serie resta allo stesso peso per {count} allenamenti, tieni il peso e controlla recupero, sonno e tecnica.'**
   String trendHowStall(int count);
+
+  /// Action of a logged set and title of the sheet that edits its RPE and note.
+  ///
+  /// In it, this message translates to:
+  /// **'RPE e nota'**
+  String get setDetailsAction;
+
+  /// Short action of the 'Serie registrata' snack bar: it opens the RPE and note sheet of the set.
+  ///
+  /// In it, this message translates to:
+  /// **'RPE/nota'**
+  String get workoutSetDetailsAction;
+
+  /// No description provided for @setRpeLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'RPE'**
+  String get setRpeLabel;
+
+  /// No description provided for @setRpeNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuno'**
+  String get setRpeNone;
+
+  /// No description provided for @setRpeHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'10 = nessuna ripetizione in più possibile, 8 = ancora 2'**
+  String get setRpeHelp;
+
+  /// No description provided for @setNoteLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Nota'**
+  String get setNoteLabel;
+
+  /// No description provided for @setNoteHint.
+  ///
+  /// In it, this message translates to:
+  /// **'es. sedile 4'**
+  String get setNoteHint;
+
+  /// No description provided for @setDetailsSave.
+  ///
+  /// In it, this message translates to:
+  /// **'Salva'**
+  String get setDetailsSave;
+
+  /// The effort of a logged set, after weight and reps. rpe is a decimal with a comma, for example 8,5.
+  ///
+  /// In it, this message translates to:
+  /// **'RPE {rpe}'**
+  String setRpeValue(String rpe);
+
+  /// Workout summary card: time from start to end, for example `48 min` or `1 h 05 min`.
+  ///
+  /// In it, this message translates to:
+  /// **'Durata {duration}'**
+  String summaryDuration(String duration);
+
+  /// Workout summary card: number of logged sets.
+  ///
+  /// In it, this message translates to:
+  /// **'Serie {count}'**
+  String summaryWorkSets(int count);
+
+  /// Workout summary card: sum of weight × reps, for example `4.320 kg`.
+  ///
+  /// In it, this message translates to:
+  /// **'Volume {volume}'**
+  String summaryVolume(String volume);
+
+  /// Workout summary card: exercises with at least one set, out of the exercises of the workout.
+  ///
+  /// In it, this message translates to:
+  /// **'Esercizi {done} di {total}'**
+  String summaryExercises(int done, int total);
+
+  /// Workout summary card: the heaviest weight ever of an exercise, for example `Nuovo record: Chest press 35 kg`.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuovo record: {exercise} {weight}'**
+  String summaryRecordMaxWeight(String exercise, String weight);
+
+  /// Workout summary card: the best estimated 1RM ever of an exercise, rounded to 0,5 kg.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuovo massimale stimato: {exercise} {weight}'**
+  String summaryRecordOneRepMax(String exercise, String weight);
+
+  /// Workout summary card: the highest volume ever of an exercise in one workout.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuovo volume massimo: {exercise} {volume}'**
+  String summaryRecordVolume(String exercise, String volume);
+
+  /// Workout summary card: the workout beats no earlier best.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun record oggi'**
+  String get summaryNoRecords;
+
+  /// Tooltip of the arrow that shows the previous month in the consistency calendar of the Storico screen.
+  ///
+  /// In it, this message translates to:
+  /// **'Mese precedente'**
+  String get historyCalendarPreviousMonth;
+
+  /// Tooltip of the arrow that shows the next month in the consistency calendar. It is disabled on the current month.
+  ///
+  /// In it, this message translates to:
+  /// **'Mese successivo'**
+  String get historyCalendarNextMonth;
+
+  /// Screen reader label of one day of the consistency calendar. date is the weekday, day and month, e.g. `Lunedì 10 novembre`.
+  ///
+  /// In it, this message translates to:
+  /// **'{date}: {count, plural, =0{nessun allenamento} =1{1 allenamento} other{{count} allenamenti}}'**
+  String historyCalendarDay(String date, int count);
+
+  /// Consecutive weeks, up to the current week, with at least the weekly target of workouts.
+  ///
+  /// In it, this message translates to:
+  /// **'Settimane di fila: {count}'**
+  String historyStreakWeeks(int count);
+
+  /// Workouts done in the current week, out of the weekly target, e.g. `Questa settimana: 1 di 3`.
+  ///
+  /// In it, this message translates to:
+  /// **'Questa settimana: {done} di {target}'**
+  String historyStreakThisWeek(int done, int target);
+
+  /// Button in the exercise header. It opens the alternatives of a busy machine.
+  ///
+  /// In it, this message translates to:
+  /// **'Macchina occupata?'**
+  String get workoutMachineBusy;
+
+  /// Action of the long-press sheet of a workout exercise. It opens the alternatives.
+  ///
+  /// In it, this message translates to:
+  /// **'Sostituisci esercizio'**
+  String get workoutReplaceExercise;
+
+  /// No description provided for @workoutAlternativesTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Alternative a {name}'**
+  String workoutAlternativesTitle(String name);
+
+  /// No description provided for @workoutDoLater.
+  ///
+  /// In it, this message translates to:
+  /// **'Fallo più tardi'**
+  String get workoutDoLater;
+
+  /// No description provided for @workoutDoLaterHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Sposta l\'esercizio in fondo all\'allenamento'**
+  String get workoutDoLaterHint;
+
+  /// No description provided for @workoutLastChoice.
+  ///
+  /// In it, this message translates to:
+  /// **'Ultima scelta'**
+  String get workoutLastChoice;
+
+  /// No description provided for @workoutPickFromCatalog.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli dal catalogo'**
+  String get workoutPickFromCatalog;
+
+  /// No description provided for @workoutNoAlternatives.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna alternativa suggerita'**
+  String get workoutNoAlternatives;
+
+  /// Snack bar after a swap, with the action to undo it.
+  ///
+  /// In it, this message translates to:
+  /// **'Sostituito con {name}'**
+  String workoutReplacedWith(String name);
+
+  /// No description provided for @workoutMovedToEnd.
+  ///
+  /// In it, this message translates to:
+  /// **'{name} spostato in fondo'**
+  String workoutMovedToEnd(String name);
+
+  /// Line in the header of an exercise that stands in for a planned exercise in this session.
+  ///
+  /// In it, this message translates to:
+  /// **'Al posto di {name}'**
+  String workoutReplaces(String name);
+
+  /// Title of the settings section of the weekly workout reminders.
+  ///
+  /// In it, this message translates to:
+  /// **'Promemoria'**
+  String get settingsReminders;
+
+  /// Switch that turns the weekly workout reminders on and off.
+  ///
+  /// In it, this message translates to:
+  /// **'Promemoria allenamento'**
+  String get reminderSwitch;
+
+  /// Subtitle of the workout reminder switch.
+  ///
+  /// In it, this message translates to:
+  /// **'Una notifica nei giorni e all\'ora scelti'**
+  String get reminderSwitchDesc;
+
+  /// Settings row that opens the time picker of the workout reminders.
+  ///
+  /// In it, this message translates to:
+  /// **'Ora'**
+  String get reminderTime;
+
+  /// SnackBar when the user refuses the notification permission while turning on the reminders.
+  ///
+  /// In it, this message translates to:
+  /// **'Consenti le notifiche di GymWay per ricevere i promemoria.'**
+  String get reminderPermissionDenied;
+
+  /// SnackBar when the reminder notifications cannot be scheduled.
+  ///
+  /// In it, this message translates to:
+  /// **'Promemoria non programmati: {error}'**
+  String reminderScheduleFailed(String error);
+
+  /// Name of the Android notification channel of the workout reminders, shown in the system settings.
+  ///
+  /// In it, this message translates to:
+  /// **'Promemoria allenamento'**
+  String get reminderChannel;
+
+  /// Title of the weekly workout reminder notification.
+  ///
+  /// In it, this message translates to:
+  /// **'È ora di allenarti'**
+  String get reminderTitle;
+
+  /// Body of the workout reminder notification. day is the next day of the active plan, e.g. `Giorno 2 — Schiena, Bicipiti, Addominali`.
+  ///
+  /// In it, this message translates to:
+  /// **'Oggi: {day}'**
+  String reminderBody(String day);
+
+  /// Body of the workout reminder notification when no plan is active.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli una scheda e inizia l\'allenamento.'**
+  String get reminderBodyNoPlan;
+
+  /// Switch that turns the weekly automatic backup on and off.
+  ///
+  /// In it, this message translates to:
+  /// **'Backup automatico'**
+  String get autoBackup;
+
+  /// Subtitle of the automatic backup switch. folder is the shared storage folder, e.g. `Download/GymWay`.
+  ///
+  /// In it, this message translates to:
+  /// **'Ogni 7 giorni in {folder}. Restano gli ultimi 5 file, anche se disinstalli l\'app.'**
+  String autoBackupDesc(String folder);
+
+  /// Settings row that writes a backup to the shared storage folder at once.
+  ///
+  /// In it, this message translates to:
+  /// **'Fai backup ora'**
+  String get autoBackupNow;
+
+  /// Subtitle of the backup-now row. date is the day and time of the last backup, e.g. `14/11/2026 18:30`.
+  ///
+  /// In it, this message translates to:
+  /// **'Ultimo backup: {date}'**
+  String autoBackupLast(String date);
+
+  /// Subtitle of the backup-now row before the first backup.
+  ///
+  /// In it, this message translates to:
+  /// **'Ultimo backup: mai'**
+  String get autoBackupNever;
+
+  /// SnackBar after a backup to the shared storage folder.
+  ///
+  /// In it, this message translates to:
+  /// **'Backup salvato in {folder}'**
+  String autoBackupSaved(String folder);
+
+  /// SnackBar when the backup to the shared storage folder fails.
+  ///
+  /// In it, this message translates to:
+  /// **'Backup automatico non riuscito: {error}'**
+  String autoBackupFailed(String error);
 }
 
 class _AppLocalizationsDelegate
