@@ -7,6 +7,7 @@ import '../../data/catalog.dart';
 import '../../data/database.dart';
 import '../../domain/format.dart';
 import '../../domain/models.dart';
+import '../../domain/weight_trend.dart';
 import '../../l10n/l10n.dart';
 import '../../shared/widgets/muscle_badge.dart';
 import '../../theme/muscle_colors.dart';
@@ -221,13 +222,12 @@ class _SetsTabState extends State<_SetsTab> with AutomaticKeepAliveClientMixin {
             children: [
               _ExerciseHeader(widget.item),
               const SizedBox(height: 12),
-              ..._SetRows.of(context, widget.item),
-              // The advice is about the first set, so it goes away once
-              // that set is logged.
-              if (widget.item.sets.isEmpty) ...[
-                const SizedBox(height: 4),
-                WeightAdviceBanner(widget.item.target),
-              ],
+              // A swap keeps the row, so the key reloads the history of
+              // the new exercise.
+              _SetList(
+                widget.item,
+                key: ValueKey(widget.item.target.exerciseId),
+              ),
             ],
           ),
         ),
@@ -241,7 +241,7 @@ class _SetsTabState extends State<_SetsTab> with AutomaticKeepAliveClientMixin {
 
 /// Name, muscle badge, target and last performance beside a small
 /// thumbnail. A tap on the thumbnail opens the full-screen images. Before
-/// the first set, `Macchina occupata?` opens the alternatives.
+/// the first set, the swap icon at the top right opens the alternatives.
 class _ExerciseHeader extends StatelessWidget {
   const _ExerciseHeader(this.item);
 
@@ -287,10 +287,10 @@ class _ExerciseHeader extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (_showsMachineBusy) _machineBusyButton(context),
                 ],
               ),
             ),
+            if (_showsMachineBusy) _machineBusyButton(context),
           ],
         ),
       ),
@@ -300,14 +300,13 @@ class _ExerciseHeader extends StatelessWidget {
   bool get _showsMachineBusy =>
       item.sets.isEmpty && offersAlternatives(item.exercise);
 
+  /// An icon and not a labelled button, to keep the header short. The
+  /// tooltip gives the name on a long press and to screen readers.
   Widget _machineBusyButton(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: FilledButton.tonalIcon(
-        icon: const Icon(Icons.swap_horiz),
-        label: Text(context.l10n.workoutMachineBusy),
-        onPressed: () => showAlternativesSheet(context, item),
-      ),
+    return IconButton(
+      icon: const Icon(Icons.swap_horiz),
+      tooltip: context.l10n.workoutMachineBusy,
+      onPressed: () => showAlternativesSheet(context, item),
     );
   }
 
@@ -337,19 +336,78 @@ class _ExerciseHeader extends StatelessWidget {
 enum _SetRowState { done, current, pending }
 
 /// The numbered rows of the set list: the logged sets with a check, the
-/// next set highlighted, and the sets still to do up to the target.
+/// next set highlighted, and the sets still to do up to the target. The
+/// rows still to do show the weight that the set panel proposes.
+class _SetList extends StatefulWidget {
+  const _SetList(this.item, {super.key});
+
+  final SessionExerciseWithSets item;
+
+  @override
+  State<_SetList> createState() => _SetListState();
+}
+
+class _SetListState extends State<_SetList> {
+  late final Future<List<SetLog>> _history = _loadHistory();
+
+  /// The sets of the last finished session with this exercise.
+  Future<List<SetLog>> _loadHistory() async {
+    final target = widget.item.target;
+    final last = await AppScope.of(context).sessions.lastPerformance(
+      exerciseId: target.exerciseId,
+      currentSessionId: target.sessionId,
+    );
+    return last?.sets ?? const <SetLog>[];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<List<SetLog>>(
+      future: _history,
+      builder: (context, snapshot) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: _SetRows.of(
+          context,
+          widget.item,
+          _proposedKg(snapshot.data ?? const []),
+        ),
+      ),
+    );
+  }
+
+  /// The weight of the next set by the [nextSetWeight] rule.
+  double? _proposedKg(List<SetLog> history) {
+    final sets = widget.item.sets;
+    final previous = sets.isEmpty
+        ? null
+        : sets.reduce((a, b) => b.setNumber > a.setNumber ? b : a);
+    return nextSetWeight(
+      widget.item.target,
+      history: history,
+      previous: previous,
+      weightStep: AppScope.of(context).settings.weightStep.value,
+    );
+  }
+}
+
+/// The rows of [_SetList].
 class _SetRows {
   const _SetRows._();
 
-  static List<Widget> of(BuildContext context, SessionExerciseWithSets item) {
+  static List<Widget> of(
+    BuildContext context,
+    SessionExerciseWithSets item,
+    double? proposedKg,
+  ) {
     final done = item.sets.length;
     final rowCount = _rowCount(item);
+    final text = _targetText(context.l10n, item.target, proposedKg);
     return [
       for (final set in item.sets) _LoggedSetRow(set),
       for (var number = done + 1; number <= rowCount; number++)
         _SetRow(
           number: number,
-          text: _targetText(context.l10n, item.target),
+          text: text,
           state: number == done + 1
               ? _SetRowState.current
               : _SetRowState.pending,
@@ -365,10 +423,14 @@ class _SetRows {
     return item.target.targetSets ?? done + 1;
   }
 
-  static String _targetText(AppLocalizations l10n, SessionExercise target) {
+  static String _targetText(
+    AppLocalizations l10n,
+    SessionExercise target,
+    double? proposedKg,
+  ) {
     final duration = target.targetDurationSeconds;
     if (duration != null) return l10n.workoutSetMinutes(duration ~/ 60);
-    return _weightRepsText(l10n, target.targetWeightKg, target.targetReps);
+    return _weightRepsText(l10n, proposedKg, target.targetReps);
   }
 }
 

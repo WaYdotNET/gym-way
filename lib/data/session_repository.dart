@@ -287,60 +287,33 @@ class SessionRepository {
     required double weightStep,
   }) async {
     final previous = await _latestSessionSet(target);
-    if (previous != null) {
-      return _followingSetSuggestion(target, previous, weightStep);
-    }
+    final history = previous != null
+        ? const <SetLog>[]
+        : await _lastSessionSets(target, currentSessionId);
+    final weightKg = nextSetWeight(
+      target,
+      history: history,
+      previous: previous,
+      weightStep: weightStep,
+    );
+    final fallback = previous ?? topSetOf(history) ?? history.firstOrNull;
+    return SetSuggestion(
+      weightKg: weightKg,
+      reps: target.targetReps ?? fallback?.reps,
+    );
+  }
+
+  /// The sets of [target]'s exercise in the last finished session other
+  /// than [currentSessionId], or an empty list without one.
+  Future<List<SetLog>> _lastSessionSets(
+    SessionExercise target,
+    int currentSessionId,
+  ) async {
     final last = await lastPerformance(
       exerciseId: target.exerciseId,
       currentSessionId: currentSessionId,
     );
-    final history = last?.sets ?? const <SetLog>[];
-    return _firstSetSuggestion(target, history, weightStep);
-  }
-
-  /// The first set from the top set of [history], the sets of the last
-  /// session, or from the plan targets when [history] is empty.
-  SetSuggestion _firstSetSuggestion(
-    SessionExercise target,
-    List<SetLog> history,
-    double weightStep,
-  ) {
-    final top = topSetOf(history) ?? history.firstOrNull;
-    if (top == null) {
-      return SetSuggestion(
-        weightKg: target.targetWeightKg,
-        reps: target.targetReps,
-      );
-    }
-    final nextKg = progressionWeight(target, history, weightStep: weightStep);
-    return SetSuggestion(
-      weightKg: nextKg ?? top.weightKg,
-      reps: target.targetReps ?? top.reps,
-    );
-  }
-
-  /// The set after [previous]: its weight, one [weightStep] lower when it
-  /// missed the target reps, with the target reps or else its reps.
-  SetSuggestion _followingSetSuggestion(
-    SessionExercise target,
-    SetLog previous,
-    double weightStep,
-  ) {
-    final targetReps = target.targetReps;
-    final missed = targetReps != null && (previous.reps ?? 0) < targetReps;
-    final weight = previous.weightKg;
-    return SetSuggestion(
-      weightKg: missed ? _oneStepDown(weight, weightStep) : weight,
-      reps: targetReps ?? previous.reps,
-    );
-  }
-
-  /// [weightKg] minus [weightStep], or [weightKg] when the result is not
-  /// above zero.
-  static double? _oneStepDown(double? weightKg, double weightStep) {
-    if (weightKg == null) return null;
-    final lower = weightKg - weightStep;
-    return lower > 0 ? lower : weightKg;
+    return last?.sets ?? const <SetLog>[];
   }
 
   /// The set of [target] with the highest set number in its session.

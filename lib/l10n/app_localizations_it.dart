@@ -1145,4 +1145,19 @@ class AppLocalizationsIt extends AppLocalizations {
   String autoBackupFailed(String error) {
     return 'Backup automatico non riuscito: $error';
   }
+
+  @override
+  String setHelperReady(String step, String weight, int reps) {
+    return '+$step kg (ultima $weight×$reps)';
+  }
+
+  @override
+  String setHelperHold(int target, int reps) {
+    return 'Punta a $target rip. (ultima $reps)';
+  }
+
+  @override
+  String setHelperStalled(int count) {
+    return 'Ferma da $count volte: tieni il peso';
+  }
 }

@@ -119,7 +119,7 @@ class _SessionExerciseListState extends State<SessionExerciseList> {
     return ExpansionTile(
       // A new key when the expanded card changes collapses the previous one.
       // A swap keeps the row id, so the key also holds the exercise: the
-      // last performance and the advice then load for the new exercise.
+      // last performance then loads for the new exercise.
       key: ValueKey((id, expanded, item.target.exerciseId)),
       initiallyExpanded: expanded,
       onExpansionChanged: (open) => _onExpansionChanged(id, open),
@@ -135,11 +135,6 @@ class _SessionExerciseListState extends State<SessionExerciseList> {
             child: ExerciseDescriptionRow(item.exercise),
           ),
         for (final set in item.sets) SetLogTile(set),
-        if (expanded && item.sets.isEmpty)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-            child: WeightAdviceBanner(item.target),
-          ),
         if (expanded)
           KeyedSubtree(key: _panelKey, child: widget.buildPanel(context, item)),
       ],

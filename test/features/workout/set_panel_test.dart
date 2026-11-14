@@ -150,6 +150,69 @@ void main() {
     expect(field('30'), findsOneWidget);
   });
 
+  /// Logs chest press with one set per entry of [sets], weight and reps,
+  /// and finishes the session.
+  Future<void> finishChestPress(List<(double, int)> sets) async {
+    final exercise = await startChestPress();
+    for (final (weightKg, reps) in sets) {
+      await sessions.logSet(
+        sessionExerciseId: exercise.target.id,
+        weightKg: weightKg,
+        reps: reps,
+      );
+    }
+    await sessions.finishSession(exercise.target.sessionId);
+  }
+
+  testWidgets('a reached target shows the step under the first weight', (
+    tester,
+  ) async {
+    await tester.runAsync(finishFourByTen);
+    final exercise = await tester.runAsync(startChestPress);
+    await pumpPanel(tester, exercise!);
+
+    expect(find.text('+2,5 kg (ultima 30×10)'), findsOneWidget);
+    expect(find.byIcon(Icons.trending_up), findsOneWidget);
+  });
+
+  testWidgets('the advice is gone once the first set is logged', (
+    tester,
+  ) async {
+    await tester.runAsync(finishFourByTen);
+    final exercise = await tester.runAsync(startChestPress);
+    final logged = await tester.runAsync(() async {
+      await sessions.logSet(
+        sessionExerciseId: exercise!.target.id,
+        weightKg: 32.5,
+        reps: 10,
+      );
+      final all = sessions.watchSessionExercises(exercise.target.sessionId);
+      return (await all.first).first;
+    });
+    await pumpPanel(tester, logged!);
+
+    expect(find.text('+2,5 kg (ultima 30×10)'), findsNothing);
+    expect(find.byIcon(Icons.trending_up), findsNothing);
+  });
+
+  testWidgets('a missed top set says to hold the weight', (tester) async {
+    await tester.runAsync(() => finishChestPress([(32.5, 8), (30, 10)]));
+    final exercise = await tester.runAsync(startChestPress);
+    await pumpPanel(tester, exercise!);
+
+    expect(find.text('Punta a 10 rip. (ultima 8)'), findsOneWidget);
+    expect(find.byIcon(Icons.pause_circle_outline), findsOneWidget);
+  });
+
+  testWidgets('without history the weight has no advice', (tester) async {
+    final exercise = await tester.runAsync(startChestPress);
+    await pumpPanel(tester, exercise!);
+
+    expect(find.byIcon(Icons.trending_up), findsNothing);
+    expect(find.byIcon(Icons.pause_circle_outline), findsNothing);
+    expect(find.byIcon(Icons.flag_outlined), findsNothing);
+  });
+
   testWidgets('RPE/nota in the snack bar saves the RPE of the logged set', (
     tester,
   ) async {

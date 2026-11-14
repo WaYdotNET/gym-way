@@ -291,4 +291,61 @@ void main() {
       expect(next, isNull);
     });
   });
+
+  group('nextSetWeight', () {
+    double? next(List<SetLog> history, {SetLog? previous}) => nextSetWeight(
+      _fourByTen,
+      history: history,
+      previous: previous,
+      weightStep: 2.5,
+    );
+
+    test('the first set goes one step up from a reached top set', () {
+      expect(next(_reached(30)), 32.5);
+    });
+
+    test('the first set keeps a missed top set weight', () {
+      expect(next(_missed(30)), 30);
+    });
+
+    test('the first set without history is the plan weight', () {
+      const target = SessionExercise(
+        id: 1,
+        sessionId: 99,
+        exerciseId: 7,
+        position: 0,
+        targetSets: 4,
+        targetReps: 10,
+        targetWeightKg: 30,
+        notes: '',
+      );
+
+      final weight = nextSetWeight(
+        target,
+        history: const [],
+        previous: null,
+        weightStep: 2.5,
+      );
+
+      expect(weight, 30);
+    });
+
+    test('a set after a reached set keeps its weight', () {
+      final previous = _sets([(32.5, 10)]).single;
+
+      expect(next(_reached(30), previous: previous), 32.5);
+    });
+
+    test('a set after a missed set goes one step down', () {
+      final previous = _sets([(32.5, 8)]).single;
+
+      expect(next(_reached(30), previous: previous), 30);
+    });
+
+    test('a step down never reaches zero', () {
+      final previous = _sets([(2.5, 8)]).single;
+
+      expect(next(const [], previous: previous), 2.5);
+    });
+  });
 }

@@ -30,6 +30,36 @@ double? progressionWeight(
 
 bool _reached(SetLog set, int targetReps) => (set.reps ?? 0) >= targetReps;
 
+/// The weight of the next work set with the reverse pyramid.
+///
+/// After a [previous] set of this session: its weight, one [weightStep]
+/// lower when it missed the target reps. For the first set: the
+/// [progressionWeight] of [history], the sets of the last session, or its
+/// top set weight. Without history: the plan weight of [target].
+double? nextSetWeight(
+  SessionExercise target, {
+  required List<SetLog> history,
+  required SetLog? previous,
+  required double weightStep,
+}) {
+  if (previous != null) return _afterSet(target, previous, weightStep);
+  final top = topSetOf(history) ?? history.firstOrNull;
+  if (top == null) return target.targetWeightKg;
+  return progressionWeight(target, history, weightStep: weightStep) ??
+      top.weightKg;
+}
+
+/// The weight of [previous], one [weightStep] lower when it missed the
+/// target reps and the result stays above zero.
+double? _afterSet(SessionExercise target, SetLog previous, double weightStep) {
+  final weight = previous.weightKg;
+  final targetReps = target.targetReps;
+  final missed = targetReps != null && !_reached(previous, targetReps);
+  if (weight == null || !missed) return weight;
+  final lower = weight - weightStep;
+  return lower > 0 ? lower : weight;
+}
+
 /// The latest session whose top set weight went up from the session before.
 class WeightIncrease {
   const WeightIncrease({

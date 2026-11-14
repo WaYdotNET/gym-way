@@ -8,6 +8,19 @@ Each merge to `main` publishes the version in `pubspec.yaml` as a GitHub
 release with the APK. The release notes are the section of that version in
 this file.
 
+## [0.15.1] - 2026-11-14
+
+### Changed
+
+- `Macchina occupata?` in the exercise view is now a swap icon at the top
+  right of the header card. A long press shows its name.
+- The progression advice for the first set is now one short line under
+  the weight field, for example `+2,5 kg (ultima 30×10)`. The
+  advice box under the set rows is removed. The `Andamento` tab keeps the
+  full advice.
+- The sets to do show the weight that the set panel proposes, for example
+  `32,5 kg × 10`, and not the plan weight.
+
 ## [0.15.0] - 2026-11-14
 
 ### Added

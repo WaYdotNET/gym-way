@@ -830,6 +830,22 @@ void main() {
     }
   }
 
+  testWidgets('the sets to do show the weight that the panel proposes', (
+    tester,
+  ) async {
+    await tester.runAsync(
+      () => finishGiorno1At(DateTime(2026, 11, 1, 18), [(30, 10), (30, 10)]),
+    );
+    await startGiorno1(tester, WorkoutLayout.cards);
+
+    await tester.tap(find.text('Chest press').first);
+    await settle(tester);
+
+    expect(find.text('32,5 kg × 10'), findsNWidgets(4));
+    expect(find.text('30 kg × 10'), findsNothing);
+    await unmount(tester);
+  });
+
   Finder finishButton() =>
       find.widgetWithText(FilledButton, 'Termina allenamento');
 
@@ -1178,6 +1194,19 @@ void main() {
       await settle(tester);
     }
 
+    /// Opens the alternatives sheet and waits for drift to load its rows,
+    /// which can take more than one [settle] on a busy machine.
+    Future<void> openAlternatives(WidgetTester tester) async {
+      await tapAndSettle(tester, find.byTooltip('Macchina occupata?'));
+      for (
+        var i = 0;
+        i < 20 && find.text('Hack Squat').evaluate().isEmpty;
+        i++
+      ) {
+        await settle(tester);
+      }
+    }
+
     testWidgets('the focus header offers the swap before the first set', (
       tester,
     ) async {
@@ -1186,7 +1215,7 @@ void main() {
       await tapAndSettle(tester, find.text('Chest press').first);
 
       expect(
-        onFocusPage('Chest press', find.text('Macchina occupata?')),
+        onFocusPage('Chest press', find.byTooltip('Macchina occupata?')),
         findsOneWidget,
       );
       await unmount(tester);
@@ -1201,7 +1230,7 @@ void main() {
       await tapDone(tester);
 
       expect(
-        onFocusPage('Chest press', find.text('Macchina occupata?')),
+        onFocusPage('Chest press', find.byTooltip('Macchina occupata?')),
         findsNothing,
       );
       await unmount(tester);
@@ -1216,7 +1245,7 @@ void main() {
       await tapAndSettle(tester, find.text('Leg raises').first);
 
       expect(
-        onFocusPage('Leg raises', find.text('Macchina occupata?')),
+        onFocusPage('Leg raises', find.byTooltip('Macchina occupata?')),
         findsNothing,
       );
       await unmount(tester);
@@ -1226,7 +1255,7 @@ void main() {
       tester,
     ) async {
       await focusLegPress(tester);
-      await tapAndSettle(tester, find.text('Macchina occupata?'));
+      await openAlternatives(tester);
 
       await tapAndSettle(tester, find.text('Hack Squat'));
 
@@ -1245,7 +1274,7 @@ void main() {
 
     testWidgets('Annulla after a swap brings Leg Press back', (tester) async {
       await focusLegPress(tester);
-      await tapAndSettle(tester, find.text('Macchina occupata?'));
+      await openAlternatives(tester);
       await tapAndSettle(tester, find.text('Hack Squat'));
 
       await tapAndSettle(
@@ -1263,7 +1292,7 @@ void main() {
 
     testWidgets('Fallo più tardi shows the next exercise', (tester) async {
       await focusLegPress(tester);
-      await tapAndSettle(tester, find.text('Macchina occupata?'));
+      await openAlternatives(tester);
 
       await tapAndSettle(tester, find.text('Fallo più tardi'));
 
