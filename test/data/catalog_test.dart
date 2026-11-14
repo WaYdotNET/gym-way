@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gym_way/data/alternatives_repository.dart';
 import 'package:gym_way/data/catalog.dart';
 import 'package:gym_way/data/database.dart';
 import 'package:gym_way/data/plan_repository.dart';
@@ -249,6 +250,66 @@ void main() {
       );
 
       expect(loads, 0);
+    });
+  });
+
+  group('bundled alternatives', () {
+    late Map<String, Map<String, dynamic>> catalog;
+    late Map<String, dynamic> file;
+    late Map<String, String> overrides;
+
+    setUpAll(() async {
+      final entries = jsonDecode(await File(catalogAsset).readAsString());
+      catalog = {
+        for (final e in (entries as List).cast<Map<String, dynamic>>())
+          e['id'] as String: e,
+      };
+      file = jsonDecode(await File(alternativesAsset).readAsString());
+      overrides = muscleOverrides(file);
+    });
+
+    Map<String, List<String>> curated() => curatedAlternatives(file);
+
+    String? muscleOf(String id) => overrides[id] ?? catalog[id]?['muscle'];
+
+    test('every key and value is a catalog entry', () {
+      final ids = {
+        for (final MapEntry(:key, :value) in curated().entries) ...[
+          key,
+          ...value,
+        ],
+        ...overrides.keys,
+      };
+
+      final missing = ids.where((id) => !catalog.containsKey(id));
+
+      expect(missing, isEmpty);
+    });
+
+    test('every value has the primary muscle of its key', () {
+      final wrong = [
+        for (final MapEntry(:key, :value) in curated().entries)
+          for (final id in value)
+            if (muscleOf(id) != muscleOf(key)) '$key -> $id',
+      ];
+
+      expect(wrong, isEmpty);
+    });
+
+    test('no value needs bands or kettlebells', () {
+      final values = curated().values.expand((ids) => ids);
+
+      final wrong = values.where(
+        (id) => {'bands', 'kettlebells'}.contains(catalog[id]?['equipment']),
+      );
+
+      expect(wrong, isEmpty);
+    });
+
+    test('every catalog entry lists its category', () {
+      final missing = catalog.values.where((e) => e['category'] is! String);
+
+      expect(missing, isEmpty);
     });
   });
 }

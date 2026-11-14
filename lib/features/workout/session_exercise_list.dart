@@ -4,6 +4,7 @@ import '../../domain/models.dart';
 import '../../shared/widgets/exercise_summary_tile.dart';
 import '../exercises/description_editor.dart';
 import '../exercises/exercise_actions_sheet.dart';
+import 'alternatives_sheet.dart';
 import 'last_performance_summary.dart';
 import 'session_exercise_parts.dart';
 
@@ -95,7 +96,7 @@ class _SessionExerciseListState extends State<SessionExerciseList> {
     return Card(
       key: item.target.id == widget.expandedId
           ? _expandedCardKey
-          : ValueKey(item.target.id),
+          : ValueKey((item.target.id, item.target.exerciseId)),
       margin: const EdgeInsets.fromLTRB(12, 4, 12, 4),
       clipBehavior: Clip.antiAlias,
       color: active ? colors.primaryContainer : null,
@@ -117,7 +118,9 @@ class _SessionExerciseListState extends State<SessionExerciseList> {
     final expanded = id == widget.expandedId;
     return ExpansionTile(
       // A new key when the expanded card changes collapses the previous one.
-      key: ValueKey((id, expanded)),
+      // A swap keeps the row id, so the key also holds the exercise: the
+      // last performance and the advice then load for the new exercise.
+      key: ValueKey((id, expanded, item.target.exerciseId)),
       initiallyExpanded: expanded,
       onExpansionChanged: (open) => _onExpansionChanged(id, open),
       showTrailingIcon: false,
@@ -155,9 +158,26 @@ class _SessionExerciseListState extends State<SessionExerciseList> {
       trailing: expanded
           ? const Icon(Icons.expand_less)
           : exerciseProgress(item),
-      details: expanded ? LastPerformanceSummary(item.target) : null,
-      onThumbnailLongPress: () =>
-          showExerciseActionsSheet(context, item.exercise),
+      details: _details(item, expanded: expanded),
+      onThumbnailLongPress: () => showExerciseActionsSheet(
+        context,
+        item.exercise,
+        onReplace: replaceActionFor(context, item),
+      ),
+    );
+  }
+
+  /// `Al posto di …` on a swapped row, and the last performance once the
+  /// card is expanded.
+  Widget? _details(SessionExerciseWithSets item, {required bool expanded}) {
+    final replaced = item.target.replacesExerciseId != null;
+    if (!expanded && !replaced) return null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (replaced) ReplacedExerciseLine(item.target),
+        if (expanded) LastPerformanceSummary(item.target),
+      ],
     );
   }
 

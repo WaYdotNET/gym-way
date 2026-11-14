@@ -6,10 +6,11 @@ import '../../app_scope.dart';
 import '../../data/database.dart';
 import '../../domain/format.dart';
 import '../../l10n/l10n.dart';
+import 'set_details_sheet.dart';
 
-enum _SetAction { edit, delete }
+enum _SetAction { edit, details, delete }
 
-/// Lets the user edit or delete one logged set.
+/// Lets the user edit, annotate or delete one logged set.
 Future<void> showSetEditSheet(BuildContext context, SetLog set) async {
   final l10n = context.l10n;
   final action = await showModalActionSheet<_SetAction>(
@@ -19,6 +20,11 @@ Future<void> showSetEditSheet(BuildContext context, SetLog set) async {
         label: l10n.setEditAction,
         key: _SetAction.edit,
         icon: Icons.edit,
+      ),
+      SheetAction(
+        label: l10n.setDetailsAction,
+        key: _SetAction.details,
+        icon: Icons.speed,
       ),
       SheetAction(
         label: l10n.setDeleteAction,
@@ -32,6 +38,8 @@ Future<void> showSetEditSheet(BuildContext context, SetLog set) async {
   switch (action) {
     case _SetAction.edit:
       await _editSet(context, set);
+    case _SetAction.details:
+      await showSetDetailsSheet(context, set);
     case _SetAction.delete:
       await _deleteSet(context, set);
   }

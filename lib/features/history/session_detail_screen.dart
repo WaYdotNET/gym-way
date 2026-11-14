@@ -8,7 +8,9 @@ import '../../data/database.dart';
 import '../../domain/format.dart';
 import '../../domain/models.dart';
 import '../exercises/exercise_thumbnail.dart';
+import '../workout/set_details_sheet.dart';
 import '../workout/set_edit_sheet.dart';
+import 'workout_summary_card.dart';
 
 class SessionDetailScreen extends StatelessWidget {
   const SessionDetailScreen({super.key, required this.sessionId});
@@ -52,11 +54,14 @@ class SessionDetailScreen extends StatelessWidget {
     return StreamBuilder<List<SessionExerciseWithSets>>(
       stream: AppScope.of(context).sessions.watchSessionExercises(sessionId),
       builder: (context, snapshot) {
-        final exercises = snapshot.data ?? const [];
+        final exercises = snapshot.data;
         return ListView(
           children: [
             _header(session),
-            for (final item in exercises) ..._exerciseSection(context, item),
+            if (exercises != null)
+              WorkoutSummaryCard(session: session, exercises: exercises),
+            for (final item in exercises ?? const <SessionExerciseWithSets>[])
+              ..._exerciseSection(context, item),
           ],
         );
       },
@@ -99,23 +104,25 @@ class SessionDetailScreen extends StatelessWidget {
           child: Text(context.l10n.historyNotDone),
         )
       else
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: DataTable(
-            showCheckboxColumn: false,
-            columns: [
-              DataColumn(label: Text(context.l10n.historyColumnSet)),
-              DataColumn(label: Text(context.l10n.historyColumnWeight)),
-              DataColumn(label: Text(context.l10n.historyColumnReps)),
-              DataColumn(label: Text(context.l10n.historyColumnRest)),
-            ],
-            rows: [
-              for (var i = 0; i < item.sets.length; i++)
-                _setRow(context, item.sets, i),
-            ],
-          ),
-        ),
+        _setTable(context, item.sets),
     ];
+  }
+
+  Widget _setTable(BuildContext context, List<SetLog> sets) {
+    final l10n = context.l10n;
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: DataTable(
+        showCheckboxColumn: false,
+        columns: [
+          DataColumn(label: Text(l10n.historyColumnSet)),
+          DataColumn(label: Text(l10n.historyColumnWeight)),
+          DataColumn(label: Text(l10n.historyColumnReps)),
+          DataColumn(label: Text(l10n.historyColumnRest)),
+        ],
+        rows: [for (var i = 0; i < sets.length; i++) _setRow(context, sets, i)],
+      ),
+    );
   }
 
   DataRow _setRow(BuildContext context, List<SetLog> sets, int index) {
@@ -123,10 +130,6 @@ class SessionDetailScreen extends StatelessWidget {
     final rest = index == 0
         ? null
         : set.completedAt.difference(sets[index - 1].completedAt).inSeconds;
-    final duration = set.durationSeconds;
-    final reps = duration != null
-        ? formatTarget(durationSeconds: duration)
-        : '${set.reps ?? '—'}';
     // `onSelectChanged` is the tap on a row; the checkbox column is off.
     return DataRow(
       onSelectChanged: (_) => showSetEditSheet(context, set),
@@ -134,7 +137,7 @@ class SessionDetailScreen extends StatelessWidget {
       cells: [
         DataCell(Text('${set.setNumber}')),
         DataCell(Text(formatWeight(set.weightKg))),
-        DataCell(Text(reps)),
+        DataCell(_RepsCell(set)),
         DataCell(Text(formatRest(rest))),
       ],
     );
@@ -165,5 +168,43 @@ class SessionDetailScreen extends StatelessWidget {
     Navigator.of(context).pop();
     await scope.sessions.deleteSession(sessionId);
     scope.restTimer.clearSession(sessionId);
+  }
+}
+
+/// The reps or the time of a set with its RPE, and its note as a second
+/// small line.
+class _RepsCell extends StatelessWidget {
+  const _RepsCell(this.set);
+
+  /// The table scrolls sideways, so without a width limit a long note
+  /// never ellipsizes.
+  static const _noteMaxWidth = 160.0;
+
+  final SetLog set;
+
+  @override
+  Widget build(BuildContext context) {
+    final duration = set.durationSeconds;
+    final reps = duration != null
+        ? formatTarget(durationSeconds: duration)
+        : '${set.reps ?? '—'}';
+    final note = set.note;
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(withRpe(context.l10n, reps, set)),
+        if (note != null)
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: _noteMaxWidth),
+            child: Text(
+              note,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
+      ],
+    );
   }
 }

@@ -8,6 +8,29 @@ Each merge to `main` publishes the version in `pubspec.yaml` as a GitHub
 release with the APK. The release notes are the section of that version in
 this file.
 
+## [0.15.0] - 2026-11-14
+
+### Added
+
+- `Macchina occupata?` in the exercise view, and `Sostituisci esercizio`
+  in the long-press menu of the list and the grid. The sheet offers to do
+  the exercise later, the last substitute used, up to 3 alternatives for
+  the same muscle with equipment that is usually free, or any exercise of
+  the catalog. The swap changes only this workout, never the plan, and
+  each exercise keeps its own history and progression.
+- RPE and a short note for each set (for example `sedile 4`), from
+  `RPE/nota` in the snackbar after `Fatto` or by tapping a logged set. The
+  CSV export has the two new columns.
+- A month calendar at the top of Storico, with the days of training, the
+  weeks in a row at the plan target and the sessions of this week.
+- Automatic backup every 7 days in `Download/GymWay`, which stays after
+  the app is uninstalled. The last 5 backups are kept. `Fai backup ora`
+  writes one at once.
+- Workout reminders on the chosen days and time, with the next day of the
+  plan.
+- A summary at the top of a finished workout: duration, work sets, volume,
+  exercises done, and the records of the day.
+
 ## [0.14.0] - 2026-11-14
 
 ### Added

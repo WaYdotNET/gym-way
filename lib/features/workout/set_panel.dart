@@ -15,6 +15,7 @@ import '../../shared/widgets/rest_timer_bar.dart';
 import 'rest_countdown.dart';
 import 'rest_timer.dart';
 import 'session_exercise_parts.dart';
+import 'set_details_sheet.dart';
 
 /// Called after a set of this exercise is saved.
 typedef SetLoggedCallback = void Function(SessionExerciseWithSets exercise);
@@ -300,6 +301,7 @@ class _SetEntryRowState extends State<_SetEntryRow> {
     if (_saving || form == null || !form.saveAndValidate()) return;
     setState(() => _saving = true);
     final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
     final l10n = context.l10n;
     final scope = AppScope.of(context);
     final margin = _snackBarMargin();
@@ -316,21 +318,57 @@ class _SetEntryRowState extends State<_SetEntryRow> {
     }
     unawaited(HapticFeedback.mediumImpact());
     widget.onLogged(widget.exercise);
+    final snackBar = _loggedSnackBar(
+      l10n,
+      margin: margin,
+      onUndo: () => _undo(scope, setId),
+      onDetails: () => unawaited(_openDetails(navigator, scope, setId)),
+    );
     messenger
       ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(l10n.workoutSetLogged),
-          behavior: SnackBarBehavior.floating,
-          margin: margin,
-          // A snack bar with an action persists by default.
-          persist: false,
-          action: SnackBarAction(
-            label: l10n.workoutUndo,
-            onPressed: () => _undo(scope, setId),
+      ..showSnackBar(snackBar);
+  }
+
+  /// `Serie registrata` with `RPE/nota` next to the text, so the effort
+  /// and a note stay one tap away without a step in the logging flow.
+  static SnackBar _loggedSnackBar(
+    AppLocalizations l10n, {
+    required EdgeInsets? margin,
+    required VoidCallback onUndo,
+    required VoidCallback onDetails,
+  }) {
+    return SnackBar(
+      content: Row(
+        children: [
+          Expanded(child: Text(l10n.workoutSetLogged)),
+          SnackBarAction(
+            label: l10n.workoutSetDetailsAction,
+            onPressed: onDetails,
           ),
-        ),
-      );
+        ],
+      ),
+      // An explicit padding drops the vertical padding of the content, so
+      // the inline button keeps the snack bar one line high and it does not
+      // cover the set rows above the panel.
+      padding: const EdgeInsetsDirectional.only(start: 16),
+      behavior: SnackBarBehavior.floating,
+      margin: margin,
+      // A snack bar with an action persists by default.
+      persist: false,
+      action: SnackBarAction(label: l10n.workoutUndo, onPressed: onUndo),
+    );
+  }
+
+  /// The panel can be gone when the snack bar is tapped, so the sheet opens
+  /// on the navigator, with the set as stored now.
+  Future<void> _openDetails(
+    NavigatorState navigator,
+    AppScope scope,
+    int setId,
+  ) async {
+    final set = await scope.sessions.getSet(setId);
+    if (!navigator.mounted) return;
+    await showSetDetailsSheet(navigator.context, set);
   }
 
   /// The rest that the undone set started goes away with it.

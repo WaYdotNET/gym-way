@@ -40,6 +40,42 @@ abstract interface class RestAlarm {
   Future<bool> requestPermission();
 }
 
+Future<AndroidFlutterLocalNotificationsPlugin?>? _androidNotifications;
+
+/// The Android notification plugin, initialized once for the rest alarm and
+/// the workout reminders. Null on another platform: the plugin throws when
+/// the settings of the current platform are missing.
+Future<AndroidFlutterLocalNotificationsPlugin?> androidNotifications() =>
+    _androidNotifications ??= _initAndroidNotifications();
+
+Future<AndroidFlutterLocalNotificationsPlugin?>
+_initAndroidNotifications() async {
+  if (defaultTargetPlatform != TargetPlatform.android) return null;
+  final android = FlutterLocalNotificationsPlugin()
+      .resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin
+      >();
+  await android?.initialize(
+    settings: const AndroidInitializationSettings('ic_launcher_monochrome'),
+  );
+  return android;
+}
+
+/// Asks for the notification permission when it is missing. Returns true
+/// when the notifications can show. On another platform it returns true.
+Future<bool> requestNotificationPermission(
+  AndroidFlutterLocalNotificationsPlugin? android,
+) async {
+  if (android == null) return true;
+  if (await android.areNotificationsEnabled() ?? false) return true;
+  try {
+    return await android.requestNotificationsPermission() ?? false;
+  } on PlatformException {
+    // The plugin refuses a second request while the first one is open.
+    return false;
+  }
+}
+
 class DeviceRestAlarm implements RestAlarm {
   DeviceRestAlarm._(this._android);
 
@@ -52,22 +88,9 @@ class DeviceRestAlarm implements RestAlarm {
 
   final AndroidFlutterLocalNotificationsPlugin? _android;
 
-  /// Initializes the Android notification plugin. On another platform the
-  /// alarm does nothing: the plugin throws when the settings of the current
-  /// platform are missing.
-  static Future<DeviceRestAlarm> create() async {
-    if (defaultTargetPlatform != TargetPlatform.android) {
-      return DeviceRestAlarm._(null);
-    }
-    final android = FlutterLocalNotificationsPlugin()
-        .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >();
-    await android?.initialize(
-      settings: const AndroidInitializationSettings('ic_launcher_monochrome'),
-    );
-    return DeviceRestAlarm._(android);
-  }
+  /// On another platform than Android the alarm does nothing.
+  static Future<DeviceRestAlarm> create() async =>
+      DeviceRestAlarm._(await androidNotifications());
 
   /// The alarm of the last rest can still be on screen. Android treats a
   /// notification with the same id as an update and does not turn the
@@ -142,15 +165,5 @@ class DeviceRestAlarm implements RestAlarm {
   }
 
   @override
-  Future<bool> requestPermission() async {
-    final android = _android;
-    if (android == null) return true;
-    if (await android.areNotificationsEnabled() ?? false) return true;
-    try {
-      return await android.requestNotificationsPermission() ?? false;
-    } on PlatformException {
-      // The plugin refuses a second request while the first one is open.
-      return false;
-    }
-  }
+  Future<bool> requestPermission() => requestNotificationPermission(_android);
 }

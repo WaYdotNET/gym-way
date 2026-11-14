@@ -173,4 +173,132 @@ void main() {
       expect(shown, hasLength(4));
     });
   });
+
+  group('monthGrid', () {
+    final grid = monthGrid(DateTime(2026, 11));
+
+    test('November 2026 starts on Monday 26 October', () {
+      expect(grid.first, DateTime(2026, 10, 26));
+    });
+
+    test('November 2026 ends on Sunday 6 December after six weeks', () {
+      expect((grid.last, grid.length), (DateTime(2026, 12, 6), 42));
+    });
+
+    test('the October clock change keeps every day at midnight', () {
+      final october = monthGrid(DateTime(2026, 10));
+
+      expect(october.sublist(27, 29), [
+        DateTime(2026, 10, 25),
+        DateTime(2026, 10, 26),
+      ]);
+    });
+  });
+
+  group('sessionsPerDay', () {
+    test('two sessions on one day count 2 on its midnight', () {
+      final counts = sessionsPerDay([
+        DateTime(2026, 11, 10, 7, 30),
+        DateTime(2026, 11, 10, 18),
+        DateTime(2026, 11, 12, 19),
+      ]);
+
+      expect(counts, {DateTime(2026, 11, 10): 2, DateTime(2026, 11, 12): 1});
+    });
+  });
+
+  group('weeklyTarget', () {
+    test('a plan of 4 days asks 4 sessions a week', () {
+      expect(weeklyTarget(4), 4);
+    });
+
+    test('a plan of 9 days asks at most 7 sessions a week', () {
+      expect(weeklyTarget(9), 7);
+    });
+
+    test('no active plan asks 3 sessions a week', () {
+      expect(weeklyTarget(null), 3);
+    });
+
+    test('an active plan without days asks 3 sessions a week', () {
+      expect(weeklyTarget(0), 3);
+    });
+  });
+
+  group('weeklyStreak', () {
+    /// Saturday 14 November 2026, in the week of Monday 9 November.
+    final today = DateTime(2026, 11, 14);
+
+    test('three full weeks and a current week at 1 of 3 make 3', () {
+      final streak = weeklyStreak(
+        [
+          DateTime(2026, 10, 19, 18),
+          DateTime(2026, 10, 21, 18),
+          DateTime(2026, 10, 23, 18),
+          DateTime(2026, 10, 26, 18),
+          DateTime(2026, 10, 28, 18),
+          DateTime(2026, 10, 30, 18),
+          DateTime(2026, 11, 2, 18),
+          DateTime(2026, 11, 4, 18),
+          DateTime(2026, 11, 6, 18),
+          DateTime(2026, 11, 10, 18),
+        ],
+        today: today,
+        target: 3,
+      );
+
+      expect((streak.weeks, streak.thisWeek), (3, 1));
+    });
+
+    test('a week with 2 of 3 sessions breaks the streak', () {
+      final streak = weeklyStreak(
+        [
+          DateTime(2026, 10, 19, 18),
+          DateTime(2026, 10, 21, 18),
+          DateTime(2026, 10, 23, 18),
+          DateTime(2026, 10, 26, 18),
+          DateTime(2026, 10, 28, 18),
+          DateTime(2026, 11, 2, 18),
+          DateTime(2026, 11, 4, 18),
+          DateTime(2026, 11, 6, 18),
+          DateTime(2026, 11, 10, 18),
+        ],
+        today: today,
+        target: 3,
+      );
+
+      expect(streak.weeks, 1);
+    });
+
+    test('the current week counts once it reaches the target', () {
+      final streak = weeklyStreak(
+        [
+          DateTime(2026, 11, 2, 18),
+          DateTime(2026, 11, 4, 18),
+          DateTime(2026, 11, 6, 18),
+          DateTime(2026, 11, 9, 18),
+          DateTime(2026, 11, 11, 18),
+          DateTime(2026, 11, 13, 18),
+        ],
+        today: today,
+        target: 3,
+      );
+
+      expect((streak.weeks, streak.thisWeek), (2, 3));
+    });
+
+    test('a session on Sunday 23:30 counts in the week that it ends', () {
+      final streak = weeklyStreak(
+        [
+          DateTime(2026, 11, 2, 18),
+          DateTime(2026, 11, 4, 18),
+          DateTime(2026, 11, 8, 23, 30),
+        ],
+        today: today,
+        target: 3,
+      );
+
+      expect((streak.weeks, streak.thisWeek), (1, 0));
+    });
+  });
 }

@@ -6,6 +6,9 @@ import '../../data/app_settings.dart';
 import '../../domain/format.dart';
 import '../../l10n/l10n.dart';
 import 'backup_screen.dart';
+import 'backup_settings.dart';
+import 'device_jobs.dart';
+import 'reminder_settings.dart';
 import 'whats_new.dart';
 
 /// Label of each value of [AppSettings.textScales].
@@ -15,8 +18,9 @@ List<(double, String)> textScaleOptions(AppLocalizations l10n) => [
   (AppSettings.textScales[2], l10n.settingsTextSizeExtraLarge),
 ];
 
-/// Three sections: display (text size, layout, theme), notifications and
-/// data (backup, what's new, version).
+/// Four sections: display (text size, layout, theme), notifications,
+/// workout reminders and data (backup, what's new, version). The reminders
+/// and the automatic backup show only below [DeviceJobs].
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
@@ -47,6 +51,11 @@ class SettingsScreen extends StatelessWidget {
           const Divider(height: 32),
           _sectionTitle(context, l10n.settingsNotifications),
           _notificationToggles(context, settings),
+          if (DeviceJobs.maybeOf(context) != null) ...[
+            const Divider(height: 32),
+            _sectionTitle(context, l10n.settingsReminders),
+            const ReminderSettings(),
+          ],
           const Divider(height: 32),
           _sectionTitle(context, l10n.settingsData),
           ListTile(
@@ -57,6 +66,7 @@ class SettingsScreen extends StatelessWidget {
               MaterialPageRoute<void>(builder: (_) => const BackupScreen()),
             ),
           ),
+          const BackupSettings(),
           ListTile(
             leading: const Icon(Icons.new_releases_outlined),
             title: Text(l10n.whatsNewTitle),

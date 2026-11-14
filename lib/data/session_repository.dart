@@ -238,6 +238,10 @@ class SessionRepository {
 
   Future<void> updateSet(SetLog set) => _db.update(_sets).replace(set);
 
+  /// One logged set, as stored now.
+  Future<SetLog> getSet(int id) =>
+      (_db.select(_sets)..where((s) => s.id.equals(id))).getSingle();
+
   /// Changes the rest of one exercise of a session. The plan keeps its rest.
   Future<void> updateRestSeconds(int sessionExerciseId, int? restSeconds) {
     final query = _db.update(_exercises)

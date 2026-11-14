@@ -17,8 +17,9 @@ String catalogEndImageAsset(String catalogId) =>
     'assets/exercises/${catalogId}_1.jpg';
 
 /// Inserts the catalog exercises from [catalogJson], a list of
-/// `{"id", "name", "muscle", "secondary", "equipment", "description"}`
-/// objects.
+/// `{"id", "name", "muscle", "secondary", "equipment", "description",
+/// "force", "mechanic", "level", "category"}` objects. The last four feed
+/// the alternatives of a busy machine and are not stored in the database.
 ///
 /// Rows whose name (case-insensitive) or catalog id already exist are
 /// skipped, so the seed exercises keep their names.

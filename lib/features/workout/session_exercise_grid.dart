@@ -4,6 +4,7 @@ import '../../domain/models.dart';
 import '../../shared/widgets/muscle_badge.dart';
 import '../exercises/exercise_actions_sheet.dart';
 import '../exercises/exercise_thumbnail.dart';
+import 'alternatives_sheet.dart';
 import 'last_performance_summary.dart';
 import 'session_exercise_parts.dart';
 
@@ -80,7 +81,9 @@ class SessionExerciseGrid extends StatelessWidget {
     final item = exercises[index];
     final colors = Theme.of(context).colorScheme;
     return Card(
-      key: ValueKey(item.target.id),
+      // A swap keeps the row id, so the key also holds the exercise: the
+      // progression icon then loads for the new exercise.
+      key: ValueKey((item.target.id, item.target.exerciseId)),
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       shape: highlighted
@@ -91,7 +94,11 @@ class SessionExerciseGrid extends StatelessWidget {
           : null,
       child: InkWell(
         onTap: () => onOpen(index),
-        onLongPress: () => showExerciseActionsSheet(context, item.exercise),
+        onLongPress: () => showExerciseActionsSheet(
+          context,
+          item.exercise,
+          onReplace: replaceActionFor(context, item),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

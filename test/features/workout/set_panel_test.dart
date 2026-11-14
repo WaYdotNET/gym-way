@@ -115,6 +115,15 @@ void main() {
 
   Finder field(String text) => find.widgetWithText(TextField, text);
 
+  /// Lets drift finish its real async work and the sheets and snack bars
+  /// move.
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 5; i++) {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+  }
+
   testWidgets('a reached target suggests the step of the settings', (
     tester,
   ) async {
@@ -139,5 +148,41 @@ void main() {
     await pumpPanel(tester, exercise!);
 
     expect(field('30'), findsOneWidget);
+  });
+
+  testWidgets('RPE/nota in the snack bar saves the RPE of the logged set', (
+    tester,
+  ) async {
+    final exercise = await tester.runAsync(startChestPress);
+    await pumpPanel(tester, exercise!);
+    await tester.tap(find.text('Fatto'));
+    await settle(tester);
+
+    await tester.tap(find.text('RPE/nota'));
+    await settle(tester);
+    await tester.tap(find.text('8,5'));
+    await tester.tap(find.text('Salva'));
+    await settle(tester);
+
+    final sets = await tester.runAsync(
+      () => sessions.watchSessionExercises(exercise.target.sessionId).first,
+    );
+    expect(sets!.first.sets.single.rpe, 8.5);
+  });
+
+  testWidgets('the snack bar with RPE/nota stays one line high', (
+    tester,
+  ) async {
+    final exercise = await tester.runAsync(startChestPress);
+    await pumpPanel(tester, exercise!);
+
+    await tester.tap(find.text('Fatto'));
+    await settle(tester);
+
+    final surface = find.descendant(
+      of: find.byType(SnackBar),
+      matching: find.byType(Material),
+    );
+    expect(tester.getSize(surface.first).height, 48);
   });
 }

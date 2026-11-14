@@ -51,6 +51,10 @@ Future<void> _writeCatalog(List<Map<String, dynamic>> entries) async {
         'secondary': _secondaryMuscles(e),
         'equipment': e['equipment'],
         'description': (e['instructions'] as List).join('\n'),
+        'force': e['force'],
+        'mechanic': e['mechanic'],
+        'level': e['level'],
+        'category': e['category'],
       },
   ];
   await File(_catalogFile).writeAsString(jsonEncode(compact));

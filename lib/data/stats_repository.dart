@@ -3,7 +3,8 @@ import 'package:drift/drift.dart';
 import '../domain/stats.dart';
 import 'database.dart';
 
-/// Read-only aggregates over the logged sets, for the Progressi screen.
+/// Read-only aggregates over the logged sets, for the Progressi screen and
+/// the consistency calendar of the Storico screen.
 class StatsRepository {
   StatsRepository(this._db);
 
@@ -53,5 +54,52 @@ class StatsRepository {
     return _sessions.finishedAt.isNotNull() &
         startedAt.isBiggerOrEqualValue(weekStart) &
         startedAt.isSmallerThanValue(nextWeekStart(weekStart));
+  }
+
+  /// The local day of the start of each finished session with at least one
+  /// set, oldest first. These are the sessions of the history list.
+  Stream<List<DateTime>> watchFinishedSessionDays() {
+    final startedAt = _sessions.startedAt;
+    final query =
+        _db.selectOnly(_sessions).join([
+            innerJoin(
+              _exercises,
+              _exercises.sessionId.equalsExp(_sessions.id),
+              useColumns: false,
+            ),
+            innerJoin(
+              _sets,
+              _sets.sessionExerciseId.equalsExp(_exercises.id),
+              useColumns: false,
+            ),
+          ])
+          ..addColumns([startedAt])
+          ..where(_sessions.finishedAt.isNotNull())
+          ..groupBy([_sessions.id])
+          ..orderBy([OrderingTerm.asc(startedAt)]);
+    return query.map((row) => localDay(row.read(startedAt)!)).watch();
+  }
+
+  /// The sessions per week that keep the streak, from the days of the
+  /// active plan. See [weeklyTarget].
+  Stream<int> watchWeeklyTarget() {
+    final plans = _db.plans;
+    final days = _db.planDays;
+    final dayCount = days.id.count();
+    final query =
+        _db.selectOnly(plans).join([
+            leftOuterJoin(
+              days,
+              days.planId.equalsExp(plans.id),
+              useColumns: false,
+            ),
+          ])
+          ..addColumns([dayCount])
+          ..where(plans.isActive.equals(true))
+          ..groupBy([plans.id])
+          ..limit(1);
+    return query.watchSingleOrNull().map(
+      (row) => weeklyTarget(row?.read(dayCount)),
+    );
   }
 }

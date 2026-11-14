@@ -9,7 +9,7 @@ import 'package:gym_way/l10n/app_localizations.dart';
 
 const _header =
     'data;ora;allenamento;esercizio;gruppo;serie;peso_kg;ripetizioni;'
-    'durata_min\r\n';
+    'durata_min;rpe;nota\r\n';
 
 void main() {
   late AppDatabase db;
@@ -60,6 +60,8 @@ void main() {
     double? kg,
     int? reps,
     int? seconds,
+    double? rpe,
+    String? note,
   }) => db
       .into(db.setLogs)
       .insert(
@@ -70,6 +72,8 @@ void main() {
           weightKg: Value(kg),
           reps: Value(reps),
           durationSeconds: Value(seconds),
+          rpe: Value(rpe),
+          note: Value(note),
         ),
       );
 
@@ -106,9 +110,37 @@ void main() {
     expect(
       csv,
       '\uFEFF$_header'
-      '2026-11-01;09:05;Giorno A;"Panca ""piana""; bilanciere";Petto;1;60;10;\r\n'
-      '2026-11-01;09:12;Giorno A;"Panca ""piana""; bilanciere";Petto;2;62,5;8;\r\n'
-      '2026-11-03;18:10;Giorno B;Plank;Altro;1;;;1,5\r\n',
+      '2026-11-01;09:05;Giorno A;"Panca ""piana""; bilanciere";Petto;1;60;10;;;\r\n'
+      '2026-11-01;09:12;Giorno A;"Panca ""piana""; bilanciere";Petto;2;62,5;8;;;\r\n'
+      '2026-11-03;18:10;Giorno B;Plank;Altro;1;;;1,5;;\r\n',
+    );
+  });
+
+  test('exports the RPE with a decimal comma and the note quoted', () async {
+    final press = await exercise('Chest press', 'chest');
+    final day = await session(
+      'Giorno A',
+      DateTime(2026, 11, 1, 9),
+      finished: DateTime(2026, 11, 1, 10),
+    );
+    final se = await sessionExercise(day, press);
+    await set(
+      se,
+      1,
+      DateTime(2026, 11, 1, 9, 5),
+      kg: 30,
+      reps: 10,
+      rpe: 8.5,
+      note: 'sedile 4; "lento"',
+    );
+
+    final csv = await exporter.exportCsv();
+
+    expect(
+      csv,
+      '\uFEFF$_header'
+      '2026-11-01;09:05;Giorno A;Chest press;Petto;1;30;10;;8,5;'
+      '"sedile 4; ""lento"""\r\n',
     );
   });
 }

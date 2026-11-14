@@ -8,7 +8,14 @@ import '../../l10n/l10n.dart';
 import 'description_editor.dart';
 import 'labels.dart';
 
-enum _ExerciseAction { description, camera, gallery, removePhoto, muscle }
+enum _ExerciseAction {
+  replace,
+  description,
+  camera,
+  gallery,
+  removePhoto,
+  muscle,
+}
 
 /// Key of the "no muscle group" entry in [showMuscleSheet]; `null` is cancel.
 const noMuscle = '';
@@ -30,16 +37,23 @@ Future<String?> showMuscleSheet(BuildContext context) {
   );
 }
 
-/// Description, photo and muscle group actions for one exercise.
+/// Description, photo and muscle group actions for one exercise. With
+/// [onReplace], the first action is `Sostituisci esercizio`, which calls it.
 Future<void> showExerciseActionsSheet(
   BuildContext context,
-  Exercise exercise,
-) async {
+  Exercise exercise, {
+  Future<void> Function()? onReplace,
+}) async {
   final l10n = context.l10n;
   final action = await showModalActionSheet<_ExerciseAction>(
     context: context,
     title: exercise.name,
     actions: [
+      if (onReplace != null)
+        SheetAction(
+          label: l10n.workoutReplaceExercise,
+          key: _ExerciseAction.replace,
+        ),
       SheetAction(
         label: l10n.exerciseDescriptionEdit,
         key: _ExerciseAction.description,
@@ -63,6 +77,7 @@ Future<void> showExerciseActionsSheet(
   );
   if (action == null || !context.mounted) return;
   await switch (action) {
+    _ExerciseAction.replace => onReplace!(),
     _ExerciseAction.description => editExerciseDescription(context, exercise),
     _ExerciseAction.camera => _pickPhoto(context, exercise, ImageSource.camera),
     _ExerciseAction.gallery => _pickPhoto(
