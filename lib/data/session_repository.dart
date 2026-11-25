@@ -277,10 +277,11 @@ class SessionRepository {
 
   /// Suggests weight and reps for the next work set with the reverse
   /// pyramid. The first set follows the top set of the most recent other
-  /// finished session, one [weightStep] up when it reached the target reps,
-  /// and falls back to the plan targets without history. A following set
-  /// keeps the weight of the previous set of this session, one
-  /// [weightStep] down when that set missed the target reps.
+  /// finished session, one [weightStep] up when it reached the target reps
+  /// and the weight did not go up in that session, and falls back to the
+  /// plan targets without history. A following set keeps the weight of the
+  /// previous set of this session, one [weightStep] down when that set
+  /// missed the target reps.
   Future<SetSuggestion> suggestionFor({
     required SessionExercise target,
     required int currentSessionId,
@@ -288,32 +289,24 @@ class SessionRepository {
   }) async {
     final previous = await _latestSessionSet(target);
     final history = previous != null
-        ? const <SetLog>[]
-        : await _lastSessionSets(target, currentSessionId);
+        ? emptyHistory
+        : await recentHistory(
+            exerciseId: target.exerciseId,
+            currentSessionId: currentSessionId,
+          );
+    final sets = history.lastSets;
     final weightKg = nextSetWeight(
       target,
-      history: history,
+      history: sets,
       previous: previous,
       weightStep: weightStep,
+      previousTopKg: history.previousTopKg,
     );
-    final fallback = previous ?? topSetOf(history) ?? history.firstOrNull;
+    final fallback = previous ?? topSetOf(sets) ?? sets.firstOrNull;
     return SetSuggestion(
       weightKg: weightKg,
       reps: target.targetReps ?? fallback?.reps,
     );
-  }
-
-  /// The sets of [target]'s exercise in the last finished session other
-  /// than [currentSessionId], or an empty list without one.
-  Future<List<SetLog>> _lastSessionSets(
-    SessionExercise target,
-    int currentSessionId,
-  ) async {
-    final last = await lastPerformance(
-      exerciseId: target.exerciseId,
-      currentSessionId: currentSessionId,
-    );
-    return last?.sets ?? const <SetLog>[];
   }
 
   /// The set of [target] with the highest set number in its session.
@@ -325,12 +318,49 @@ class SessionRepository {
     return query.getSingleOrNull();
   }
 
+  /// The sets of [exerciseId] in the last finished session other than
+  /// [currentSessionId], with the top set weight of the session with a
+  /// weight before it. The progression rule needs both.
+  Future<RecentHistory> recentHistory({
+    required int exerciseId,
+    required int currentSessionId,
+  }) async {
+    final sessions = await _recentSessions(exerciseId, currentSessionId);
+    if (sessions.isEmpty) return emptyHistory;
+    return (
+      lastSets: sessions.first.$2,
+      previousTopKg: _topKgOf(sessions.skip(1)),
+    );
+  }
+
+  /// The top set weight of the first session of [sessions] with a weight.
+  double? _topKgOf(Iterable<(WorkoutSession, List<SetLog>)> sessions) {
+    for (final (_, sets) in sessions) {
+      final top = topSetOf(sets);
+      if (top != null) return top.weightKg;
+    }
+    return null;
+  }
+
   /// The sets of [exerciseId] in the most recent finished session other
   /// than [currentSessionId], or null when no such session has sets.
   Future<LastPerformance?> lastPerformance({
     required int exerciseId,
     required int currentSessionId,
   }) async {
+    final sessions = await _recentSessions(exerciseId, currentSessionId);
+    final latest = sessions.firstOrNull;
+    if (latest == null) return null;
+    final (session, sets) = latest;
+    return LastPerformance(date: session.startedAt, sets: sets);
+  }
+
+  /// The finished sessions of [exerciseId] other than [currentSessionId]
+  /// with their sets, newest first.
+  Future<List<(WorkoutSession, List<SetLog>)>> _recentSessions(
+    int exerciseId,
+    int currentSessionId,
+  ) async {
     final query = _workSetsQuery()
       ..where(
         _exercises.exerciseId.equals(exerciseId) &
@@ -342,10 +372,7 @@ class SessionRepository {
         OrderingTerm.asc(_exercises.position),
         OrderingTerm.asc(_sets.setNumber),
       ]);
-    final latest = _groupBySession(await query.get()).firstOrNull;
-    if (latest == null) return null;
-    final (session, sets) = latest;
-    return LastPerformance(date: session.startedAt, sets: sets);
+    return _groupBySession(await query.get());
   }
 
   /// The weight trend of [target] over [exerciseSessions]. Null when no

@@ -471,6 +471,10 @@ String _fieldText(num? value) => value == null ? '' : formatNumber(value);
         topReps,
       ),
     ),
+    ConsolidateWeight(:final topKg) => (
+      Icons.check_circle_outline,
+      l10n.setHelperConsolidate(formatNumber(topKg)),
+    ),
     HoldWeight(:final targetReps, :final topReps) => (
       Icons.pause_circle_outline,
       l10n.setHelperHold(targetReps, topReps),

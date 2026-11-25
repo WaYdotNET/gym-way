@@ -348,44 +348,45 @@ class _SetList extends StatefulWidget {
 }
 
 class _SetListState extends State<_SetList> {
-  late final Future<List<SetLog>> _history = _loadHistory();
+  late final Future<RecentHistory> _history = _loadHistory();
 
-  /// The sets of the last finished session with this exercise.
-  Future<List<SetLog>> _loadHistory() async {
+  /// The sets of the last finished session with this exercise, and the top
+  /// set weight of the session before it.
+  Future<RecentHistory> _loadHistory() {
     final target = widget.item.target;
-    final last = await AppScope.of(context).sessions.lastPerformance(
+    return AppScope.of(context).sessions.recentHistory(
       exerciseId: target.exerciseId,
       currentSessionId: target.sessionId,
     );
-    return last?.sets ?? const <SetLog>[];
   }
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<List<SetLog>>(
+    return FutureBuilder<RecentHistory>(
       future: _history,
       builder: (context, snapshot) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: _SetRows.of(
           context,
           widget.item,
-          _proposedKg(snapshot.data ?? const []),
+          _proposedKg(snapshot.data ?? emptyHistory),
         ),
       ),
     );
   }
 
   /// The weight of the next set by the [nextSetWeight] rule.
-  double? _proposedKg(List<SetLog> history) {
+  double? _proposedKg(RecentHistory history) {
     final sets = widget.item.sets;
     final previous = sets.isEmpty
         ? null
         : sets.reduce((a, b) => b.setNumber > a.setNumber ? b : a);
     return nextSetWeight(
       widget.item.target,
-      history: history,
+      history: history.lastSets,
       previous: previous,
       weightStep: AppScope.of(context).settings.weightStep.value,
+      previousTopKg: history.previousTopKg,
     );
   }
 }
