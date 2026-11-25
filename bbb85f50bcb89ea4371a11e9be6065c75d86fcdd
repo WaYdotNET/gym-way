@@ -1,0 +1,334 @@
+{
+  "schema_version": "ai-attribution/1.2.0",
+  "base_commit_sha": "ec4b1d8fa7dd71653ba59059c1652dad632f8ed8",
+  "sessions": {
+    "01a1ba47-7947-7675-9e53-50e8448893cd": {
+      "agent": {
+        "tool": "omp",
+        "model": "anthropic/claude-opus-5-5"
+      },
+      "human_author": "Carlo Bertini \u003cwaydotnet@gmail.com\u003e"
+    },
+    "01a21393-6f31-72a4-9b3d-3998ab1b981d": {
+      "agent": {
+        "tool": "omp",
+        "model": "anthropic/claude-opus-5"
+      },
+      "human_author": "Carlo Bertini \u003cwaydotnet@gmail.com\u003e"
+    },
+    "01a21393-6f38-742e-9042-0a4a980efc6c": {
+      "agent": {
+        "tool": "omp",
+        "model": "anthropic/claude-opus-5"
+      },
+      "human_author": "Carlo Bertini \u003cwaydotnet@gmail.com\u003e"
+    }
+  },
+  "files": {
+    "CHANGELOG.md": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::165c28c103e6": [
+        "11-25"
+      ]
+    },
+    "lib/data/plan_repository.dart": {
+      "01a21393-6f31-72a4-9b3d-3998ab1b981d::a8314e20ea22": [
+        "6-13",
+        "95-110",
+        "115-123"
+      ]
+    },
+    "lib/data/session_repository.dart": {
+      "01a21393-6f38-742e-9042-0a4a980efc6c::7b3796cac90b": [
+        "280-284",
+        "292-297",
+        300,
+        303,
+        305,
+        "321-344",
+        "351-363",
+        375
+      ]
+    },
+    "lib/domain/weight_trend.dart": {
+      "01a21393-6f38-742e-9042-0a4a980efc6c::1f33541ff88e": [
+        "310-314"
+      ],
+      "01a21393-6f38-742e-9042-0a4a980efc6c::3011ed27589a": [
+        "56-57",
+        63,
+        "68-73"
+      ],
+      "01a21393-6f38-742e-9042-0a4a980efc6c::3d2117e0a0f4": [
+        "23-24",
+        "26-30",
+        35,
+        40,
+        "43-47"
+      ],
+      "01a21393-6f38-742e-9042-0a4a980efc6c::7f028c75949f": [
+        "120-128"
+      ],
+      "01a21393-6f38-742e-9042-0a4a980efc6c::dbabb8d98a9d": [
+        "6-12"
+      ],
+      "01a21393-6f38-742e-9042-0a4a980efc6c::e912d123e214": [
+        "229-234",
+        "315-316",
+        320,
+        "328-329",
+        "331-338"
+      ]
+    },
+    "lib/features/exercises/exercise_actions_sheet.dart": {
+      "01a21393-6f31-72a4-9b3d-3998ab1b981d::1457e4235735": [
+        65
+      ],
+      "01a21393-6f31-72a4-9b3d-3998ab1b981d::5631f39293f7": [
+        90
+      ],
+      "01a21393-6f31-72a4-9b3d-3998ab1b981d::cbd8232c2fc8": [
+        "53-57"
+      ],
+      "01a21393-6f31-72a4-9b3d-3998ab1b981d::ebf31d966d5f": [
+        10,
+        14,
+        "42-44"
+      ]
+    },
+    "lib/features/exercises/rename_exercise.dart": {
+      "01a21393-6f31-72a4-9b3d-3998ab1b981d::3cae995cafed": [
+        "1-30",
+        "33-36"
+      ]
+    },
+    "lib/features/workout/exercise_focus_view.dart": {
+      "01a21393-6f38-742e-9042-0a4a980efc6c::c64653e9b0b4": [
+        351,
+        "353-355",
+        357,
+        365,
+        372,
+        379,
+        386,
+        389
+      ]
+    },
+    "lib/features/workout/exercise_trend_tab.dart": {
+      "01a21393-6f38-742e-9042-0a4a980efc6c::03b040cd77b6": [
+        "123-124"
+      ]
+    },
+    "lib/features/workout/last_performance_summary.dart": {
+      "01a21393-6f38-742e-9042-0a4a980efc6c::bfdff9c4f8a1": [
+        "69-70",
+        "76-79"
+      ]
+    },
+    "lib/features/workout/set_panel.dart": {
+      "01a21393-6f38-742e-9042-0a4a980efc6c::1aea049f232b": [
+        "474-477"
+      ]
+    },
+    "lib/l10n/app_it.arb": {
+      "01a21393-6f31-72a4-9b3d-3998ab1b981d::a2e03e52b854": [
+        "1288-1303"
+      ],
+      "01a21393-6f38-742e-9042-0a4a980efc6c::e7b113cac35a": [
+        "1304-1333"
+      ]
+    },
+    "pubspec.yaml": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::165c28c103e6": [
+        4
+      ]
+    },
+    "test/data/catalog_test.dart": {
+      "01a21393-6f31-72a4-9b3d-3998ab1b981d::014db6577696": [
+        86,
+        88
+      ],
+      "01a21393-6f31-72a4-9b3d-3998ab1b981d::0cd10bb0a449": [
+        77
+      ],
+      "01a21393-6f31-72a4-9b3d-3998ab1b981d::df833d3a961d": [
+        93
+      ]
+    },
+    "test/data/plan_repository_test.dart": {
+      "01a21393-6f31-72a4-9b3d-3998ab1b981d::e59fdc7b83a0": [
+        "175-185"
+      ],
+      "01a21393-6f31-72a4-9b3d-3998ab1b981d::ea48c8242479": [
+        "129-174",
+        "186-187"
+      ]
+    },
+    "test/data/session_repository_test.dart": {
+      "01a21393-6f38-742e-9042-0a4a980efc6c::7c25db0dc344": [
+        "171-180"
+      ]
+    },
+    "test/domain/weight_trend_test.dart": {
+      "01a21393-6f38-742e-9042-0a4a980efc6c::9c28f52d2ffe": [
+        "176-214",
+        "332-353",
+        "410-433"
+      ]
+    },
+    "test/features/exercises/exercise_library_test.dart": {
+      "01a21393-6f31-72a4-9b3d-3998ab1b981d::376c9bf86008": [
+        "1-81",
+        "86-90"
+      ]
+    },
+    "test/features/workout/exercise_trend_tab_test.dart": {
+      "01a21393-6f38-742e-9042-0a4a980efc6c::e5d150bdb6e6": [
+        "84-107"
+      ]
+    },
+    "test/features/workout/set_panel_test.dart": {
+      "01a21393-6f38-742e-9042-0a4a980efc6c::7afe71bc0312": [
+        "207-213",
+        "218-220"
+      ]
+    }
+  },
+  "deletions": {
+    "lib/data/session_repository.dart": {
+      "01a21393-6f38-742e-9042-0a4a980efc6c::7b3796cac90b": {
+        "total": 25
+      }
+    },
+    "lib/domain/weight_trend.dart": {
+      "01a21393-6f38-742e-9042-0a4a980efc6c::3011ed27589a": {
+        "total": 2
+      },
+      "01a21393-6f38-742e-9042-0a4a980efc6c::3d2117e0a0f4": {
+        "total": 3
+      },
+      "01a21393-6f38-742e-9042-0a4a980efc6c::e912d123e214": {
+        "total": 6
+      }
+    },
+    "lib/features/exercises/exercise_actions_sheet.dart": {
+      "01a21393-6f31-72a4-9b3d-3998ab1b981d::5631f39293f7": {
+        "total": 1
+      },
+      "01a21393-6f31-72a4-9b3d-3998ab1b981d::ebf31d966d5f": {
+        "total": 2
+      }
+    },
+    "lib/features/workout/exercise_focus_view.dart": {
+      "01a21393-6f38-742e-9042-0a4a980efc6c::c64653e9b0b4": {
+        "total": 9
+      }
+    },
+    "lib/features/workout/last_performance_summary.dart": {
+      "01a21393-6f38-742e-9042-0a4a980efc6c::bfdff9c4f8a1": {
+        "total": 2
+      }
+    },
+    "pubspec.yaml": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::165c28c103e6": {
+        "total": 1
+      }
+    },
+    "test/data/catalog_test.dart": {
+      "01a21393-6f31-72a4-9b3d-3998ab1b981d::0cd10bb0a449": {
+        "total": 3
+      }
+    }
+  },
+  "turns": {
+    "01a1ba47-7947-7675-9e53-50e8448893cd::165c28c103e6": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a21393-6f31-72a4-9b3d-3998ab1b981d::014db6577696": {
+      "model": "anthropic/claude-opus-5"
+    },
+    "01a21393-6f31-72a4-9b3d-3998ab1b981d::0cd10bb0a449": {
+      "model": "anthropic/claude-opus-5"
+    },
+    "01a21393-6f31-72a4-9b3d-3998ab1b981d::1457e4235735": {
+      "model": "anthropic/claude-opus-5"
+    },
+    "01a21393-6f31-72a4-9b3d-3998ab1b981d::376c9bf86008": {
+      "model": "anthropic/claude-opus-5"
+    },
+    "01a21393-6f31-72a4-9b3d-3998ab1b981d::3cae995cafed": {
+      "model": "anthropic/claude-opus-5"
+    },
+    "01a21393-6f31-72a4-9b3d-3998ab1b981d::5631f39293f7": {
+      "model": "anthropic/claude-opus-5"
+    },
+    "01a21393-6f31-72a4-9b3d-3998ab1b981d::a2e03e52b854": {
+      "model": "anthropic/claude-opus-5"
+    },
+    "01a21393-6f31-72a4-9b3d-3998ab1b981d::a8314e20ea22": {
+      "model": "anthropic/claude-opus-5"
+    },
+    "01a21393-6f31-72a4-9b3d-3998ab1b981d::cbd8232c2fc8": {
+      "model": "anthropic/claude-opus-5"
+    },
+    "01a21393-6f31-72a4-9b3d-3998ab1b981d::df833d3a961d": {
+      "model": "anthropic/claude-opus-5"
+    },
+    "01a21393-6f31-72a4-9b3d-3998ab1b981d::e59fdc7b83a0": {
+      "model": "anthropic/claude-opus-5"
+    },
+    "01a21393-6f31-72a4-9b3d-3998ab1b981d::ea48c8242479": {
+      "model": "anthropic/claude-opus-5"
+    },
+    "01a21393-6f31-72a4-9b3d-3998ab1b981d::ebf31d966d5f": {
+      "model": "anthropic/claude-opus-5"
+    },
+    "01a21393-6f38-742e-9042-0a4a980efc6c::03b040cd77b6": {
+      "model": "anthropic/claude-opus-5"
+    },
+    "01a21393-6f38-742e-9042-0a4a980efc6c::1aea049f232b": {
+      "model": "anthropic/claude-opus-5"
+    },
+    "01a21393-6f38-742e-9042-0a4a980efc6c::1f33541ff88e": {
+      "model": "anthropic/claude-opus-5"
+    },
+    "01a21393-6f38-742e-9042-0a4a980efc6c::3011ed27589a": {
+      "model": "anthropic/claude-opus-5"
+    },
+    "01a21393-6f38-742e-9042-0a4a980efc6c::3d2117e0a0f4": {
+      "model": "anthropic/claude-opus-5"
+    },
+    "01a21393-6f38-742e-9042-0a4a980efc6c::7afe71bc0312": {
+      "model": "anthropic/claude-opus-5"
+    },
+    "01a21393-6f38-742e-9042-0a4a980efc6c::7b3796cac90b": {
+      "model": "anthropic/claude-opus-5"
+    },
+    "01a21393-6f38-742e-9042-0a4a980efc6c::7c25db0dc344": {
+      "model": "anthropic/claude-opus-5"
+    },
+    "01a21393-6f38-742e-9042-0a4a980efc6c::7f028c75949f": {
+      "model": "anthropic/claude-opus-5"
+    },
+    "01a21393-6f38-742e-9042-0a4a980efc6c::9c28f52d2ffe": {
+      "model": "anthropic/claude-opus-5"
+    },
+    "01a21393-6f38-742e-9042-0a4a980efc6c::bfdff9c4f8a1": {
+      "model": "anthropic/claude-opus-5"
+    },
+    "01a21393-6f38-742e-9042-0a4a980efc6c::c64653e9b0b4": {
+      "model": "anthropic/claude-opus-5"
+    },
+    "01a21393-6f38-742e-9042-0a4a980efc6c::dbabb8d98a9d": {
+      "model": "anthropic/claude-opus-5"
+    },
+    "01a21393-6f38-742e-9042-0a4a980efc6c::e5d150bdb6e6": {
+      "model": "anthropic/claude-opus-5"
+    },
+    "01a21393-6f38-742e-9042-0a4a980efc6c::e7b113cac35a": {
+      "model": "anthropic/claude-opus-5"
+    },
+    "01a21393-6f38-742e-9042-0a4a980efc6c::e912d123e214": {
+      "model": "anthropic/claude-opus-5"
+    }
+  }
+}
