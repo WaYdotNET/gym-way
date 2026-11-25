@@ -1892,6 +1892,48 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Ferma da {count} volte: tieni il peso'**
   String setHelperStalled(int count);
+
+  /// Action of the exercise sheet that changes the name of the exercise.
+  ///
+  /// In it, this message translates to:
+  /// **'Rinomina'**
+  String get exercisesRename;
+
+  /// Hint of the text field of the rename dialog.
+  ///
+  /// In it, this message translates to:
+  /// **'Nome esercizio'**
+  String get exercisesNameHint;
+
+  /// Error under the rename field when the name is empty.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrivi un nome'**
+  String get exercisesNameRequired;
+
+  /// Message shown when the typed name belongs to another exercise.
+  ///
+  /// In it, this message translates to:
+  /// **'Esiste già un esercizio con questo nome'**
+  String get exercisesNameTaken;
+
+  /// The top set weight went up in the last session and reached the target reps: keep that weight one more workout. weight is a number, e.g. `32,5`.
+  ///
+  /// In it, this message translates to:
+  /// **'Prima serie a {weight} kg: l\'hai aumentata l\'ultima volta, confermala prima di salire ancora'**
+  String workoutTopConsolidate(String weight);
+
+  /// Reason of the advice to confirm a weight that just went up. weight is a number, e.g. `32,5`.
+  ///
+  /// In it, this message translates to:
+  /// **'La volta scorsa sei salito a {weight} kg con {reps} ripetizioni: confermale prima di aggiungere peso.'**
+  String trendWhyTopConsolidate(String weight, int reps);
+
+  /// Helper line under the weight field of the first set: the weight went up in the last session, so it stays for one more workout. weight is a number, e.g. `32,5`.
+  ///
+  /// In it, this message translates to:
+  /// **'Tieni {weight} kg: aumentato l\'ultima volta'**
+  String setHelperConsolidate(String weight);
 }
 
 class _AppLocalizationsDelegate

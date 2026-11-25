@@ -1285,5 +1285,51 @@
         "type": "int"
       }
     }
+  },
+  "exercisesRename": "Rinomina",
+  "@exercisesRename": {
+    "description": "Action of the exercise sheet that changes the name of the exercise."
+  },
+  "exercisesNameHint": "Nome esercizio",
+  "@exercisesNameHint": {
+    "description": "Hint of the text field of the rename dialog."
+  },
+  "exercisesNameRequired": "Scrivi un nome",
+  "@exercisesNameRequired": {
+    "description": "Error under the rename field when the name is empty."
+  },
+  "exercisesNameTaken": "Esiste già un esercizio con questo nome",
+  "@exercisesNameTaken": {
+    "description": "Message shown when the typed name belongs to another exercise."
+  },
+  "workoutTopConsolidate": "Prima serie a {weight} kg: l'hai aumentata l'ultima volta, confermala prima di salire ancora",
+  "@workoutTopConsolidate": {
+    "description": "The top set weight went up in the last session and reached the target reps: keep that weight one more workout. weight is a number, e.g. `32,5`.",
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "trendWhyTopConsolidate": "La volta scorsa sei salito a {weight} kg con {reps} ripetizioni: confermale prima di aggiungere peso.",
+  "@trendWhyTopConsolidate": {
+    "description": "Reason of the advice to confirm a weight that just went up. weight is a number, e.g. `32,5`.",
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      },
+      "reps": {
+        "type": "int"
+      }
+    }
+  },
+  "setHelperConsolidate": "Tieni {weight} kg: aumentato l'ultima volta",
+  "@setHelperConsolidate": {
+    "description": "Helper line under the weight field of the first set: the weight went up in the last session, so it stays for one more workout. weight is a number, e.g. `32,5`.",
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
   }
 }

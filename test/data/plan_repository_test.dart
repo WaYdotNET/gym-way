@@ -126,6 +126,65 @@ void main() {
     expect(stored.description, '');
   });
 
+  group('renameExercise', () {
+    Future<Exercise> legPress() => plans.createExercise(name: 'Leg Press');
+
+    test('stores the new name', () async {
+      final exercise = await legPress();
+
+      final result = await plans.renameExercise(exercise.id, 'Pressa 45°');
+
+      expect(result, RenameResult.done);
+      expect(await names(query: 'Pressa'), ['Pressa 45°']);
+    });
+
+    test('trims the new name', () async {
+      final exercise = await legPress();
+
+      await plans.renameExercise(exercise.id, '  Pressa  ');
+
+      expect(await names(query: 'Pressa'), ['Pressa']);
+    });
+
+    test('refuses a name another exercise already has', () async {
+      final exercise = await legPress();
+
+      final result = await plans.renameExercise(exercise.id, 'chest press');
+
+      expect(result, RenameResult.nameTaken);
+      expect(await names(query: 'Leg Press'), ['Leg Press']);
+    });
+
+    test('accepts another case of the name of the same exercise', () async {
+      final exercise = await legPress();
+
+      final result = await plans.renameExercise(exercise.id, 'leg press');
+
+      expect(result, RenameResult.done);
+      expect(await names(query: 'leg press'), ['leg press']);
+    });
+
+    test('rejects a blank name', () async {
+      final exercise = await legPress();
+
+      expect(
+        () => plans.renameExercise(exercise.id, '   '),
+        throwsArgumentError,
+      );
+    });
+
+    test('the day exercises carry the new name', () async {
+      final exercise = await plans.createExercise(name: 'Chest press');
+      final plan = await plans.watchActivePlan().first;
+      final day = (await plans.watchDays(plan!.id).first).first;
+
+      await plans.renameExercise(exercise.id, 'Panca piana');
+
+      final items = await plans.watchDayExercises(day.id).first;
+      expect(items.first.exercise.name, 'Panca piana');
+    });
+  });
+
   group('watchDay', () {
     Future<PlanDay> firstDay() async {
       final plan = await plans.watchActivePlan().first;

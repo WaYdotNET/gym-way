@@ -3,6 +3,13 @@ import '../data/database.dart';
 /// The sets of one exercise in one finished session.
 typedef ExerciseSession = ({DateTime date, List<SetLog> sets});
 
+/// The sets of the last finished session of one exercise, with the top set
+/// weight of the latest session with a weight before it.
+typedef RecentHistory = ({List<SetLog> lastSets, double? previousTopKg});
+
+/// The history of an exercise without finished sessions.
+const RecentHistory emptyHistory = (lastSets: <SetLog>[], previousTopKg: null);
+
 /// The top set of [sets]: the set with the lowest set number that has a
 /// weight. With the reverse pyramid it is the heaviest set, and the
 /// progression rule looks only at it. Null when no set has a weight.
@@ -13,20 +20,31 @@ SetLog? topSetOf(List<SetLog> sets) {
 }
 
 /// The weight one [weightStep] above the top set of [sets], when that set
-/// reached the target reps of [target]; else null.
+/// reached the target reps of [target] and the weight did not just go up;
+/// else null.
 ///
-/// This is the reverse pyramid rule. The set suggestion and the weight
-/// trend both use it, so they always agree.
+/// This is the reverse pyramid rule. [previousTopKg] is the top set weight
+/// of the session before [sets]: when [sets] is already heavier, the next
+/// session confirms that weight instead of adding one more step. The set
+/// suggestion and the weight trend both use this rule, so they always
+/// agree.
 double? progressionWeight(
   SessionExercise target,
   List<SetLog> sets, {
   required double weightStep,
+  double? previousTopKg,
 }) {
   final top = topSetOf(sets);
   final reps = target.targetReps;
   if (top == null || reps == null || !_reached(top, reps)) return null;
+  if (justIncreased(top.weightKg!, previousTopKg)) return null;
   return top.weightKg! + weightStep;
 }
+
+/// True when [topKg] is above [previousTopKg], the top set weight of the
+/// session before. Null [previousTopKg] means no earlier session.
+bool justIncreased(double topKg, double? previousTopKg) =>
+    previousTopKg != null && topKg > previousTopKg;
 
 bool _reached(SetLog set, int targetReps) => (set.reps ?? 0) >= targetReps;
 
@@ -35,17 +53,24 @@ bool _reached(SetLog set, int targetReps) => (set.reps ?? 0) >= targetReps;
 /// After a [previous] set of this session: its weight, one [weightStep]
 /// lower when it missed the target reps. For the first set: the
 /// [progressionWeight] of [history], the sets of the last session, or its
-/// top set weight. Without history: the plan weight of [target].
+/// top set weight. [previousTopKg] is the top set weight of the session
+/// before [history]. Without history: the plan weight of [target].
 double? nextSetWeight(
   SessionExercise target, {
   required List<SetLog> history,
   required SetLog? previous,
   required double weightStep,
+  double? previousTopKg,
 }) {
   if (previous != null) return _afterSet(target, previous, weightStep);
   final top = topSetOf(history) ?? history.firstOrNull;
   if (top == null) return target.targetWeightKg;
-  return progressionWeight(target, history, weightStep: weightStep) ??
+  return progressionWeight(
+        target,
+        history,
+        weightStep: weightStep,
+        previousTopKg: previousTopKg,
+      ) ??
       top.weightKg;
 }
 
@@ -88,6 +113,15 @@ final class ReadyToIncrease extends WeightReadiness {
   });
 
   final double nextKg;
+  final double topKg;
+  final int topReps;
+}
+
+/// The latest top set, [topKg] × [topReps], reached the target reps at a
+/// weight that just went up: confirm [topKg] before one more step.
+final class ConsolidateWeight extends WeightReadiness {
+  const ConsolidateWeight({required this.topKg, required this.topReps});
+
   final double topKg;
   final int topReps;
 }
@@ -192,7 +226,12 @@ WeightTrend? weightTrendOf(
   final weights = _topWeights(sessions, target);
   if (weights.isEmpty) return null;
   final atCurrent = _atCurrentWeight(weights);
-  final readiness = _readiness(target, sessions.last.sets, weightStep);
+  final readiness = _readiness(
+    target,
+    sessions.last.sets,
+    _previousTopKg(weights),
+    weightStep,
+  );
   return WeightTrend(
     currentKg: atCurrent.first.kg,
     currentSince: atCurrent.last.date,
@@ -268,10 +307,17 @@ WeightIncrease? _lastIncrease(List<_TopWeight> weights) {
   return null;
 }
 
-/// What the top set of [lastSets] says about the next session.
+/// The top set weight of the session before the latest one of [weights],
+/// oldest first. Null with only one session with a weight.
+double? _previousTopKg(List<_TopWeight> weights) =>
+    weights.length < 2 ? null : weights[weights.length - 2].kg;
+
+/// What the top set of [lastSets] says about the next session, against
+/// [previousTopKg], the top set weight of the session before.
 WeightReadiness _readiness(
   SessionExercise target,
   List<SetLog> lastSets,
+  double? previousTopKg,
   double weightStep,
 ) {
   final targetReps = target.targetReps;
@@ -279,11 +325,17 @@ WeightReadiness _readiness(
   if (targetReps == null || top == null) return const UnknownReadiness();
   final topKg = top.weightKg!;
   final topReps = top.reps ?? 0;
-  final nextKg = progressionWeight(target, lastSets, weightStep: weightStep);
-  if (nextKg != null) {
-    return ReadyToIncrease(nextKg: nextKg, topKg: topKg, topReps: topReps);
+  if (!_reached(top, targetReps)) {
+    return HoldWeight(topKg: topKg, topReps: topReps, targetReps: targetReps);
   }
-  return HoldWeight(topKg: topKg, topReps: topReps, targetReps: targetReps);
+  if (justIncreased(topKg, previousTopKg)) {
+    return ConsolidateWeight(topKg: topKg, topReps: topReps);
+  }
+  return ReadyToIncrease(
+    nextKg: topKg + weightStep,
+    topKg: topKg,
+    topReps: topReps,
+  );
 }
 
 /// [readiness] as [Stalled] when it holds the weight and the top set

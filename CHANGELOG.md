@@ -8,6 +8,21 @@ Each merge to `main` publishes the version in `pubspec.yaml` as a GitHub
 release with the APK. The release notes are the section of that version in
 this file.
 
+## [0.16.0] - 2026-11-25
+
+### Added
+
+- `Rinomina` in the long-press menu of an exercise. The new name shows
+  at once in the library, the plans, the workout and the history. A name
+  that another exercise uses gives an error and the old name stays.
+
+### Changed
+
+- After a session in which the top set weight went up, the next session
+  keeps that weight and does not propose another increase. The helper
+  line and the `Andamento` tab say that the weight went up last time.
+  So the weight goes up at most once every two sessions.
+
 ## [0.15.1] - 2026-11-14
 
 ### Changed

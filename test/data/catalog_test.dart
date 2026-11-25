@@ -75,6 +75,22 @@ void main() {
     expect((await db.select(db.exercises).get()).length, before.length);
   });
 
+  test(
+    'a renamed catalog exercise keeps its name on the next launch',
+    () async {
+      final renamed = await _byName(db, 'Chest press');
+      await PlanRepository(db).renameExercise(renamed!.id, 'Panca piana');
+      final json = _catalog([
+        {'id': 'Leverage_Chest_Press', 'name': 'Chest press'},
+      ]);
+
+      await insertCatalog(db, json);
+
+      expect(await _byName(db, 'Chest press'), isNull);
+      expect((await _byName(db, 'Panca piana'))?.id, renamed.id);
+    },
+  );
+
   test('every seed exercise is a bundled catalog entry', () async {
     final json = await File(catalogAsset).readAsString();
 

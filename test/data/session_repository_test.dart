@@ -168,6 +168,16 @@ void main() {
         expect((suggestion.weightKg, suggestion.reps), (35.0, 10));
       });
 
+      test('keeps the weight that went up in the last session', () async {
+        await finishedSession([_set30x10]);
+        await finishedSession([(weight: 32.5, reps: 10)]);
+        final current = await startDayOne();
+
+        final suggestion = await suggest(current);
+
+        expect((suggestion.weightKg, suggestion.reps), (32.5, 10));
+      });
+
       test('uses the configured weight step', () async {
         await finishedSession([(weight: 32.5, reps: 10)]);
         final current = await startDayOne();

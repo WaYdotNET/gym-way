@@ -173,6 +173,45 @@ void main() {
 
       expect(readiness, isA<UnknownReadiness>());
     });
+
+    test('is a consolidation when the top set weight just went up', () {
+      final readiness = _readinessOf([
+        _session(1, _reached(30)),
+        _session(8, _reached(32.5)),
+      ]);
+
+      final consolidate = readiness as ConsolidateWeight;
+      expect((consolidate.topKg, consolidate.topReps), (32.5, 10));
+    });
+
+    test('is an increase at the second workout at the new weight', () {
+      final readiness = _readinessOf([
+        _session(1, _reached(30)),
+        _session(8, _reached(32.5)),
+        _session(15, _reached(32.5)),
+      ]);
+
+      expect((readiness as ReadyToIncrease).nextKg, 35.0);
+    });
+
+    test('is a hold when the top set missed the reps after an increase', () {
+      final readiness = _readinessOf([
+        _session(1, _reached(30)),
+        _session(8, _missed(32.5)),
+      ]);
+
+      final hold = readiness as HoldWeight;
+      expect((hold.topKg, hold.topReps), (32.5, 8));
+    });
+
+    test('is an increase when the top set weight went down', () {
+      final readiness = _readinessOf([
+        _session(1, _reached(32.5)),
+        _session(8, _reached(30)),
+      ]);
+
+      expect((readiness as ReadyToIncrease).nextKg, 32.5);
+    });
   });
 
   group('stall', () {
@@ -290,6 +329,28 @@ void main() {
 
       expect(next, isNull);
     });
+
+    test('is null when the top set weight just went up', () {
+      final next = progressionWeight(
+        _fourByTen,
+        _reached(32.5),
+        weightStep: 2.5,
+        previousTopKg: 30,
+      );
+
+      expect(next, isNull);
+    });
+
+    test('is one step up when the top set weight stayed', () {
+      final next = progressionWeight(
+        _fourByTen,
+        _reached(32.5),
+        weightStep: 2.5,
+        previousTopKg: 32.5,
+      );
+
+      expect(next, 35.0);
+    });
   });
 
   group('nextSetWeight', () {
@@ -346,6 +407,30 @@ void main() {
       final previous = _sets([(2.5, 8)]).single;
 
       expect(next(const [], previous: previous), 2.5);
+    });
+
+    test('the first set keeps a weight that just went up', () {
+      final weight = nextSetWeight(
+        _fourByTen,
+        history: _reached(32.5),
+        previous: null,
+        weightStep: 2.5,
+        previousTopKg: 30,
+      );
+
+      expect(weight, 32.5);
+    });
+
+    test('the first set goes up after a weight that went down', () {
+      final weight = nextSetWeight(
+        _fourByTen,
+        history: _reached(30),
+        previous: null,
+        weightStep: 2.5,
+        previousTopKg: 32.5,
+      );
+
+      expect(weight, 32.5);
     });
   });
 }

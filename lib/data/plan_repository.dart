@@ -3,6 +3,14 @@ import 'package:drift/drift.dart';
 import '../domain/models.dart';
 import 'database.dart';
 
+/// What [PlanRepository.renameExercise] did.
+enum RenameResult {
+  done,
+
+  /// Another exercise already has that name, so nothing changed.
+  nameTaken,
+}
+
 class PlanRepository {
   PlanRepository(this._db, {this._now = DateTime.now});
 
@@ -84,6 +92,35 @@ class PlanRepository {
       exerciseId,
       ExercisesCompanion(description: Value(description.trim())),
     );
+  }
+
+  /// Renames the exercise to the trimmed [name].
+  ///
+  /// The name column is `UNIQUE COLLATE NOCASE`, so a name another exercise
+  /// already has gives [RenameResult.nameTaken] instead of a database error.
+  /// Only the case can change for the exercise itself.
+  Future<RenameResult> renameExercise(int exerciseId, String name) {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) {
+      throw ArgumentError.value(name, 'name', 'must not be empty');
+    }
+    return _db.transaction(() async {
+      if (await _isNameTaken(trimmed, exerciseId)) {
+        return RenameResult.nameTaken;
+      }
+      await _updateExercise(
+        exerciseId,
+        ExercisesCompanion(name: Value(trimmed)),
+      );
+      return RenameResult.done;
+    });
+  }
+
+  /// True when an exercise other than [exerciseId] has [name].
+  Future<bool> _isNameTaken(String name, int exerciseId) async {
+    final query = _db.select(_db.exercises)
+      ..where((e) => e.name.equals(name) & e.id.equals(exerciseId).not());
+    return await query.getSingleOrNull() != null;
   }
 
   Future<void> _updateExercise(int id, ExercisesCompanion values) =>

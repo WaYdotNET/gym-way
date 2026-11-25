@@ -81,6 +81,30 @@ void main() {
     );
   });
 
+  testWidgets('the advice card says to confirm the new weight and why', (
+    tester,
+  ) async {
+    await pumpWorkouts(tester, [
+      [(30, 10)],
+      [(32.5, 10)],
+    ]);
+
+    expect(
+      find.text(
+        "Prima serie a 32,5 kg: l'hai aumentata l'ultima volta, "
+        'confermala prima di salire ancora',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'La volta scorsa sei salito a 32,5 kg con 10 ripetizioni: '
+        'confermale prima di aggiungere peso.',
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('the advice card explains a stall', (tester) async {
     await pumpWorkouts(tester, [
       [(30, 8)],

@@ -204,6 +204,20 @@ void main() {
     expect(find.byIcon(Icons.pause_circle_outline), findsOneWidget);
   });
 
+  testWidgets('a weight that just went up says to keep it', (tester) async {
+    await tester.runAsync(finishFourByTen);
+    await tester.runAsync(() => finishChestPress([(32.5, 10), (30, 10)]));
+    final exercise = await tester.runAsync(startChestPress);
+    await pumpPanel(tester, exercise!);
+
+    expect(field('32,5'), findsOneWidget);
+    expect(
+      find.text("Tieni 32,5 kg: aumentato l'ultima volta"),
+      findsOneWidget,
+    );
+    expect(find.byIcon(Icons.check_circle_outline), findsOneWidget);
+  });
+
   testWidgets('without history the weight has no advice', (tester) async {
     final exercise = await tester.runAsync(startChestPress);
     await pumpPanel(tester, exercise!);

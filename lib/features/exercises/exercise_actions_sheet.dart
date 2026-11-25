@@ -7,9 +7,11 @@ import '../../data/database.dart';
 import '../../l10n/l10n.dart';
 import 'description_editor.dart';
 import 'labels.dart';
+import 'rename_exercise.dart';
 
 enum _ExerciseAction {
   replace,
+  rename,
   description,
   camera,
   gallery,
@@ -37,8 +39,9 @@ Future<String?> showMuscleSheet(BuildContext context) {
   );
 }
 
-/// Description, photo and muscle group actions for one exercise. With
-/// [onReplace], the first action is `Sostituisci esercizio`, which calls it.
+/// Rename, description, photo and muscle group actions for one exercise.
+/// With [onReplace], the first action is `Sostituisci esercizio`, which
+/// calls it.
 Future<void> showExerciseActionsSheet(
   BuildContext context,
   Exercise exercise, {
@@ -47,6 +50,11 @@ Future<void> showExerciseActionsSheet(
   final l10n = context.l10n;
   final action = await showModalActionSheet<_ExerciseAction>(
     context: context,
+    // The actions do not fit a short screen, so the sheet scrolls.
+    materialConfiguration: const MaterialModalActionSheetConfiguration(
+      initialChildSize: 0.6,
+      minChildSize: 0.3,
+    ),
     title: exercise.name,
     actions: [
       if (onReplace != null)
@@ -54,6 +62,7 @@ Future<void> showExerciseActionsSheet(
           label: l10n.workoutReplaceExercise,
           key: _ExerciseAction.replace,
         ),
+      SheetAction(label: l10n.exercisesRename, key: _ExerciseAction.rename),
       SheetAction(
         label: l10n.exerciseDescriptionEdit,
         key: _ExerciseAction.description,
@@ -78,6 +87,7 @@ Future<void> showExerciseActionsSheet(
   if (action == null || !context.mounted) return;
   await switch (action) {
     _ExerciseAction.replace => onReplace!(),
+    _ExerciseAction.rename => renameExercise(context, exercise),
     _ExerciseAction.description => editExerciseDescription(context, exercise),
     _ExerciseAction.camera => _pickPhoto(context, exercise, ImageSource.camera),
     _ExerciseAction.gallery => _pickPhoto(

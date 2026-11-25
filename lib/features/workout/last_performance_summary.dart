@@ -66,13 +66,17 @@ class _LastPerformanceSummaryState extends State<LastPerformanceSummary> {
 }
 
 /// What the progression rule says about the first set today, with an icon:
-/// go up, hold the weight, or hold it after a stall. Null when the rule
-/// has no target to check.
+/// go up, confirm a weight that just went up, hold the weight, or hold it
+/// after a stall. Null when the rule has no target to check.
 (IconData, String)? weightAdvice(AppLocalizations l10n, WeightTrend trend) {
   return switch (trend.readiness) {
     ReadyToIncrease(:final nextKg, :final topKg, :final topReps) => (
       Icons.trending_up,
       l10n.workoutTopReady(formatNumber(nextKg), formatNumber(topKg), topReps),
+    ),
+    ConsolidateWeight(:final topKg) => (
+      Icons.check_circle_outline,
+      l10n.workoutTopConsolidate(formatNumber(topKg)),
     ),
     HoldWeight(:final topKg, :final topReps, :final targetReps) => (
       Icons.pause_circle_outline,

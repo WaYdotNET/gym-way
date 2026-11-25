@@ -1160,4 +1160,31 @@ class AppLocalizationsIt extends AppLocalizations {
   String setHelperStalled(int count) {
     return 'Ferma da $count volte: tieni il peso';
   }
+
+  @override
+  String get exercisesRename => 'Rinomina';
+
+  @override
+  String get exercisesNameHint => 'Nome esercizio';
+
+  @override
+  String get exercisesNameRequired => 'Scrivi un nome';
+
+  @override
+  String get exercisesNameTaken => 'Esiste già un esercizio con questo nome';
+
+  @override
+  String workoutTopConsolidate(String weight) {
+    return 'Prima serie a $weight kg: l\'hai aumentata l\'ultima volta, confermala prima di salire ancora';
+  }
+
+  @override
+  String trendWhyTopConsolidate(String weight, int reps) {
+    return 'La volta scorsa sei salito a $weight kg con $reps ripetizioni: confermale prima di aggiungere peso.';
+  }
+
+  @override
+  String setHelperConsolidate(String weight) {
+    return 'Tieni $weight kg: aumentato l\'ultima volta';
+  }
 }

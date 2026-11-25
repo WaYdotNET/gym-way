@@ -120,6 +120,8 @@ class _AdviceCard extends StatelessWidget {
         topReps,
         formatNumber(topKg),
       ),
+      ConsolidateWeight(:final topKg, :final topReps) =>
+        l10n.trendWhyTopConsolidate(formatNumber(topKg), topReps),
       HoldWeight(:final targetReps) => l10n.trendWhyTopHold(targetReps),
       Stalled(:final targetReps, :final workouts) => l10n.trendWhyTopStalled(
         targetReps,
