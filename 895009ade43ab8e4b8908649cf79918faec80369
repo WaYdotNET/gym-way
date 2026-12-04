@@ -1,0 +1,76 @@
+{
+  "schema_version": "ai-attribution/1.2.0",
+  "base_commit_sha": "49deda48d358799855cbb60e3accaab5881b2f42",
+  "sessions": {
+    "01a1ba47-7947-7675-9e53-50e8448893cd": {
+      "agent": {
+        "tool": "omp",
+        "model": "anthropic/claude-opus-5-5"
+      },
+      "human_author": "Carlo Bertini \u003cwaydotnet@gmail.com\u003e"
+    }
+  },
+  "files": {
+    "CHANGELOG.md": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::95a645bb0e31": [
+        "11-20"
+      ]
+    },
+    "lib/data/seed.dart": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::9f27b79d4594": [
+        7,
+        "9-13",
+        30,
+        "283-284",
+        325
+      ]
+    },
+    "pubspec.yaml": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::95a645bb0e31": [
+        4
+      ]
+    },
+    "test/data/seed_test.dart": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::9f27b79d4594": [
+        "1-2",
+        34,
+        "37-59"
+      ]
+    },
+    "test/features/plans_flow_test.dart": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::9f27b79d4594": [
+        97
+      ]
+    }
+  },
+  "deletions": {
+    "lib/data/seed.dart": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::9f27b79d4594": {
+        "total": 9
+      }
+    },
+    "pubspec.yaml": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::95a645bb0e31": {
+        "total": 1
+      }
+    },
+    "test/data/seed_test.dart": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::9f27b79d4594": {
+        "total": 2
+      }
+    },
+    "test/features/plans_flow_test.dart": {
+      "01a1ba47-7947-7675-9e53-50e8448893cd::9f27b79d4594": {
+        "total": 1
+      }
+    }
+  },
+  "turns": {
+    "01a1ba47-7947-7675-9e53-50e8448893cd::95a645bb0e31": {
+      "model": "anthropic/claude-opus-5-5"
+    },
+    "01a1ba47-7947-7675-9e53-50e8448893cd::9f27b79d4594": {
+      "model": "anthropic/claude-opus-5-5"
+    }
+  }
+}
