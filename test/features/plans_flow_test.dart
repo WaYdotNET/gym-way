@@ -94,7 +94,7 @@ void main() {
     await tester.pumpWidget(buildApp());
     await settle(tester);
     await tapAndSettle(tester, find.byTooltip('Schede'));
-    await tapAndSettle(tester, find.text('Plus B Riccione'));
+    await tapAndSettle(tester, find.text('Scheda di esempio'));
   }
 
   Future<void> renameInDialog(WidgetTester tester, String name) async {

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gym_way/data/database.dart';
@@ -29,10 +31,32 @@ void main() {
     return all.singleWhere((e) => e.exercise.name == name).target;
   }
 
-  test('the paper plan is the only plan and it is active', () async {
+  test('the example plan is the only plan and it is active', () async {
     final all = await plans.watchPlans().first;
 
-    expect(all.map((p) => (p.name, p.isActive)), [('Plus B Riccione', true)]);
+    expect(all.map((p) => (p.name, p.isActive)), [('Scheda di esempio', true)]);
+  });
+
+  test('opening an existing database keeps the user plans', () async {
+    final folder = await Directory.systemTemp.createTemp('gym_way_seed');
+    addTearDown(() => folder.delete(recursive: true));
+    final file = File('${folder.path}/gym_way.sqlite');
+    final first = AppDatabase(
+      NativeDatabase(file),
+      onFirstCreate: insertSeedPlan,
+    );
+    final seeded = await PlanRepository(first).watchActivePlan().first;
+    await PlanRepository(first).updatePlan(seeded!.copyWith(name: 'Mia'));
+    await first.close();
+
+    final reopened = AppDatabase(
+      NativeDatabase(file),
+      onFirstCreate: insertSeedPlan,
+    );
+    addTearDown(reopened.close);
+    final all = await PlanRepository(reopened).watchPlans().first;
+
+    expect(all.map((p) => p.name), ['Mia']);
   });
 
   test('the three days hold 9, 8 and 8 exercises', () async {
