@@ -4,12 +4,13 @@ import '../domain/models.dart';
 import 'database.dart';
 import 'plan_repository.dart';
 
-const _planName = 'Plus B Riccione';
+const _planName = 'Scheda di esempio';
 const _planNotes =
-    'Istruttore: Michele.\n'
-    '3 volte a settimana, total body.\n'
-    'Fare una serie di avvicinamento per gli esercizi iniziali, '
-    'per ogni gruppo muscolare.';
+    'Scheda di esempio: 3 allenamenti a settimana, un giorno per gruppo '
+    'muscolare.\n'
+    'Fai una serie di riscaldamento per i primi esercizi di ogni gruppo '
+    'muscolare.\n'
+    'Modifica questa scheda o creane una nuova.';
 
 /// Catalog fields come from free-exercise-db and are copied here, so the
 /// seed does not depend on the catalog asset.
@@ -26,7 +27,7 @@ typedef _SeedDay = ({
   List<(_SeedExercise, ExerciseTarget)> exercises,
 });
 
-/// The paper plan. Sheet notation `1'` = 60 s, `1,3'` = 90 s.
+/// The example plan. Sheet notation `1'` = 60 s, `1,3'` = 90 s.
 const List<_SeedDay> _days = [
   (
     name: 'Giorno 1',
@@ -279,8 +280,8 @@ const List<_SeedDay> _days = [
   ),
 ];
 
-/// Inserts the paper plan as the active plan. Runs on first database
-/// creation.
+/// Inserts the example plan as the active plan. Runs only on the first
+/// database creation, so an app update never changes the user's plans.
 Future<void> insertSeedPlan(AppDatabase db) {
   final plans = PlanRepository(db);
   return db.transaction(() async {
@@ -321,7 +322,7 @@ Future<int> _insertExercise(AppDatabase db, _SeedExercise exercise) {
 }
 
 /// Italian technique notes for the seed exercises, by catalog id. They
-/// replace the English catalog text for the exercises of the paper plan.
+/// replace the English catalog text for the exercises of the example plan.
 const Map<String, String> seedDescriptions = {
   'Leverage_Chest_Press': 'Siediti con la schiena ben appoggiata allo schienale e regola il sedile così che le maniglie siano all\'altezza del petto. Spingi in avanti fino a braccia quasi tese, senza bloccare i gomiti, e torna indietro lentamente. Espira mentre spingi e tieni le spalle basse, lontane dalle orecchie.',
   'Leverage_Shoulder_Press': 'Siediti con la schiena contro lo schienale e le maniglie all\'altezza delle spalle. Spingi verso l\'alto fino a braccia quasi tese, poi scendi con controllo. Espira mentre spingi e non inarcare la zona lombare.',

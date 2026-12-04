@@ -16,13 +16,12 @@ you can add a language with one more ARB file.
 
 ## Exercise catalog
 
-The exercise catalog and its thumbnails come from
-[free-exercise-db](https://github.com/yuhonas/free-exercise-db). The catalog
-data is under the Unlicense. The images are not: the upstream project
-[wrkout/exercises.json](https://github.com/wrkout/exercises.json) states that
-they were collected from the internet and that their copyright is unknown.
-Replace them before any commercial use. The files are in `assets/`. To
-refresh them, run:
+The exercise catalog and its images come from
+[free-exercise-db](https://github.com/yuhonas/free-exercise-db), which
+publishes the data and the images in the public domain under the
+[Unlicense](https://unlicense.org/). Its data comes from
+[wrkout/exercises.json](https://github.com/wrkout/exercises.json). The files
+are in `assets/`. To refresh them, run:
 
 ```sh
 dart run tool/fetch_exercise_catalog.dart
@@ -154,3 +153,14 @@ The `Check version and changelog` step fails the pull request if the version
 has the wrong format, if the tag `v<version>` already exists or if
 `CHANGELOG.md` has no section for the version. The app shows its version and
 build number at the bottom of the `Impostazioni` screen.
+
+## License
+
+The code of gym-way is under the [MIT License](LICENSE).
+
+The third-party files in `assets/` keep their own licenses:
+
+- `assets/exercises/` and `assets/exercise_catalog.json`: free-exercise-db,
+  Unlicense (public domain).
+- `assets/muscles/`: derived from MuscleMap, MIT License. The notice is in
+  `assets/muscles/NOTICE.md`.

@@ -8,6 +8,16 @@ Each merge to `main` publishes the version in `pubspec.yaml` as a GitHub
 release with the APK. The release notes are the section of that version in
 this file.
 
+## [0.16.1] - 2026-12-04
+
+### Changed
+
+- A new install starts with a generic example plan, `Scheda di esempio`,
+  with the same 3 days and exercises. An app update does not change the
+  plans that are already on the phone.
+- The code is under the MIT License. The README lists the licenses of the
+  files in `assets/`.
+
 ## [0.16.0] - 2026-11-25
 
 ### Added
